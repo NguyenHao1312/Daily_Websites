@@ -3,7 +3,7 @@
    Pure static Netlify caching
    ============================================================================ */
 
-const CACHE_NAME = 'birthday-magic-offline-v4.1';
+const CACHE_NAME = 'birthday-magic-offline-v4.2';
 const STATIC_ASSETS = [
     './',
     './index.html',

@@ -2328,10 +2328,15 @@ window.addEventListener('DOMContentLoaded', () => {
     const hubLink = document.getElementById('exhibition-hub-link');
     if (hubLink) hubLink.href = 'https://museum-frontend-1305.netlify.app/';
     const standaloneMap = {
+      '/': 'https://museum-frontend-1305.netlify.app/',
+      './': 'https://museum-frontend-1305.netlify.app/',
+      '../': 'https://museum-frontend-1305.netlify.app/',
       '../index.html': 'https://museum-frontend-1305.netlify.app/',
       '../Day%20Night%20Website/index.html': 'https://clock-time-1305.netlify.app/',
       '../game-2048.html': 'https://museum-frontend-1305.netlify.app/game-2048.html',
-      '../credits.html': 'https://museum-frontend-1305.netlify.app/credits.html'
+      '../game-2048': 'https://museum-frontend-1305.netlify.app/game-2048.html',
+      '../credits.html': 'https://museum-frontend-1305.netlify.app/credits.html',
+      '../credits': 'https://museum-frontend-1305.netlify.app/credits.html'
     };
     document.querySelectorAll('.footer-links a').forEach((a) => {
       const rawHref = a.getAttribute('href') || '';
