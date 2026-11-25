@@ -2321,4 +2321,21 @@ window.addEventListener('DOMContentLoaded', () => {
 
   loadUrlPersonalization();
   setMotionPaused(state.motionPaused, false);
+
+  const host = window.location.hostname.toLowerCase();
+  const isStandaloneNetlify = /\.netlify\.app$/i.test(host) && host !== 'museum-frontend-1305.netlify.app';
+  if (isStandaloneNetlify) {
+    const hubLink = document.getElementById('exhibition-hub-link');
+    if (hubLink) hubLink.href = 'https://museum-frontend-1305.netlify.app/';
+    const standaloneMap = {
+      '../index.html': 'https://museum-frontend-1305.netlify.app/',
+      '../Day%20Night%20Website/index.html': 'https://clock-time-1305.netlify.app/',
+      '../game-2048.html': 'https://museum-frontend-1305.netlify.app/game-2048.html',
+      '../credits.html': 'https://museum-frontend-1305.netlify.app/credits.html'
+    };
+    document.querySelectorAll('.footer-links a').forEach((a) => {
+      const rawHref = a.getAttribute('href') || '';
+      if (standaloneMap[rawHref]) a.href = standaloneMap[rawHref];
+    });
+  }
 });

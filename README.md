@@ -7,9 +7,9 @@
 > A curated architectural showcase of standalone everyday web applications — unifying a framed **Frontend Art & Kinetic Museum Hub (v5.0)**, **ClockTime33 Day Night Cycle (v4.0)**, **Birthday Magic Celebration (v4.0)**, and **2048 Premium Live** under shared typography, compositor-first 60–120FPS motion rules, and multi-viewport Scale Frame precision.
 
 <p align="center">
-  <a href="./index.html"><img src="https://img.shields.io/badge/AUG_Museum-v5.0_Live-C99C5B?style=for-the-badge" alt="AUG Museum v5.0" /></a>
-  <a href="https://clock-time-33.netlify.app/"><img src="https://img.shields.io/badge/ClockTime33-v4.0_Live-2B5B84?style=for-the-badge" alt="ClockTime33 v4.0" /></a>
-  <a href="https://happy-birthday-1305.netlify.app/"><img src="https://img.shields.io/badge/Birthday_Magic-v4.0_Live-B84A6F?style=for-the-badge" alt="Birthday Magic v4.0" /></a>
+  <a href="https://museum-frontend-1305.netlify.app/"><img src="https://img.shields.io/badge/AUG_Museum-v5.0_Live-C99C5B?style=for-the-badge" alt="AUG Museum v5.0" /></a>
+  <a href="https://clock-time-1305.netlify.app/"><img src="https://img.shields.io/badge/ClockTime33-v4.0_Live-2B5B84?style=for-the-badge" alt="ClockTime33 v4.0" /></a>
+  <a href="https://birthday-magic-1305.netlify.app/"><img src="https://img.shields.io/badge/Birthday_Magic-v4.0_Live-B84A6F?style=for-the-badge" alt="Birthday Magic v4.0" /></a>
   <a href="./netlify.toml"><img src="https://img.shields.io/badge/Deployed_with-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Netlify" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-A88948?style=for-the-badge" alt="MIT License" /></a>
   <a href="https://github.com/NguyenHao1312"><img src="https://img.shields.io/badge/Creator-Henry_@NguyenHao1312-181717?style=for-the-badge&logo=github&logoColor=white" alt="Creator" /></a>
@@ -54,11 +54,11 @@ flowchart LR
 
 | # | Exhibit / Wing | Local Entry | Production URL | Core Capabilities | Edition |
 |---|---|---|---|---|---|
-| 00 | [Frontend Art & Kinetic Museum](./index.html) | [`./index.html`](./index.html) | — | Scale Frame Live Preview (`Desktop`/`Tablet`/`Phone`), Direct Mode Dossier `<dialog>`, bidirectional scroll reveals, `FPS · ms` telemetry, Nocturne/Daylight themes, EN/VI sync | Live (v5.0) |
-| 01 | [Day Night Cycle — ClockTime33](./Day%20Night%20Website/index.html) | [`./Day%20Night%20Website/index.html`](./Day%20Night%20Website/index.html) | [clock-time-33.netlify.app](https://clock-time-33.netlify.app/) | 3-tier HUD frame, `dt`-based celestial & firefly offscreen sprites, Pomodoro (`localStorage`), WebAudio Lofi synth + MP3 radio, To-Do drawer, Focus mode, 50 poems (EN/VI/TH) | Live (v4.0) |
-| 02 | [Happy Birthday — Birthday Magic](./Happy%20Birthday%20Website/index.html) | [`./Happy%20Birthday%20Website/index.html`](./Happy%20Birthday%20Website/index.html) | [happy-birthday-1305.netlify.app](https://happy-birthday-1305.netlify.app/) | Minimal-icon architectural dark-gold-rose theme, CSS candle flames + mic blow, 3D gift box, native `<dialog>` personalizer, offline Canvas Photo Booth PNG studio, XSS-safe Guestbook, 6 languages | Live (v4.0) |
-| 03 | [2048 Premium Live](./game-2048.html) | [`./game-2048.html`](./game-2048.html) | — | 4×4 matrix with 4 themes, Undo stack, WebAudio SFX, mobile-safe grid (`minmax(0, 1fr)`), player aggregate sync via Netlify Functions + `@netlify/blobs` + `BroadcastChannel` | Live (v3.1) |
-| 04 | [Creator & AUG Credits](./credits.html) | [`./credits.html`](./credits.html) | — | AUG emblem breakdown, author identity (`Henry` / `@NguyenHao1312`), triad principles, and clickable Colophon links to local and live exhibits | Live (v3.1) |
+| 00 | [Frontend Art & Kinetic Museum](./index.html) | [`./index.html`](./index.html) | [museum-frontend-1305.netlify.app](https://museum-frontend-1305.netlify.app/) | Scale Frame Live Preview (`Desktop`/`Tablet`/`Phone`), Direct Mode Dossier `<dialog>`, bidirectional scroll reveals, `FPS · ms` telemetry, Nocturne/Daylight themes, EN/VI sync | Live (v5.0) |
+| 01 | [Day Night Cycle — ClockTime33](./Day%20Night%20Website/index.html) | [`./Day%20Night%20Website/index.html`](./Day%20Night%20Website/index.html) | [clock-time-1305.netlify.app](https://clock-time-1305.netlify.app/) | 3-tier HUD frame, `dt`-based celestial & firefly offscreen sprites, Pomodoro (`localStorage`), WebAudio Lofi synth + MP3 radio, To-Do drawer, Focus mode, 50 poems (EN/VI/TH) | Live (v4.0) |
+| 02 | [Happy Birthday — Birthday Magic](./Happy%20Birthday%20Website/index.html) | [`./Happy%20Birthday%20Website/index.html`](./Happy%20Birthday%20Website/index.html) | [birthday-magic-1305.netlify.app](https://birthday-magic-1305.netlify.app/) | Minimal-icon architectural dark-gold-rose theme, CSS candle flames + mic blow, 3D gift box, native `<dialog>` personalizer, offline Canvas Photo Booth PNG studio, XSS-safe Guestbook, 6 languages | Live (v4.0) |
+| 03 | [2048 Premium Live](./game-2048.html) | [`./game-2048.html`](./game-2048.html) | [museum-frontend-1305.netlify.app/game-2048.html](https://museum-frontend-1305.netlify.app/game-2048.html) | 4×4 matrix with 4 themes, Undo stack, WebAudio SFX, mobile-safe grid (`minmax(0, 1fr)`), player aggregate sync via Netlify Functions + `@netlify/blobs` + `BroadcastChannel` | Live (v3.1) |
+| 04 | [Creator & AUG Credits](./credits.html) | [`./credits.html`](./credits.html) | [museum-frontend-1305.netlify.app/credits.html](https://museum-frontend-1305.netlify.app/credits.html) | AUG emblem breakdown, author identity (`Henry` / `@NguyenHao1312`), triad principles, and clickable Colophon links to local and live exhibits | Live (v3.1) |
 
 ---
 

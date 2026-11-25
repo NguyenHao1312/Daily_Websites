@@ -3,7 +3,7 @@
    Pure static Netlify caching + Open-Meteo weather fallback
    ============================================================================ */
 
-const CACHE_NAME = 'clocktime33-offline-v4.0';
+const CACHE_NAME = 'clocktime33-offline-v4.1';
 const STATIC_ASSETS = [
     './',
     './index.html',

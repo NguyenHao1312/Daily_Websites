@@ -3,7 +3,7 @@
    Pure static offline-first Stale-While-Revalidate cache (Netlify compatible)
    ============================================================================ */
 
-const CACHE_NAME = 'daily-websites-museum-v5.0';
+const CACHE_NAME = 'daily-websites-museum-v5.1';
 const STATIC_ASSETS = [
   './',
   './index.html',

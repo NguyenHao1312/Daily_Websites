@@ -39,3 +39,8 @@ Thumbs.db
 SKILL_CUSTOM_1305.md
 SKILL*.md
 SKILL.md
+
+# Netlify & Node
+.netlify/
+node_modules/
+.env

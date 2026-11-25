@@ -1,4 +1,4 @@
-import { getStore } from '@netlify/blobs';
+import { getStore, getDeployStore } from '@netlify/blobs';
 
 const STORE_NAME = 'aug-2048-records';
 const BLOB_KEY = 'leaderboard_v1';
@@ -127,7 +127,10 @@ export default async function handler(req) {
 
   let store;
   try {
-    store = getStore(STORE_NAME);
+    const isProd = !process.env.CONTEXT || process.env.CONTEXT === 'production';
+    store = isProd
+      ? getStore({ name: STORE_NAME, consistency: 'strong' })
+      : getDeployStore(STORE_NAME);
   } catch {
     return jsonResponse({ error: 'Cloud leaderboard storage unavailable' }, 503);
   }

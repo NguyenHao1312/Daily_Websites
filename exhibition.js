@@ -24,6 +24,7 @@
       category: 'atmosphere',
       folderPath: 'Day Night Website',
       entryUrl: './Day%20Night%20Website/index.html',
+      liveUrl: 'https://clock-time-1305.netlify.app/',
       summary:
         'Real-time celestial workspace featuring a multi-layer SVG moon, delta-time 60–120FPS offscreen firefly sprites, offline WebAudio Lofi synth, and Scale Frame HUD.',
       year: '2026',
@@ -32,9 +33,9 @@
       accent: 'celestial',
       isBuiltIn: true,
       quickLinks: [
-        { label: 'Auto 24h Cycle', url: './Day%20Night%20Website/index.html?theme=auto' },
-        { label: 'Focus Space', url: './Day%20Night%20Website/index.html?focus=1' },
-        { label: 'Amber Dusk', url: './Day%20Night%20Website/index.html?theme=dusk' }
+        { label: 'Auto 24h Cycle', url: 'https://clock-time-1305.netlify.app/?theme=auto' },
+        { label: 'Focus Space', url: 'https://clock-time-1305.netlify.app/?focus=1' },
+        { label: 'Amber Dusk', url: 'https://clock-time-1305.netlify.app/?theme=dusk' }
       ],
       dossier: [
         '60–120FPS stabilization via delta-time physics, DPR cap <= 2, offscreen firefly sprites, and true RAF sleep on document.hidden.',
@@ -51,6 +52,7 @@
       category: 'celebration',
       folderPath: 'Happy Birthday Website',
       entryUrl: './Happy%20Birthday%20Website/index.html',
+      liveUrl: 'https://birthday-magic-1305.netlify.app/',
       summary:
         'Architectural celebration studio with sculpted CSS candles & mic detection, 3D gift reveal, draggable-stamp Photo Booth PNG export, polyphonic WebAudio synth, and 6-language guestbook.',
       year: '2026',
@@ -59,9 +61,9 @@
       accent: 'brass',
       isBuiltIn: true,
       quickLinks: [
-        { label: '3D Cake Stage', url: './Happy%20Birthday%20Website/index.html#cake-showcase' },
-        { label: 'Photo Studio', url: './Happy%20Birthday%20Website/index.html#photo-booth' },
-        { label: 'Sound Studio', url: './Happy%20Birthday%20Website/index.html#music' }
+        { label: '3D Cake Stage', url: 'https://birthday-magic-1305.netlify.app/#cake-showcase' },
+        { label: 'Photo Studio', url: 'https://birthday-magic-1305.netlify.app/#photo-booth' },
+        { label: 'Sound Studio', url: 'https://birthday-magic-1305.netlify.app/#music' }
       ],
       dossier: [
         'Delta-time Canvas confetti and Offscreen-sprite fireworks that sleep completely when idle or document.hidden.',
@@ -608,7 +610,12 @@
 
     const enterLink = document.createElement('a');
     enterLink.className = 'btn-enter-work';
-    enterLink.href = item.entryUrl;
+    const enterTargetUrl = item.liveUrl || item.entryUrl;
+    enterLink.href = enterTargetUrl;
+    if (/^https:\/\//i.test(enterTargetUrl)) {
+      enterLink.target = '_blank';
+      enterLink.rel = 'noopener noreferrer';
+    }
     enterLink.textContent = dict.enter_work;
 
     const dossierBtn = document.createElement('button');
@@ -632,6 +639,10 @@
         const a = document.createElement('a');
         a.className = 'quick-mode-link';
         a.href = ql.url;
+        if (/^https:\/\//i.test(ql.url)) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
         a.textContent = ql.label;
         quickBar.appendChild(a);
       });
@@ -793,7 +804,17 @@
 
     if (kicker) kicker.textContent = `EXHIBIT NO. ${item.catalogNo} · ${item.folderPath.toUpperCase()}`;
     title.textContent = item.titleEn || item.title;
-    if (launch) launch.href = item.entryUrl;
+    if (launch) {
+      const launchUrl = item.liveUrl || item.entryUrl;
+      launch.href = launchUrl;
+      if (/^https:\/\//i.test(launchUrl)) {
+        launch.target = '_blank';
+        launch.rel = 'noopener noreferrer';
+      } else {
+        launch.removeAttribute('target');
+        launch.removeAttribute('rel');
+      }
+    }
 
     body.replaceChildren();
     const desc = document.createElement('p');
@@ -817,10 +838,12 @@
 
     const specs = document.createElement('div');
     specs.className = 'dossier-specs';
-    [
+    const specRows = [
       ['Medium', item.medium || 'HTML · CSS · JS'],
       ['Deployment', 'Static Netlify Ready']
-    ].forEach(([k, v]) => {
+    ];
+    if (item.liveUrl) specRows.push(['Live Site', item.liveUrl]);
+    specRows.forEach(([k, v]) => {
       const box = document.createElement('div');
       box.className = 'dossier-spec-item';
       const st = document.createElement('strong');
@@ -844,6 +867,10 @@
         const a = document.createElement('a');
         a.className = 'quick-mode-link';
         a.href = ql.url;
+        if (/^https:\/\//i.test(ql.url)) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
         a.textContent = ql.label;
         quickBar.appendChild(a);
       });

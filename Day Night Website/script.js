@@ -1163,7 +1163,7 @@ function initOfflineAndNetworkTelemetry() {
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         navigator.serviceWorker.register('sw.js').then(() => {
-            if (swStatus) swStatus.textContent = 'Service Worker Active (clocktime33-offline-v4.0) • 100% Offline Ready';
+            if (swStatus) swStatus.textContent = 'Service Worker Active (clocktime33-offline-v4.1) • 100% Offline Ready';
         }).catch(() => {});
     }
 }
@@ -1184,6 +1184,13 @@ function init() {
     initParts();
     renderStaticFrame();
     setMotionPaused(motionPaused, false);
+
+    const host = window.location.hostname.toLowerCase();
+    const isStandaloneNetlify = /\.netlify\.app$/i.test(host) && host !== 'museum-frontend-1305.netlify.app';
+    if (isStandaloneNetlify) {
+        const hubLink = document.getElementById('exhibitionHubLink');
+        if (hubLink) hubLink.href = 'https://museum-frontend-1305.netlify.app/';
+    }
 
     // 1Hz clock safety tick when motion/RAF is paused
     setInterval(() => {

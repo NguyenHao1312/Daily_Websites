@@ -10,8 +10,9 @@
   const ALLOWED_EXTERNAL_HOSTS = Object.freeze([
     'fonts.googleapis.com',
     'fonts.gstatic.com',
-    'happy-birthday-1305.netlify.app',
-    'clock-time-33.netlify.app'
+    'clock-time-1305.netlify.app',
+    'birthday-magic-1305.netlify.app',
+    'museum-frontend-1305.netlify.app'
   ]);
   const ALLOWED_LOCAL_SCRIPTS = Object.freeze([
     '/security-guard.js',
