@@ -1,6 +1,6 @@
 /* =================================================
-   Draggable Widgets — High Performance Vanilla JS
-   Zero-reflow, RAF-throttled 60-120fps dragging
+   Draggable Widgets — Pointer Events + GPU Translate3d
+   Zero-reflow 60-120fps dragging across Phone/iPad/Desktop
    ================================================= */
 (() => {
     'use strict';
@@ -11,176 +11,101 @@
         if (!el || !handle) return;
 
         let startClientX = 0, startClientY = 0;
-        let initialLeft = 0, initialTop = 0;
-        let maxLeft = 0, maxTop = 0;
-        let targetX = 0, targetY = 0;
+        let baseX = 0, baseY = 0;
+        let offsetX = 0, offsetY = 0;
+        let minDx = -9999, maxDx = 9999, minDy = -9999, maxDy = 9999;
         let isDragging = false;
-        let rafId = null;
+        let rafId = 0;
+        let activePointerId = null;
 
-        handle.addEventListener('mousedown', dragStart);
-        handle.addEventListener('touchstart', dragStart, { passive: false });
+        function applyTransform(x, y) {
+            el.style.transform = (x === 0 && y === 0) ? '' : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        }
 
-        function dragStart(e) {
-            // Never trigger drag when clicking buttons, inputs, selects, or interactive elements
-            if (e.target.closest('button, select, input, label, a, .no-drag')) return;
-
-            const isTouch = e.type === 'touchstart';
-            const touch = isTouch ? e.touches[0] : e;
-            startClientX = touch.clientX;
-            startClientY = touch.clientY;
-
-            if (!isTouch) {
-                e.preventDefault();
-            }
-
-            // Cache dimensions and bounds ONCE to eliminate layout thrashing
+        function computeBounds() {
             const rect = el.getBoundingClientRect();
-            initialLeft = rect.left;
-            initialTop = rect.top;
-            targetX = initialLeft;
-            targetY = initialTop;
+            const originLeft = rect.left - offsetX;
+            const originTop = rect.top - offsetY;
+            minDx = -originLeft + 6;
+            maxDx = Math.max(minDx, window.innerWidth - rect.width - originLeft - 6);
+            minDy = -originTop + 6;
+            maxDy = Math.max(minDy, window.innerHeight - rect.height - originTop - 6);
+        }
 
-            const winWidth = window.innerWidth;
-            const winHeight = window.innerHeight;
-            maxLeft = Math.max(0, winWidth - rect.width);
-            maxTop = Math.max(0, winHeight - rect.height);
+        handle.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button, select, input, label, a, .no-drag')) return;
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
 
-            // Convert position to explicit top/left and reset bottom/right
-            el.style.transition = 'none';
-            el.style.margin = '0';
-            el.style.bottom = 'auto';
-            el.style.right = 'auto';
-            el.style.left = initialLeft + 'px';
-            el.style.top = initialTop + 'px';
-            el.style.willChange = 'left, top';
-
+            activePointerId = e.pointerId;
+            handle.setPointerCapture?.(e.pointerId);
+            startClientX = e.clientX;
+            startClientY = e.clientY;
+            baseX = offsetX;
+            baseY = offsetY;
+            computeBounds();
             isDragging = true;
+            el.style.willChange = 'transform';
             document.body.style.userSelect = 'none';
+        });
 
-            if (isTouch) {
-                document.addEventListener('touchmove', dragMove, { passive: false });
-                document.addEventListener('touchend', dragEnd);
-                document.addEventListener('touchcancel', dragEnd);
-            } else {
-                document.addEventListener('mousemove', dragMove);
-                document.addEventListener('mouseup', dragEnd);
-            }
-        }
+        handle.addEventListener('pointermove', (e) => {
+            if (!isDragging || e.pointerId !== activePointerId) return;
+            const rawX = baseX + (e.clientX - startClientX);
+            const rawY = baseY + (e.clientY - startClientY);
+            offsetX = Math.max(minDx, Math.min(rawX, maxDx));
+            offsetY = Math.max(minDy, Math.min(rawY, maxDy));
 
-        function dragMove(e) {
-            if (!isDragging) return;
-
-            const isTouch = e.type === 'touchmove';
-            if (isTouch) {
-                e.preventDefault(); // Prevent touch scroll while dragging
-            }
-
-            const touch = isTouch ? e.touches[0] : e;
-            const deltaX = touch.clientX - startClientX;
-            const deltaY = touch.clientY - startClientY;
-
-            // Clamped targets based on cached limits (zero DOM reads during movement!)
-            targetX = Math.max(0, Math.min(initialLeft + deltaX, maxLeft));
-            targetY = Math.max(0, Math.min(initialTop + deltaY, maxTop));
-
-            // Throttle DOM writes strictly to display refresh rate via requestAnimationFrame
             if (!rafId) {
-                rafId = requestAnimationFrame(renderDrag);
+                rafId = requestAnimationFrame(() => {
+                    rafId = 0;
+                    if (isDragging) applyTransform(offsetX, offsetY);
+                });
             }
-        }
+        });
 
-        function renderDrag() {
-            rafId = null;
-            if (!isDragging) return;
-            el.style.left = targetX + 'px';
-            el.style.top = targetY + 'px';
-        }
-
-        function dragEnd() {
-            if (!isDragging) return;
+        function endDrag(e) {
+            if (!isDragging || (e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
             isDragging = false;
-
+            activePointerId = null;
             if (rafId) {
                 cancelAnimationFrame(rafId);
-                rafId = null;
+                rafId = 0;
             }
-
-            // Apply final position cleanly
-            el.style.left = targetX + 'px';
-            el.style.top = targetY + 'px';
+            applyTransform(offsetX, offsetY);
             el.style.willChange = 'auto';
-            el.style.transition = '';
             document.body.style.userSelect = '';
-
-            document.removeEventListener('mousemove', dragMove);
-            document.removeEventListener('mouseup', dragEnd);
-            document.removeEventListener('touchmove', dragMove);
-            document.removeEventListener('touchend', dragEnd);
-            document.removeEventListener('touchcancel', dragEnd);
         }
+
+        handle.addEventListener('pointerup', endDrag);
+        handle.addEventListener('pointercancel', endDrag);
 
         function resetToDocked() {
-            el.style.left = '';
-            el.style.top = '';
-            el.style.bottom = '';
-            el.style.right = '';
-            el.style.willChange = 'auto';
+            offsetX = 0;
+            offsetY = 0;
+            applyTransform(0, 0);
         }
 
-        // Double-click handle to snap back to default responsive docked position (mouse)
         handle.addEventListener('dblclick', (e) => {
             if (e.target.closest('button, select, input, label, a, .no-drag')) return;
             resetToDocked();
         });
 
-        // Double-tap handle to snap back to default responsive docked position (touch)
-        let lastTapTime = 0;
-        handle.addEventListener('touchend', (e) => {
-            if (e.target.closest('button, select, input, label, a, .no-drag')) return;
-            const now = Date.now();
-            const tapGap = now - lastTapTime;
-            if (tapGap > 0 && tapGap < 350) {
+        window.addEventListener('resize', () => {
+            if (offsetX === 0 && offsetY === 0) return;
+            if (window.innerWidth <= 720) {
                 resetToDocked();
-                lastTapTime = 0;
-            } else {
-                lastTapTime = now;
+                return;
             }
+            computeBounds();
+            offsetX = Math.max(minDx, Math.min(offsetX, maxDx));
+            offsetY = Math.max(minDy, Math.min(offsetY, maxDy));
+            applyTransform(offsetX, offsetY);
         });
     }
 
-    // Keep all dragged widgets within bounds on viewport resize or device rotation
-    function clampAllDraggables() {
-        ['pomodoroWidget', 'lofiWidget'].forEach(id => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            if (el.style.left || el.style.top) {
-                const rect = el.getBoundingClientRect();
-                const winWidth = window.innerWidth;
-                const winHeight = window.innerHeight;
-                const maxLeft = Math.max(0, winWidth - rect.width);
-                const maxTop = Math.max(0, winHeight - rect.height);
-                const curLeft = parseFloat(el.style.left);
-                const curTop = parseFloat(el.style.top);
-
-                if (!isNaN(curLeft)) {
-                    el.style.left = Math.max(0, Math.min(curLeft, maxLeft)) + 'px';
-                }
-                if (!isNaN(curTop)) {
-                    el.style.top = Math.max(0, Math.min(curTop, maxTop)) + 'px';
-                }
-            }
-        });
-    }
-
-    // Initialize draggable for both widgets
     function init() {
         makeDraggable('pomodoroWidget', 'pomoHeader');
         makeDraggable('lofiWidget', 'lofiHeader');
-
-        window.addEventListener('resize', clampAllDraggables);
-        window.addEventListener('orientationchange', () => {
-            setTimeout(clampAllDraggables, 120);
-        });
     }
 
     if (document.readyState === 'loading') {

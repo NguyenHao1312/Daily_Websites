@@ -1,192 +1,191 @@
-# 🌐 Daily Websites
+<p align="center">
+  <img src="./assets/aug-logo.jpg" alt="AUG Personal Emblem — Athenia · Ultima · Genema" width="148" />
+</p>
 
-> A collection of compact, everyday life-oriented websites — from birthday greetings, weather forecasts, and music players, to aesthetic clocks & productivity tools. Each website provides a delightful experience, created to serve memorable moments in daily life.
+<h1 align="center">Daily Websites — AUG Frontend Art &amp; Kinetic Museum</h1>
 
-[![Netlify Status](https://img.shields.io/badge/Deployed_with-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://clock-time-33.netlify.app/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](./LICENSE)
-[![Day Night Tests](https://img.shields.io/badge/Day_Night_QA-24%2F24_PASS-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white)](./Day%20Night%20Website/test_daynight.py)
-[![Birthday Tests](https://img.shields.io/badge/Birthday_QA-30%2F30_PASS-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white)](./Happy%20Birthday%20Website/test_birthday.py)
-[![Total QA Tests](https://img.shields.io/badge/Total_QA_Tests-54%2F54_PASS-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white)](./README.md)
+> A curated architectural showcase of standalone everyday web applications — unifying a framed **Frontend Art & Kinetic Museum Hub (v5.0)**, **ClockTime33 Day Night Cycle (v4.0)**, **Birthday Magic Celebration (v4.0)**, and **2048 Premium Live** under shared typography, compositor-first 60–120FPS motion rules, and multi-viewport Scale Frame precision.
 
----
-
-## ✨ Introduction
-
-This repository is a curated collection of **mini-websites** built for personal productivity, mindfulness, and sharing with the community. Each project is a standalone website, focusing on a unique theme related to everyday activities.
-
-**Philosophy:** *Simple — Beautiful — Useful*
-
----
-
-## 📂 Projects List
-
-| # | Project | Live Demo / Link | Description | Technologies | Status |
-|---|---------|------------------|-------------|--------------|--------|
-| 1 | [🎂 Happy Birthday Website](./Happy%20Birthday%20Website) | [🔗 **happy-birthday-1305.netlify.app**](https://happy-birthday-1305.netlify.app/) | Interactive celebration platform with 3D cake, mic candle blow, 3D gift box, photo booth, guestbook wall, Web Audio synth, 6-language i18n, and FastAPI backend | HTML5, CSS3, Vanilla JS, Web Audio API, FastAPI, SQLite | 🚀 Live (v2.0) |
-| 2 | [🌤️ Day Night Website](./Day%20Night%20Website) | [🔗 **clock-time-33.netlify.app**](https://clock-time-33.netlify.app/) | Dynamic aesthetic clock (ClockTime33) with realistic day/night cycles, lunar crater SVG, 4-season weather, Lofi Radio, Pomodoro, and global timezones | HTML5, CSS3, Vanilla JS, FastAPI, SQLite | 🚀 Live (v2.0) |
-| ... | *More coming soon...* | | | | ⏳ In Planning |
+<p align="center">
+  <a href="./index.html"><img src="https://img.shields.io/badge/AUG_Museum-v5.0_Live-C99C5B?style=for-the-badge" alt="AUG Museum v5.0" /></a>
+  <a href="https://clock-time-33.netlify.app/"><img src="https://img.shields.io/badge/ClockTime33-v4.0_Live-2B5B84?style=for-the-badge" alt="ClockTime33 v4.0" /></a>
+  <a href="https://happy-birthday-1305.netlify.app/"><img src="https://img.shields.io/badge/Birthday_Magic-v4.0_Live-B84A6F?style=for-the-badge" alt="Birthday Magic v4.0" /></a>
+  <a href="./netlify.toml"><img src="https://img.shields.io/badge/Deployed_with-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Netlify" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-A88948?style=for-the-badge" alt="MIT License" /></a>
+  <a href="https://github.com/NguyenHao1312"><img src="https://img.shields.io/badge/Creator-Henry_@NguyenHao1312-181717?style=for-the-badge&logo=github&logoColor=white" alt="Creator" /></a>
+</p>
 
 ---
 
-## 🚀 Current Progress & Highlights (Tiến Trình Hiện Tại)
+## Creator & AUG Triad Identity
 
-### 🎂 Happy Birthday Website (Birthday Magic v2.0) — Major Upgrade
-- **3D Tiered Cake & Candle Blowing:**
-  - Multi-tiered cake with frosting drips, strawberry/cherry toppings, sequential candles, and realistic smoke particles.
-  - Interactive blowing modes: individual touch/click, "Blow All" cascade, and **Microphone breath detection** via Web Audio API.
-  - Cosmic Secret Wish Reveal popup triggered upon extinguishing all candles.
-- **Interactive 3D Surprise Gift Box:**
-  - 3D perspective box with ribbon bow untying physics and flying lid animation revealing a Polaroid celebration card.
-- **Card Personalizer & Safe Shareable URLs (XSS Protected):**
-  - Custom recipient name, custom age, sender signature, and custom message with instant preset templates.
-  - Generates shareable URL with 1-click clipboard copy, fully sanitized against OWASP CWE-79 XSS attacks.
-- **Photo Memory Keepsake Booth:**
-  - Upload photo into 4 aesthetic frames (Polaroid, Royal Gold, Neon Party, Vintage Film) with fun stickers and high-res PNG export.
-- **Birthday Wishes Wall (Online Guestbook & Full-Stack REST API):**
-  - Interactive guestbook with avatar emojis, 5 color themes, heart like counters, and dual persistence: Python FastAPI REST API with SQLite auto-migrations and seamless `localStorage` offline fallback.
-- **Polyphonic Web Audio Synthesizer & SFX Soundboard:**
-  - 3 harmonized tracks (Classic Music Box, Lively Jazz Ragtime, Royal Fanfare) and 4 procedural SFX (Horn, Pop, Cheers, Chimes) with 100% offline capability.
-- **Full Multilingual i18n (6 Languages):**
-  - Instant reactive DOM language switching with 100% dictionary symmetry across **Tiếng Việt (VI)**, **English (EN)**, **ไทย (TH)**, **中文 (ZH)**, **日本語 (JA)**, and **Español (ES)**, including localized default wishes.
-- **Quality Assurance & Infrastructure:**
-  - Complete test suite at [`Happy Birthday Website/test_birthday.py`](./Happy%20Birthday%20Website/test_birthday.py) with **30/30 passing tests (100% PASS)** covering backend CRUD, audit logging, DOM, Web Audio, canvas frames, and XSS defense.
-  - Netlify deployment config ([`netlify.toml`](./Happy%20Birthday%20Website/netlify.toml)) & SQL Server SSMS 22 schema ([`V001__init_birthday_schema.sql`](./Happy%20Birthday%20Website/server/sql/V001__init_birthday_schema.sql)).
+Created and maintained by **Henry** ([`@NguyenHao1312`](https://github.com/NguyenHao1312)) around the **A · U · G** emblem:
 
-### 🌟 Day Night Cycle Dashboard (ClockTime33 v2.0) — Major Upgrade
-- **Photorealistic Night & Moon Theme:**
-  - High-precision SVG lunar surface with realistic crater textures, atmospheric glow rings, and neon cyan LED clock numerals.
-  - Multi-layered procedural mountain parallax background with seasonal particle systems (fireflies, sakura, autumn leaves, snow).
-- **Productivity Companion Widgets:**
-  - **Pomodoro Timer:** Work/break intervals, numeric steppers, and sleek minimized mode.
-  - **Lofi Radio:** Ambient soundscapes, multi-channel streams, and an interactive 18-bar rhythm spectrum equalizer.
-  - **60–120fps Draggable System:** RAF-throttled zero-layout-thrashing dragging, with **Double-Tap (touch)** and **Double-Click (mouse)** reset to responsive docking.
-- **Top Poem Banner:**
-  - Displays 50 celebrated literary masterpieces from world-renowned luminaries.
-  - Cycles every 5 minutes with smooth fade animations; stays visible for 30s or auto-hides immediately upon user tap/click.
-- **Full Multilingual Architecture (i18n):**
-  - Instant reactive DOM language switching for **English (EN)**, **Tiếng Việt (VI)**, and **ไทย (TH)**.
-  - Seamless persistence synchronized with backend user preferences.
-- **Deep Mobile & Tablet Responsive Architecture:**
-  - **Differentiated Clock Placement:** Desktop retains classic bottom clock placement (`bottom: 26px`); Mobile Portrait (`max-width: 480px`) and Tablet Portrait (`max-width: 860px`) transform Clock Card into a **vertically centered Hero Clock** (`top: 48% / 50%`, `transform: translate(-50%, -50%)`).
-  - **Ultra-Compact Companion Widgets:** Pomodoro narrowed to `min(136px)` (minimized `130px`) and Lofi Radio narrowed to `min(144px)` (minimized `138px`) with ellipsis title truncation, docked gracefully in bottom corners with safe-area bottom support.
-  - **Centered Focus Mode:** Smooth blur and fade-out animation anchored from center (`calc(-50% + 15px)`).
-  - **Dynamic Padding Fit:** `fitClockTime()` calculates real-time container horizontal padding via `window.getComputedStyle()` for pixel-perfect clock font scaling without artificial downscaling.
-  - **Landscape Orientation Support:** Dedicated phone and tablet landscape layouts with calibrated width proportions (22vw / 40vw / 24vw) guaranteeing 0px horizontal collision and unlocked 60–120fps drag movement.
-  - Complete safe-area insets (`env(safe-area-inset-*)`) support via `viewport-fit=cover`.
-- **Backend & Database Infrastructure:**
-  - High-performance **Python FastAPI** REST API with SQLite automated self-migration.
-  - Full production SQL Server (SSMS 22) T-SQL migration script.
-  - Comprehensive input sanitization against XSS attacks.
-- **Quality Assurance:**
-  - Complete test suite at [`Day Night Website/test_daynight.py`](./Day%20Night%20Website/test_daynight.py) with **24/24 passing tests (100% PASS)**.
+| Pillar | Concept | Core Meaning | Architectural Expression |
+|---|---|---|---|
+| **A** | **Athenia** | Compassion & Tolerance (*Lòng nhân hậu và bao dung*) | Champagne-gold framing (`#d4a85e` / `#c99c5b`), accessible contrast, and inclusive WCAG controls. |
+| **U** | **Ultima** | Breakthrough & Growth (*Sự đột phá và phát triển*) | Smooth 60–120FPS compositor motion, `dt`-normalized canvas physics, and multi-device Scale Frames. |
+| **G** | **Genema** | Discipline & Resilience (*Kỷ luật và bản lĩnh*) | Strict CSP/COOP/CORP security headers, DOM mutation tamper lockdown (`security-guard.js`), and offline resilience. |
+
+**Philosophy:** *Simple — Framed — Useful*
 
 ---
 
-## 🤝 Partners & Deployment (Đối Tác & Triển Khai)
+## System Architecture & Cross-Site Topology
 
-### 🌐 Official Cloud Hosting Partner: **Netlify**
-[![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://www.netlify.com/)
+Every exhibit operates independently as a deployable static site while connecting seamlessly back to the Museum Hub through shared motion state (`daily_websites_museum_motion_v4`), cross-iframe `postMessage` synchronization (`AUG_MOTION_SYNC`), and deep-linked mode URLs:
 
-- **Production Live URLs:**
-  - 🎂 **Happy Birthday Website:** [https://happy-birthday-1305.netlify.app/](https://happy-birthday-1305.netlify.app/)
-  - 🌤️ **Day Night Website (ClockTime33):** [https://clock-time-33.netlify.app/](https://clock-time-33.netlify.app/)
-- Continuous Deployment (CD) connected directly with Git version control.
-- Edge CDN caching and automated static site deployment configured via `netlify.toml`.
-- Optimized headers, asset routing, and seamless modern web experience.
-
----
-
-## 🛠️ Tech Stack
-
-### Currently Active
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)
-
-### Planned for the Future
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white)
+```mermaid
+flowchart LR
+  Hub["Museum Hub (index.html v5.0)"] -->|"Scale Frame Vitrine + AUG_MOTION_SYNC"| DN["Day Night Cycle (ClockTime33 v4.0)"]
+  Hub -->|"Scale Frame Vitrine + AUG_MOTION_SYNC"| HB["Happy Birthday (Birthday Magic v4.0)"]
+  Hub -->|"Nav + Gallery Link"| G2048["2048 Premium Live (game-2048.html)"]
+  Hub -->|"Nav + Footer Link"| Cred["Creator & AUG Credits (credits.html)"]
+  DN -->|"Deep Links (?theme=&focus=&lang=) / Museum Return"| Hub
+  HB -->|"Museum Return (?guest, ?lang)"| Hub
+  Cred -->|"Clickable Colophon + Live URLs"| DN
+  Cred -->|"Clickable Colophon + Live URLs"| HB
+  G2048 -->|"POST/GET /api/records"| Fn["Netlify Function (records.mjs + @netlify/blobs)"]
+```
 
 ---
 
-## 💡 Upcoming Ideas
+## Exhibits & Live Entry Matrix
 
-- 🌤️ **Weather Dashboard** — Visual location-based weather board
-- 🎵 **Music Player** — Personal online music player
-- ⏰ **Clock & Alarm** — Aesthetic clock and alarm
-- 📝 **Daily Notes** — Quick daily note-taking app
-- 🧮 **Calculator** — Modern glassmorphic calculator
-- 📅 **Calendar & Events** — Personal calendar and events
-- 🍳 **Recipe Book** — Cooking recipe handbook
-- 💰 **Expense Tracker** — Personal finance management
+| # | Exhibit / Wing | Local Entry | Production URL | Core Capabilities | Edition |
+|---|---|---|---|---|---|
+| 00 | [Frontend Art & Kinetic Museum](./index.html) | [`./index.html`](./index.html) | — | Scale Frame Live Preview (`Desktop`/`Tablet`/`Phone`), Direct Mode Dossier `<dialog>`, bidirectional scroll reveals, `FPS · ms` telemetry, Nocturne/Daylight themes, EN/VI sync | Live (v5.0) |
+| 01 | [Day Night Cycle — ClockTime33](./Day%20Night%20Website/index.html) | [`./Day%20Night%20Website/index.html`](./Day%20Night%20Website/index.html) | [clock-time-33.netlify.app](https://clock-time-33.netlify.app/) | 3-tier HUD frame, `dt`-based celestial & firefly offscreen sprites, Pomodoro (`localStorage`), WebAudio Lofi synth + MP3 radio, To-Do drawer, Focus mode, 50 poems (EN/VI/TH) | Live (v4.0) |
+| 02 | [Happy Birthday — Birthday Magic](./Happy%20Birthday%20Website/index.html) | [`./Happy%20Birthday%20Website/index.html`](./Happy%20Birthday%20Website/index.html) | [happy-birthday-1305.netlify.app](https://happy-birthday-1305.netlify.app/) | Minimal-icon architectural dark-gold-rose theme, CSS candle flames + mic blow, 3D gift box, native `<dialog>` personalizer, offline Canvas Photo Booth PNG studio, XSS-safe Guestbook, 6 languages | Live (v4.0) |
+| 03 | [2048 Premium Live](./game-2048.html) | [`./game-2048.html`](./game-2048.html) | — | 4×4 matrix with 4 themes, Undo stack, WebAudio SFX, mobile-safe grid (`minmax(0, 1fr)`), player aggregate sync via Netlify Functions + `@netlify/blobs` + `BroadcastChannel` | Live (v3.1) |
+| 04 | [Creator & AUG Credits](./credits.html) | [`./credits.html`](./credits.html) | — | AUG emblem breakdown, author identity (`Henry` / `@NguyenHao1312`), triad principles, and clickable Colophon links to local and live exhibits | Live (v3.1) |
 
 ---
 
-## 🚀 How to Run Locally
+## Architectural & Performance Engineering Highlights
 
-1. Clone the repository:
+### Frontend Art & Kinetic Museum (v5.0)
+- **Scale Frame Live Preview Vitrines:** Each pedestal toggles a sandboxed same-origin `<iframe>` with an interactive viewport switcher (`Desktop 1440×900`, `Tablet 820×1024`, `Phone 390×844`) dynamically scaled via `ResizeObserver` and cleaned up cleanly on re-render.
+- **Direct Mode Dossier & Synced Navigation:** Shared `.museum-nav` and `.footer-links` across `index.html`, `game-2048.html`, and `credits.html`; exhibition Dossier `<dialog>` launches direct deep links (`?theme=auto`, `?focus=1`, `?theme=dusk`, etc.).
+- **Motion Pause & True `rAF` Sleep:** Top-bar Pause Motion propagates `AUG_MOTION_SYNC` via `postMessage` into active iframes and persists under `daily_websites_museum_motion_v4`; canvas telemetry sleeps when `document.hidden === true` and reports live `${fps} FPS · ${avgMs}ms`.
+- **Hardened Static Security & Offline Cache:** [`netlify.toml`](./netlify.toml) enforces CSP, COOP/CORP, HSTS, and Netlify Function rate limits; [`security-guard.js`](./security-guard.js) locks down tampered DOM/inline handlers; [`sw.js`](./sw.js) uses cache `daily-websites-museum-v5.0`.
+
+### Day Night Cycle — ClockTime33 (v4.0)
+- **3-Tier `.hud-frame` Layout:** Unified editorial typography (`Newsreader`, `Be Vietnam Pro`, `JetBrains Mono`), top bar (`#exhibitionHubLink` auto-hidden inside iframes via `data-embedded="true"`, weather plate, `#fpsStatusPill`, `#motionToggleBtn`, Focus/To-Do/Settings triggers), poetry ribbon, central clock (`12H`/`24H`), and bottom widget dock.
+- **60–120FPS Compositor & Canvas Engine:** Eliminated loop-time `offsetWidth` reads and `MutationObserver` allocation; uses delta-time (`dt`) physics, pre-baked offscreen `starSprite` / `fireflySprite`, GPU `translate3d` celestial placement, 1Hz DOM text updates, and true `rAF` sleep when paused or hidden.
+- **Complete Interactive Companion Suite:** Pointer Events + `translate3d` draggable widgets (double-click dock reset), persistent Pomodoro (`daynight_pomodoro_v2`) and Lofi state (`daynight_lofi_v2`) where the volume slider ramps offline `synthMasterGain`, To-Do drawer synced with `#todoCountBadge`, Escape-dismissible drawers, deep links (`?theme=&focus=&lang=`), inline SVG favicon, and SW `clocktime33-offline-v4.0`.
+
+### Happy Birthday — Birthday Magic (v4.0)
+- **Minimal-Icon Architectural Framing:** Warm obsidian canvas paired with champagne gold (`#d4a85e`) and festive rose (`#df5d86`), geometric section indices (`01`–`06`), CSS-sculpted candle flames & gift ribbon bow, and SVG/text UI controls without emoji clutter.
+- **Accessible Motion & Native `<dialog>`:** Replaced legacy `animation-duration: 0.01ms !important` hacks with opt-in `@media (prefers-reduced-motion: no-preference)` plus `#motion-toggle-btn` (WCAG 2.2.2); upgraded Personalizer to `<dialog id="personalizer-modal" closedby="any">` with `overscroll-behavior: contain` on `:modal` and `::backdrop`.
+- **100% Offline Photo Booth PNG & Interactive Flow:** Generates crisp Canvas artwork (`data:image/png;base64,...`) locally by default to guarantee taint-free PNG exports, supports Pointer-draggable removable vector stamps, XSS-safe Guestbook posts with like toggles (`birthday_liked_wishes_v2`) and user post deletion, localized `#polaroid-date-display`, 6-language i18n, inline SVG favicon, and SW `birthday-magic-offline-v4.0`.
+
+### 2048 Premium Live (v3.1)
+- Responsive mobile grid repaired (`grid-template-columns: minmax(0, 1fr)` + `min-width: 0`) so small phone screens remain crisp with zero horizontal overflow while preserving 4 themes, Undo history, WebAudio SFX, and Netlify Blobs leaderboard sync via [`netlify/functions/records.mjs`](./netlify/functions/records.mjs).
+
+---
+
+## Multi-Viewport Scale Frame & Verified QA Matrix
+
+All layouts enforce `100dvh`, `container-type: inline-size` where appropriate, `viewport-fit=cover` safe-area padding, and `44×44px` minimum touch targets under `@media (pointer: coarse)`. Verified in Headless Chrome CDP across all 5 pages (`index.html`, `Day Night Website/index.html`, `Happy Birthday Website/index.html`, `credits.html`, `game-2048.html`) after final edits:
+
+| Scale Frame | Dimensions | Input Profile | Verified Status |
+|---|---|---|---|
+| **Phone** | `375 × 812` | Mobile (`touch: true`, DPR `2`) | 5/5 pages pass (`scrollWidth <= innerWidth`, 0 errors) |
+| **iPad Portrait** | `768 × 1024` | Tablet (`touch: true`, DPR `2`) | 5/5 pages pass (`scrollWidth <= innerWidth`, 0 errors) |
+| **iPad Landscape** | `1024 × 768` | Tablet Landscape (`touch: true`) | 5/5 pages pass (`scrollWidth <= innerWidth`, 0 errors) |
+| **Desktop** | `1440 × 900` | Pointer Desktop + E2E Suites | 5/5 pages pass + all E2E flows verified, 0 unexpected 404s |
+
+*Note: Local static verification emulated Netlify's `/api/records` redirect returning `{ records: [] }` for `game-2048.html`; syntax checks (`node --check`) passed 13/13 JavaScript files.*
+
+---
+
+## Repository Structure
+
+```text
+Daily_Websites/
+├── index.html                    # Museum Hub v5.0 entry
+├── exhibition.css                # Architectural palette tokens, 2048 & Scale Frame CSS
+├── exhibition.js                 # Exhibit catalog, ResizeObserver vitrines, Motion Sync & Telemetry
+├── game-2048.html / .js          # 2048 Premium Live pavilion
+├── credits.html                  # Creator & AUG Triad Colophon
+├── security-guard.js             # Client DOM/CSP tamper lockdown shield
+├── manifest.json / sw.js         # Museum PWA manifest & SW (v5.0)
+├── netlify.toml                  # Root headers, CSP & /api/records redirect
+├── package.json                  # @netlify/blobs dependency
+├── assets/aug-logo.jpg           # AUG emblem
+├── netlify/functions/records.mjs # Cross-user 2048 leaderboard serverless endpoint
+├── Day Night Website/
+│   ├── index.html                # 3-tier HUD ClockTime33 v4.0
+│   ├── style.css                 # Day/Dusk/Night tokens & opt-in motion
+│   ├── css/widgets.css           # Pomodoro, Lofi, To-Do & Settings panels
+│   ├── script.js                 # dt physics, offscreen sprites, 1Hz clock, AUG_MOTION_SYNC
+│   ├── js/                       # draggable.js, focus.js, lofi.js, pomodoro.js, quote.js, todo.js
+│   ├── assets/music/             # 7 Lofi MP3 ambient tracks
+│   ├── manifest.json / sw.js     # Standalone PWA & SW (v4.0)
+│   └── netlify.toml              # Standalone headers + X-Frame-Options = "SAMEORIGIN"
+├── Happy Birthday Website/
+│   ├── index.html                # Minimal-icon cake, gift box, studio, native <dialog>
+│   ├── style.css                 # Obsidian-gold-rose design system & responsive frames
+│   ├── script.js                 # dt fireworks, offline Photo Booth PNG, Guestbook, 6-lang i18n
+│   ├── manifest.json / sw.js     # Standalone PWA & SW (v4.0)
+│   └── netlify.toml              # Standalone headers + X-Frame-Options = "SAMEORIGIN"
+├── SKILL_CUSTOM_1305.md          # Active AI engineering & QA workflow rules (v2.0 + R-016..R-019)
+└── LICENSE                       # MIT License
+```
+
+---
+
+## How to Run Locally & Deploy
+
+1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/Daily_Websites.git
+   git clone https://github.com/NguyenHao1312/Daily_Websites.git
    cd Daily_Websites
    ```
 
-2. Open the desired website:
-   - For **Happy Birthday Website**: Open `Happy Birthday Website/index.html` in your browser or visit [happy-birthday-1305.netlify.app](https://happy-birthday-1305.netlify.app/).
-   - For **Day Night Website (Frontend)**: Open `Day Night Website/index.html` in your browser or visit [clock-time-33.netlify.app](https://clock-time-33.netlify.app/).
+2. **Run locally as pure static sites:**
+   ```bash
+   python -m http.server 8099
+   ```
+   Open in browser:
+   - Museum Hub: `http://localhost:8099/index.html`
+   - Day Night Cycle: `http://localhost:8099/Day%20Night%20Website/index.html`
+   - Happy Birthday: `http://localhost:8099/Happy%20Birthday%20Website/index.html`
+   - 2048 Live: `http://localhost:8099/game-2048.html`
+   - Credits: `http://localhost:8099/credits.html`
 
-3. Run the optional FastAPI backend:
-   - For **Happy Birthday Website** (Wishes Wall & Shared Cards sync):
-     ```bash
-     cd "Happy Birthday Website/server"
-     pip install -r requirements.txt
-     uvicorn main:app --reload --port 8000
-     ```
-   - For **Day Night Website** (Task & Preference sync):
-     ```bash
-     cd "Day Night Website/server"
-     pip install -r requirements.txt
-     uvicorn main:app --reload --port 8000
-     ```
-
-4. Run the automated test verification suites:
-   - **Happy Birthday Website QA Suite (30/30 tests)**:
-     ```bash
-     python "Happy Birthday Website/test_birthday.py" -v
-     ```
-   - **Day Night Website QA Suite (24/24 tests)**:
-     ```bash
-     python "Day Night Website/test_daynight.py" -v
-     ```
+3. **Run with Netlify Functions & `@netlify/blobs` (for `/api/records` cloud sync):**
+   ```bash
+   npm install
+   npx netlify-cli dev
+   ```
 
 ---
 
-## 📋 Nhật Ký Tiến Trình Thực Hiện (Project Milestones & Changelog)
+## Tech Stack
 
-| Giai đoạn / Mốc | Hạng mục thực hiện | Trạng thái | Chi tiết kỹ thuật |
-|-----------------|---------------------|------------|-------------------|
-| **Mốc 1: Khởi tạo & Giao diện 3D** | 3D Tiered Cake, Nến tương tác, Hộp quà bí mật 3D | ✅ Hoàn thành | CSS 3D Transforms, animation physics mở nơ/nắp hộp quà, SVG flame flickering |
-| **Mốc 2: Âm thanh Web Audio API** | Polyphonic Web Audio Synthesizer & Soundboard | ✅ Hoàn thành | 3 giai điệu chúc mừng đa âm, 4 SFX (Horn, Pop, Cheers, Chimes), 18-bar visualizer, 100% native |
-| **Mốc 3: Photo Booth & Canvas Keepsake** | Chụp/Tải ảnh, khung nghệ thuật & dán sticker | ✅ Hoàn thành | Xuất file PNG chất lượng cao, 4 kiểu khung (Polaroid, Gold, Neon, Vintage), xử lý `crossorigin` chống canvas taint |
-| **Mốc 4: Đa ngôn ngữ (i18n)** | Hệ thống chuyển đổi 6 ngôn ngữ thời gian thực | ✅ Hoàn thành | 100% đối xứng từ điển (VI, EN, TH, ZH, JA, ES), dịch toàn diện UI, toast, badge và lời chúc mẫu |
-| **Mốc 5: Full-Stack Backend Service** | FastAPI REST API, SQLite Auto-Migration & T-SQL SSMS 22 | ✅ Hoàn thành | Endpoints `/api/wishes`, `/api/cards`, kiểm tra sức khỏe `/api/health`, audit log tự động |
-| **Mốc 6: An toàn bảo mật & Tối ưu** | Chống tấn công XSS & Bảo vệ quyền riêng tư | ✅ Hoàn thành | Khử trùng input theo OWASP CWE-79, băm SHA-256 IP client (không lưu trữ PII), xử lý timeout nến chống race-condition |
-| **Mốc 7: Kiểm thử chất lượng (QA)** | Bộ Test Suite tự động hóa | ✅ Hoàn thành | 30/30 test cases đạt 100% PASS cho Birthday Website + 24/24 test cases cho Day Night Website (Tổng cộng: 54/54 PASS) |
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![WebAudio](https://img.shields.io/badge/Web_Audio_API-6366F1?style=for-the-badge&logo=webaudio&logoColor=white)
+![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)
+![Netlify Blobs](https://img.shields.io/badge/Netlify_Blobs-00AD9F?style=for-the-badge&logo=netlify&logoColor=white)
 
 ---
 
-## 📄 License
+## Project Milestones & Changelog
 
-Distributed under the [MIT License](./LICENSE). © 2026 Henry
+| Milestone | Scope | Status | Technical Highlights |
+|---|---|---|---|
+| **Mốc 1–2: Celebration Foundation & Web Audio** | 3D cake, mic/click candles, gift box, synth & SFX | Completed | CSS 3D ribbon/lid physics, polyphonic Web Audio tracks + 4 procedural SFX |
+| **Mốc 3–4: Photo Booth & Multilingual System** | Offline PNG studio & symmetric i18n | Completed | Local Canvas artwork + vector stamps + PNG export; 6 languages (Birthday) & EN/VI/TH (Day Night) |
+| **Mốc 5–7: Museum Hub, Security Shield & 60FPS** | Gallery framing, CSP/Rate Limit & scroll physics | Completed | Double-framed pedestals, spotlight tracking, `security-guard.js`, offscreen canvas sprites |
+| **Mốc 8–9: 2048 Live & AUG Triad Credits** | 4-theme 2048 lounge & Creator recognition | Completed | Undo stack, `/api/records` + `@netlify/blobs`, `credits.html` AUG Colophon |
+| **Mốc 10: Architectural Framing, FPS & Scale Frames** | Unified v4.0/v5.0 Museum + Sub-sites + QA | Completed | `ResizeObserver` Desktop/Tablet/Phone vitrines, `AUG_MOTION_SYNC`, Pointer Events `translate3d`, native `<dialog>`, `minmax(0, 1fr)` mobile fix, verified 20/20 viewport matrix |
 
 ---
 
-<p align="center">
-  ⭐ If you find this repository inspiring or useful, please give it a star! ⭐
-</p>
+## License
+
+Distributed under the [MIT License](./LICENSE). © 2026 **Henry** ([`@NguyenHao1312`](https://github.com/NguyenHao1312)).

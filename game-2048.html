@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>2048 Premium Live — Daily_Websites Museum</title>
+    <meta name="description" content="2048 Premium Live inside Daily_Websites — switchable luxury themes, multi-user login, aggregate player records, and cross-user leaderboard sync.">
+    <meta name="theme-color" content="#121110">
+
+    <link rel="icon" type="image/jpeg" href="./assets/aug-logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="exhibition.css">
+    <link rel="manifest" href="manifest.json">
+    <script src="security-guard.js" defer></script>
+    <script src="exhibition.js" defer></script>
+    <script src="game-2048.js" defer></script>
+</head>
+<body data-page="game-2048">
+    <a href="#game-stage" class="skip-link" data-i18n="g_skip">Skip to 2048 Board</a>
+
+    <div class="museum-float-stage" aria-hidden="true">
+        <span class="float-block fb-1"></span>
+        <span class="float-block fb-2"></span>
+        <span class="float-block fb-3"></span>
+        <span class="float-block fb-4"></span>
+        <span class="float-block fb-5"></span>
+        <span class="float-block fb-6"></span>
+        <span class="float-block fb-7"></span>
+    </div>
+
+    <div id="museum-progress" class="museum-progress" aria-hidden="true"></div>
+
+    <!-- ==================== ARCHITECTURAL HEADER ==================== -->
+    <header class="museum-header" id="museum-header">
+        <div class="header-inner">
+            <a href="./index.html" class="museum-brand">
+                <span class="brand-emblem">
+                    <img src="./assets/aug-logo.jpg" alt="AUG Emblem">
+                </span>
+                <span class="brand-titles">
+                    <span class="brand-main">DAILY_WEBSITES</span>
+                    <span class="brand-sub" data-i18n="brand_sub">AUG · FRONTEND ART MUSEUM</span>
+                </span>
+            </a>
+
+            <nav class="museum-nav" aria-label="Museum Wings">
+                <a href="./index.html#exhibition-hall" class="nav-link" data-i18n="nav_hall">Exhibition Hall</a>
+                <a href="./Day%20Night%20Website/index.html" class="nav-link" data-i18n="nav_daynight">Day Night</a>
+                <a href="./Happy%20Birthday%20Website/index.html" class="nav-link" data-i18n="nav_birthday">Happy Birthday</a>
+                <a href="./game-2048.html" class="nav-link is-active" data-i18n="nav_game">2048 Live</a>
+                <a href="./credits.html" class="nav-link" data-i18n="nav_credits">Credits</a>
+            </nav>
+
+            <div class="header-controls">
+                <div class="telemetry-pill" data-i18n-title="fps_title" title="Live Compositor Frame Rate">
+                    <span class="telemetry-dot" id="fps-dot" aria-hidden="true"></span>
+                    <span id="fps-readout" class="tabular-nums">60 FPS · 16.7ms</span>
+                </div>
+
+                <button type="button" class="ctrl-btn" id="motion-toggle-btn">
+                    <span class="ctrl-indicator" aria-hidden="true"></span>
+                    <span id="motion-toggle-label" data-i18n="btn_pause_motion">Pause motion</span>
+                </button>
+
+                <button type="button" class="icon-ctrl-btn" id="theme-toggle-btn" data-i18n-title="theme_title" title="Toggle Nocturne / Daylight lighting" aria-label="Toggle gallery lighting">
+                    <svg class="ui-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="ui-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="game-stage">
+        <section class="game-page-section">
+            <div class="container">
+                <header class="wing-header scroll-sync">
+                    <div class="wing-heading-group">
+                        <span class="wing-eyebrow" data-i18n="g_eyebrow">INTERACTIVE PAVILION · 2048 PREMIUM LIVE</span>
+                        <h1 class="wing-title" id="game-page-heading" data-i18n="g_heading">2048 <em>Premium</em> Studio</h1>
+                        <p class="wing-desc" data-i18n="g_desc">
+                            A tactile 2048 lounge built for the museum. Switch seamlessly across 4 luxury themes, sign in to track your personal aggregate records, and sync scores with players worldwide.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="game-layout">
+                    <!-- Left Column: 2048 Cabinet -->
+                    <div class="game-cabinet scroll-sync" id="game-cabinet" data-game-theme="obsidian">
+                        <div class="game-hud">
+                            <div>
+                                <span class="panel-tag" data-i18n="g_board_tag">4×4 KINETIC MATRIX</span>
+                                <strong id="active-theme-label">Obsidian Brass</strong>
+                            </div>
+                            <div class="game-score-boxes">
+                                <div class="score-pill">
+                                    <span data-i18n="g_score">SCORE</span>
+                                    <strong id="g-score-val" class="tabular-nums">0</strong>
+                                </div>
+                                <div class="score-pill">
+                                    <span data-i18n="g_best">BEST</span>
+                                    <strong id="g-best-val" class="tabular-nums">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="theme-pills" id="game-theme-pills" role="group" aria-label="2048 Theme selector">
+                            <button type="button" class="theme-pill-btn active" data-gtheme="obsidian" data-i18n="gt_obsidian">Obsidian Brass</button>
+                            <button type="button" class="theme-pill-btn" data-gtheme="athenia" data-i18n="gt_athenia">Athenia Ivory</button>
+                            <button type="button" class="theme-pill-btn" data-gtheme="genema" data-i18n="gt_genema">Genema Crimson</button>
+                            <button type="button" class="theme-pill-btn" data-gtheme="ultima" data-i18n="gt_ultima">Ultima Cyber</button>
+                        </div>
+
+                        <div class="game-actions-bar">
+                            <button type="button" class="ctrl-btn ctrl-btn-accent" id="g-new-btn" data-i18n="g_new">New Game</button>
+                            <button type="button" class="ctrl-btn" id="g-undo-btn" data-i18n="g_undo">Undo</button>
+                            <button type="button" class="ctrl-btn" id="g-sound-btn" data-i18n="g_sound_on">Sound: On</button>
+                            <button type="button" class="ctrl-btn" id="g-save-run-btn" data-i18n="g_save_run">Save &amp; Sync</button>
+                        </div>
+
+                        <div class="board-shell" id="board-shell" tabindex="0" aria-label="2048 Game Board">
+                            <div class="board-grid-2048" id="board-grid-2048" aria-hidden="true"></div>
+                            <div class="board-tiles-layer" id="board-tiles-layer"></div>
+                            <canvas class="game-fireworks-canvas" id="game-fireworks-canvas" aria-hidden="true"></canvas>
+
+                            <div class="board-overlay" id="board-overlay" hidden>
+                                <div>
+                                    <h3 id="overlay-title">2048 Achieved</h3>
+                                    <p id="overlay-desc">You reached the 2048 tile! Keep pushing or start a fresh run.</p>
+                                    <div class="overlay-btns">
+                                        <button type="button" class="btn-primary" id="overlay-continue-btn" data-i18n="g_keep_playing">Keep Playing</button>
+                                        <button type="button" class="btn-ghost" id="overlay-restart-btn" data-i18n="g_play_again">Play Again</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="game-dpad" aria-label="Directional Controls">
+                            <span class="dpad-empty"></span>
+                            <button type="button" class="dpad-btn" data-dir="up" aria-label="Move Up">↑</button>
+                            <span class="dpad-empty"></span>
+                            <button type="button" class="dpad-btn" data-dir="left" aria-label="Move Left">←</button>
+                            <button type="button" class="dpad-btn" data-dir="down" aria-label="Move Down">↓</button>
+                            <button type="button" class="dpad-btn" data-dir="right" aria-label="Move Right">→</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Multi-User Sign-In, Personal Records & Global Sync Table -->
+                    <div class="game-sidebar">
+                        <!-- Player Account Panel -->
+                        <section class="auth-panel elevatable-card scroll-sync" aria-labelledby="auth-heading">
+                            <span class="panel-tag" data-i18n="g_auth_tag">PLAYER ACCOUNT &amp; SYNC</span>
+                            <h2 class="panel-title" id="auth-heading" data-i18n="g_auth_title">Sign In to Save &amp; Sync Records</h2>
+                            <p class="dialog-hint" id="auth-subtitle" data-i18n="g_auth_hint">
+                                Sign in with a Player Name (and optional 4-digit PIN to protect your nickname) to aggregate your total score and sync across players.
+                            </p>
+
+                            <form class="auth-row" id="player-auth-form">
+                                <input type="text" id="player-name-input" required minlength="2" maxlength="24" data-i18n-placeholder="g_ph_name" placeholder="Player name (2–24 chars)">
+                                <input type="password" id="player-pin-input" maxlength="12" inputmode="numeric" data-i18n-placeholder="g_ph_pin" placeholder="PIN (optional)">
+                                <button type="submit" class="ctrl-btn ctrl-btn-accent" id="player-signin-btn" data-i18n="g_signin">Sign In</button>
+                            </form>
+
+                            <div class="sync-status-row">
+                                <span id="active-player-banner" data-i18n="g_guest_status">Playing as Guest (records not yet synced)</span>
+                                <div class="vitrine-bar-actions">
+                                    <span class="sync-badge" id="sync-mode-badge">Checking Sync...</span>
+                                    <button type="button" class="ctrl-btn" id="player-signout-btn" hidden data-i18n="g_signout">Sign Out</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Personal Aggregate Stats -->
+                        <section class="records-panel elevatable-card scroll-sync" aria-labelledby="personal-rec-heading">
+                            <span class="panel-tag" data-i18n="g_my_tag">PERSONAL AGGREGATE RECORD</span>
+                            <h2 class="panel-title" id="personal-rec-heading" data-i18n="g_my_title">Your Cumulative Standing</h2>
+
+                            <div class="user-stats-grid">
+                                <div class="record-stat-card elevatable-card">
+                                    <small data-i18n="g_stat_best">Best Score</small>
+                                    <strong id="my-best-score" class="tabular-nums">0</strong>
+                                </div>
+                                <div class="record-stat-card elevatable-card">
+                                    <small data-i18n="g_stat_tile">Highest Tile</small>
+                                    <strong id="my-best-tile" class="tabular-nums">2</strong>
+                                </div>
+                                <div class="record-stat-card elevatable-card">
+                                    <small data-i18n="g_stat_games">Games</small>
+                                    <strong id="my-games-played" class="tabular-nums">0</strong>
+                                </div>
+                                <div class="record-stat-card elevatable-card">
+                                    <small data-i18n="g_stat_total">Total Score</small>
+                                    <strong id="my-total-score" class="tabular-nums">0</strong>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Global Synced Leaderboard Table (with Overhead Spotlight on Scroll) -->
+                        <section class="spotlight-table scroll-sync" aria-labelledby="leaderboard-heading">
+                            <div class="exhibit-spotlight" aria-hidden="true"></div>
+                            <div class="records-panel spotlight-frame" style="width:100%;">
+                                <div class="atelier-panel-head">
+                                    <div>
+                                        <span class="panel-tag" data-i18n="g_lb_tag">CROSS-USER GLOBAL LEADERBOARD</span>
+                                        <h2 class="panel-title" id="leaderboard-heading" data-i18n="g_lb_title">Synced Player Records</h2>
+                                        <p class="lb-auto-sync tabular-nums" id="lb-auto-sync-status" aria-live="polite"></p>
+                                    </div>
+                                    <button type="button" class="ctrl-btn" id="refresh-lb-btn" data-i18n="g_refresh">Refresh</button>
+                                </div>
+
+                                <div class="leaderboard-wrap">
+                                    <table class="museum-table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th data-i18n="g_col_player">Player</th>
+                                                <th data-i18n="g_col_best">Best</th>
+                                                <th data-i18n="g_col_tile">Tile</th>
+                                                <th data-i18n="g_col_games">Games</th>
+                                                <th data-i18n="g_col_total">Total</th>
+                                                <th data-i18n="g_col_theme">Theme</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="leaderboard-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="museum-toast-container" id="museum-toast-container" aria-live="polite"></div>
+
+    <footer class="museum-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="./assets/aug-logo.jpg" alt="AUG Emblem" class="footer-logo">
+                <div class="footer-col">
+                    <strong>DAILY_WEBSITES — 2048 Premium Live</strong>
+                    <p data-i18n="footer_note">Pure static HTML · CSS · JS exhibition curated by Henry · Nocturne &amp; Daylight lighting modes.</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="./index.html" data-i18n="nav_hall">Exhibition Hall</a>
+                <a href="./Day%20Night%20Website/index.html" data-i18n="nav_daynight">Day Night</a>
+                <a href="./Happy%20Birthday%20Website/index.html" data-i18n="nav_birthday">Happy Birthday</a>
+                <a href="./credits.html" data-i18n="nav_credits">Credits</a>
+                <a href="#game-stage" data-i18n="footer_top">Back to top</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

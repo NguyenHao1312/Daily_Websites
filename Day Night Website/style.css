@@ -1,9 +1,14 @@
 /* =================================================
-   Day & Night Cycle — Dynamic Glow & Modern Aesthetic
-   Enhanced for Night, Dawn, Day, Noon, Dusk Themes
+   Day & Night Cycle — Architectural Atmospheric System
+   Unified Tokens · Scale Frame · 60-120FPS Compositor
    ================================================= */
 
 :root {
+    --font-display: 'Newsreader', Georgia, serif;
+    --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+
     /* Sky & Atmosphere Tokens (Default: Midnight Observatory) */
     --sky-top: #0b0928;
     --sky-mid: #161142;
@@ -25,15 +30,19 @@
     --l5-peak: #13072d; --l5-body: #0a041b;
     --gnd-color: #070314;
 
-    /* Typography & Neon Glow Tokens */
-    --text-primary: #ffffff;
-    --text-secondary: rgba(215, 228, 255, 0.72);
+    /* Architectural Surface & Hairline Tokens */
+    --text-primary: #f4f2ee;
+    --text-secondary: rgba(220, 232, 255, 0.78);
     --neon-cyan: #38bdf8;
-    --clock-glow: rgba(56, 189, 248, 0.65);
-    --clock-subglow: rgba(14, 165, 233, 0.35);
-    --card-bg: rgba(14, 12, 38, 0.48);
-    --card-border: rgba(255, 255, 255, 0.09);
-    --card-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --token-accent: #c99c5b;
+    --token-hairline: rgba(244, 242, 238, 0.16);
+    --token-accent-hairline: rgba(201, 156, 91, 0.48);
+    --clock-glow: rgba(56, 189, 248, 0.45);
+    --clock-subglow: rgba(14, 165, 233, 0.22);
+    --card-bg: rgba(12, 11, 28, 0.72);
+    --card-bg-elevated: rgba(20, 18, 44, 0.86);
+    --card-border: rgba(244, 242, 238, 0.14);
+    --card-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.52);
 }
 
 *, *::before, *::after {
@@ -44,64 +53,60 @@
 
 html, body {
     width: 100%;
-    height: 100%;
+    height: 100dvh;
     overflow: hidden;
-    font-family: 'Plus Jakarta Sans', 'Quicksand', sans-serif;
-    background: #000;
+    font-family: var(--font-sans);
+    background: #070314;
     color: var(--text-primary);
     user-select: none;
     -webkit-font-smoothing: antialiased;
 }
 
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+    outline: 2px solid var(--neon-cyan);
+    outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+    :where(button, select, input:not([type="checkbox"], [type="radio"], [type="range"]), a) {
+        min-block-size: 44px;
+    }
+}
+
 /* ══════════════════════════════════════════
-   SCENE WRAPPER
+   SCENE WRAPPER & SKY LAYERS
    ══════════════════════════════════════════ */
 .scene {
     position: relative;
     width: 100%;
-    height: 100%;
+    height: 100dvh;
     background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-bottom) 100%);
     overflow: hidden;
-    transition: background 2s ease;
 }
 
-/* Sky Atmosphere */
 .sky-atmo {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     pointer-events: none;
 }
-.sky-radial {
-    background: var(--sky-radial);
-    z-index: 1;
-    transition: background 2s ease;
-}
-.sky-haze {
-    background: var(--sky-haze-color);
-    z-index: 2;
-    transition: background 2s ease;
-}
-
-/* Seasonal Tint */
+.sky-radial { background: var(--sky-radial); z-index: 1; }
+.sky-haze { background: var(--sky-haze-color); z-index: 2; }
 .season-tint {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     z-index: 2;
     pointer-events: none;
-    transition: background 2s ease, opacity 2s ease;
+    transition: opacity 1.5s ease;
 }
 
-/* Light Rays */
 .light-rays {
     z-index: 3;
     opacity: var(--ray-opacity);
-    transition: opacity 2s ease;
+    transition: opacity 1.5s ease;
     overflow: hidden;
 }
 .ray {
@@ -112,14 +117,13 @@ html, body {
     border-radius: 0 0 50% 50%;
     filter: blur(8px);
 }
-.r1 { left: 38%; width: 4px; height: 35vh; transform: rotate(-12deg); opacity: .7; }
-.r2 { left: 44%; width: 3px; height: 42vh; transform: rotate(-5deg); opacity: .5; }
-.r3 { left: 50%; width: 5px; height: 50vh; transform: rotate(0); opacity: .8; }
-.r4 { left: 56%; width: 3px; height: 40vh; transform: rotate(6deg); opacity: .5; }
-.r5 { left: 62%; width: 4px; height: 33vh; transform: rotate(14deg); opacity: .6; }
-.r6 { left: 68%; width: 3px; height: 38vh; transform: rotate(20deg); opacity: .5; }
+.r1 { left: 38%; width: 4px; height: 35dvh; transform: rotate(-12deg); opacity: .7; }
+.r2 { left: 44%; width: 3px; height: 42dvh; transform: rotate(-5deg); opacity: .5; }
+.r3 { left: 50%; width: 5px; height: 50dvh; transform: rotate(0); opacity: .8; }
+.r4 { left: 56%; width: 3px; height: 40dvh; transform: rotate(6deg); opacity: .5; }
+.r5 { left: 62%; width: 4px; height: 33dvh; transform: rotate(14deg); opacity: .6; }
+.r6 { left: 68%; width: 3px; height: 38dvh; transform: rotate(20deg); opacity: .5; }
 
-/* Stars & Particles */
 #starsCanvas, #particlesCanvas, #shootingStars, #seasonCanvas {
     position: absolute;
     top: 0;
@@ -130,26 +134,20 @@ html, body {
 #starsCanvas {
     height: 65%;
     opacity: var(--star-opacity);
-    transition: opacity 2s ease;
+    transition: opacity 1.5s ease;
     z-index: 4;
 }
-#particlesCanvas {
-    height: 100%;
-    z-index: 15;
-}
-#shootingStars {
-    height: 50%;
-    z-index: 5;
-    overflow: hidden;
-}
+#particlesCanvas { height: 100%; z-index: 15; }
+#shootingStars { height: 50%; z-index: 5; overflow: hidden; }
+.season-canvas { height: 100%; z-index: 8; transition: opacity 1s ease; }
+
 .shooting-star {
     position: absolute;
     width: 4px;
     height: 4px;
     background: #fff;
     border-radius: 50%;
-    box-shadow: 0 0 8px 3px rgba(255, 255, 255, 0.95);
-    animation: shoot 1s linear forwards;
+    box-shadow: 0 0 8px 3px rgba(255, 255, 255, 0.9);
 }
 .shooting-star::after {
     content: '';
@@ -162,43 +160,38 @@ html, body {
     transform: translateY(-50%);
 }
 @keyframes shoot {
-    0% { transform: translate(0, 0) rotate(-30deg); opacity: 1; }
-    100% { transform: translate(-300px, 260px) rotate(-30deg); opacity: 0; }
+    0% { transform: translate3d(0, 0, 0) rotate(-30deg); opacity: 1; }
+    100% { transform: translate3d(-300px, 260px, 0) rotate(-30deg); opacity: 0; }
 }
-
-.season-canvas {
-    height: 100%;
-    z-index: 8;
-    transition: opacity 1s ease;
+@media (prefers-reduced-motion: no-preference) {
+    .shooting-star { animation: shoot 1s linear forwards; }
 }
 
 /* ══════════════════════════════════════════
-   CELESTIAL: SUN & PHOTOREALISTIC MOON
+   CELESTIAL: SUN & PHOTOREALISTIC MOON (GPU Transform)
    ══════════════════════════════════════════ */
 .cel {
     position: absolute;
+    top: 0;
+    left: 0;
     z-index: 9;
     pointer-events: none;
-    transition: opacity 1.5s ease;
+    will-change: transform, opacity;
+    transition: opacity 1.2s ease;
 }
 
-/* Sun */
-.sun-wrap {
-    width: 130px;
-    height: 130px;
-    opacity: 0;
-}
+.sun-wrap { width: 124px; height: 124px; opacity: 0; }
 .sun-body {
     position: absolute;
-    inset: 25px;
+    inset: 24px;
     background: radial-gradient(circle at 38% 36%, #fffdf0, #ffe96b 40%, #ffc800 80%, #ff9d00 100%);
     border-radius: 50%;
     z-index: 3;
-    box-shadow: 0 0 28px 10px rgba(255, 215, 60, 0.6);
+    box-shadow: 0 0 28px 10px rgba(255, 215, 60, 0.55);
 }
 .sun-inner {
     position: absolute;
-    inset: 38px;
+    inset: 36px;
     background: radial-gradient(circle at 45% 42%, rgba(255,255,255,.95), rgba(255,255,220,0) 70%);
     border-radius: 50%;
     z-index: 4;
@@ -209,39 +202,43 @@ html, body {
     border-radius: 50%;
     z-index: 2;
     background: radial-gradient(circle, rgba(255,220,80,.4) 0%, rgba(255,180,40,.15) 60%, transparent 80%);
-    animation: sunP 4s ease-in-out infinite;
 }
 .sun-flare {
     position: absolute;
-    inset: -50px;
+    inset: -44px;
     border-radius: 50%;
     z-index: 1;
-    background: radial-gradient(circle, rgba(255,240,150,.25) 0%, rgba(255,200,80,.08) 40%, transparent 65%);
-    animation: sunP 6s ease-in-out infinite alternate;
+    background: radial-gradient(circle, rgba(255,240,150,.24) 0%, rgba(255,200,80,.08) 40%, transparent 65%);
 }
 @keyframes sunP {
     0%, 100% { transform: scale(1); opacity: .85; }
-    50% { transform: scale(1.15); opacity: 1; }
+    50% { transform: scale(1.12); opacity: 1; }
 }
 
-/* Photorealistic Moon */
-.moon-wrap {
-    width: 120px;
-    height: 120px;
-    opacity: 1;
-}
+.moon-wrap { width: 112px; height: 112px; opacity: 1; }
 .moon-halo {
     position: absolute;
-    inset: -35px;
+    inset: -32px;
     border-radius: 50%;
     z-index: 1;
-    background: radial-gradient(circle, rgba(210, 230, 255, 0.3) 0%, rgba(180, 210, 255, 0.12) 45%, transparent 70%);
-    animation: moonHaloPulse 6s ease-in-out infinite alternate;
+    background: radial-gradient(circle, rgba(210, 230, 255, 0.28) 0%, rgba(180, 210, 255, 0.12) 45%, transparent 70%);
     pointer-events: none;
 }
 @keyframes moonHaloPulse {
     0% { transform: scale(0.96); opacity: 0.65; }
-    100% { transform: scale(1.12); opacity: 0.95; }
+    100% { transform: scale(1.1); opacity: 0.95; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sun-outer { animation: sunP 4s ease-in-out infinite; }
+    .sun-flare { animation: sunP 6s ease-in-out infinite alternate; }
+    .moon-halo { animation: moonHaloPulse 6s ease-in-out infinite alternate; }
+}
+
+html[data-motion="paused"] .sun-outer,
+html[data-motion="paused"] .sun-flare,
+html[data-motion="paused"] .moon-halo,
+html[data-motion="paused"] .shooting-star {
+    animation-play-state: paused !important;
 }
 
 .moon-body-realistic {
@@ -250,16 +247,10 @@ html, body {
     border-radius: 50%;
     z-index: 2;
     overflow: hidden;
-    box-shadow: 0 0 25px 6px rgba(180, 210, 255, 0.45), 0 0 60px 15px rgba(140, 180, 255, 0.2), inset -6px -6px 16px rgba(10, 15, 30, 0.4);
+    box-shadow: 0 0 24px 6px rgba(180, 210, 255, 0.42), 0 0 56px 14px rgba(140, 180, 255, 0.18), inset -6px -6px 16px rgba(10, 15, 30, 0.4);
 }
-.moon-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-    transform: rotate(-15deg);
-}
+.moon-svg { width: 100%; height: 100%; display: block; transform: rotate(-15deg); }
 
-/* Horizon Glow */
 .horizon-glow {
     position: absolute;
     bottom: 38%;
@@ -268,7 +259,7 @@ html, body {
     height: 220px;
     background: linear-gradient(to top, var(--horizon-color), transparent);
     opacity: var(--horizon-opacity);
-    transition: opacity 2s ease;
+    transition: opacity 1.5s ease;
     z-index: 7;
     pointer-events: none;
 }
@@ -283,16 +274,16 @@ html, body {
     width: 100%;
     pointer-events: none;
 }
-.stop-p1 { stop-color: var(--l1-peak); transition: stop-color 2s ease; }
-.stop-b1 { stop-color: var(--l1-body); transition: stop-color 2s ease; }
-.stop-p2 { stop-color: var(--l2-peak); transition: stop-color 2s ease; }
-.stop-b2 { stop-color: var(--l2-body); transition: stop-color 2s ease; }
-.stop-p3 { stop-color: var(--l3-peak); transition: stop-color 2s ease; }
-.stop-b3 { stop-color: var(--l3-body); transition: stop-color 2s ease; }
-.stop-p4 { stop-color: var(--l4-peak); transition: stop-color 2s ease; }
-.stop-b4 { stop-color: var(--l4-body); transition: stop-color 2s ease; }
-.stop-p5 { stop-color: var(--l5-peak); transition: stop-color 2s ease; }
-.stop-b5 { stop-color: var(--l5-body); transition: stop-color 2s ease; }
+.stop-p1 { stop-color: var(--l1-peak); transition: stop-color 1.5s ease; }
+.stop-b1 { stop-color: var(--l1-body); transition: stop-color 1.5s ease; }
+.stop-p2 { stop-color: var(--l2-peak); transition: stop-color 1.5s ease; }
+.stop-b2 { stop-color: var(--l2-body); transition: stop-color 1.5s ease; }
+.stop-p3 { stop-color: var(--l3-peak); transition: stop-color 1.5s ease; }
+.stop-b3 { stop-color: var(--l3-body); transition: stop-color 1.5s ease; }
+.stop-p4 { stop-color: var(--l4-peak); transition: stop-color 1.5s ease; }
+.stop-b4 { stop-color: var(--l4-body); transition: stop-color 1.5s ease; }
+.stop-p5 { stop-color: var(--l5-peak); transition: stop-color 1.5s ease; }
+.stop-b5 { stop-color: var(--l5-body); transition: stop-color 1.5s ease; }
 
 .l1 { height: 44%; z-index: 10; }
 .l2 { height: 37%; z-index: 11; }
@@ -308,126 +299,161 @@ html, body {
     height: 8.5%;
     z-index: 15;
     background: var(--gnd-color);
-    transition: background 2s ease;
+    transition: background 1.5s ease;
     pointer-events: none;
 }
 
 /* ══════════════════════════════════════════
-   BRAND HEADER (TOP CENTER)
+   3-TIER ARCHITECTURAL HUD FRAME
    ══════════════════════════════════════════ */
-.brand-header {
-    position: absolute;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    text-align: center;
+.hud-frame {
+    position: relative;
     z-index: 25;
+    height: 100dvh;
+    width: 100%;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: max(14px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
     pointer-events: none;
-    transition: opacity 0.5s ease;
+}
+
+.hud-top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+
+.hud-top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+}
+
+.hud-link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--token-accent-hairline);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.hud-link-pill:hover {
+    border-color: var(--token-accent);
+    color: var(--token-accent);
+}
+
+html[data-embedded="true"] .museum-return-link {
+    display: none;
+}
+
+.brand-header {
+    text-align: center;
+    pointer-events: none;
+    padding-top: 2px;
 }
 .brand-title {
-    font-size: 1.15rem;
-    font-weight: 600;
-    letter-spacing: 2.5px;
-    color: rgba(255, 255, 255, 0.95);
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+    text-wrap: balance;
 }
 .brand-subtitle {
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    letter-spacing: 3.5px;
-    color: rgba(160, 185, 225, 0.65);
-    margin-top: 3px;
+    letter-spacing: 0.24em;
+    color: rgba(201, 156, 91, 0.88);
+    margin-top: 2px;
     text-transform: uppercase;
 }
 
-/* ══════════════════════════════════════════
-   WEATHER WIDGET (TOP LEFT)
-   ══════════════════════════════════════════ */
+/* Weather Plate */
 .weather-widget {
-    position: absolute;
-    top: 24px;
-    left: 28px;
-    z-index: 30;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     background: var(--card-bg);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    padding: 10px 18px;
-    border-radius: 30px;
+    padding: 6px 14px;
     border: 1px solid var(--card-border);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    transition: all 0.4s ease;
+    box-shadow: var(--card-shadow);
+    transition: border-color 220ms ease;
 }
-.weather-widget:hover {
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
-}
-.weather-icon-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    color: var(--neon-cyan);
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
-}
-.weather-svg-icon {
-    width: 24px;
-    height: 24px;
-}
-.weather-info {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-}
-.weather-temp {
-    font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.15rem;
+.weather-widget:hover { border-color: var(--token-accent-hairline); }
+
+.weather-code-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.5px;
-    color: #fff;
-    line-height: 1.2;
+    letter-spacing: 0.08em;
+    padding: 4px 7px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--neon-cyan);
+}
+.weather-info { display: flex; flex-direction: column; gap: 1px; }
+.weather-temp {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.15;
 }
 .weather-sub {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.72rem;
+    gap: 5px;
+    font-size: 0.68rem;
     font-weight: 500;
     color: var(--text-secondary);
     white-space: nowrap;
 }
-.weather-dot {
-    opacity: 0.5;
-    font-size: 0.65rem;
+.weather-dot { opacity: 0.55; }
+
+/* Center Clock Stage */
+.hud-center-stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    pointer-events: none;
 }
 
-/* ══════════════════════════════════════════
-   CENTER CLOCK CARD (LOWER CENTER AREA)
-   ══════════════════════════════════════════ */
 .clock-panel {
-    position: absolute;
-    bottom: 26px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 25;
+    position: relative;
+    pointer-events: auto;
+    container-type: inline-size;
     text-align: center;
-    width: 530px;
-    max-width: 92vw;
+    width: min(520px, 100%);
     background: var(--card-bg);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    padding: 22px 28px 18px;
-    border-radius: 28px;
+    padding: 22px 26px 18px;
     border: 1px solid var(--card-border);
     box-shadow: var(--card-shadow);
-    overflow: hidden;
-    box-sizing: border-box;
-    transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), filter 0.7s ease, visibility 0.7s ease, box-shadow 0.4s ease;
+    transition: opacity 380ms var(--ease-architectural), transform 380ms var(--ease-architectural), visibility 380ms ease;
 }
+
+.corner-mark {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: var(--token-accent);
+    border-style: solid;
+    pointer-events: none;
+}
+.cm-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.cm-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.cm-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+.cm-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 
 .clock-header {
     display: inline-flex;
@@ -437,284 +463,161 @@ html, body {
 }
 .greeting-bullet {
     color: var(--neon-cyan);
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     line-height: 1;
-    text-shadow: 0 0 10px var(--neon-cyan);
 }
 .clock-greeting {
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 4px;
-    color: rgba(215, 230, 255, 0.85);
+    letter-spacing: 0.24em;
+    color: var(--text-secondary);
     text-transform: uppercase;
 }
 
 .clock-time {
-    font-family: 'Orbitron', sans-serif;
-    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+    font-family: var(--font-mono);
+    font-size: clamp(1.8rem, 11cqi, 3.6rem);
     font-weight: 700;
-    letter-spacing: 1.5px;
-    color: #e0f2fe;
-    text-shadow: 0 0 25px var(--clock-glow), 0 0 50px var(--clock-subglow), 0 4px 15px rgba(0, 0, 0, 0.5);
-    margin: 2px 0 6px;
+    letter-spacing: 0.04em;
+    color: #eaf4ff;
+    text-shadow: 0 0 22px var(--clock-glow), 0 4px 12px rgba(0, 0, 0, 0.45);
+    margin: 4px 0 6px;
     white-space: nowrap;
-    max-width: 100%;
-    overflow: hidden;
     display: flex;
     align-items: baseline;
     justify-content: center;
-    box-sizing: border-box;
 }
 
 .clock-period {
-    font-size: 0.42em;
-    font-weight: 600;
-    letter-spacing: 1px;
-    opacity: 0.85;
+    font-size: 0.36em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     margin-left: 8px;
     color: #93c5fd;
-    text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
 }
 
 .clock-date {
-    font-size: 0.92rem;
-    font-weight: 500;
-    letter-spacing: 0.5px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.98rem;
     color: var(--text-secondary);
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
-/* Clock Bottom Bar (12/24H Pill + Timezone Location Pill) */
 .clock-bottom-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--token-hairline);
 }
 
-/* Segmented 12H / 24H Toggle */
 .segmented-pill-group {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 20px;
-    padding: 3px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--token-hairline);
+    padding: 2px;
 }
 .seg-btn {
     background: transparent;
     border: none;
-    border-radius: 16px;
-    padding: 5px 14px;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding: 5px 12px;
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.8px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.62);
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: background-color 180ms ease, color 180ms ease;
 }
-.seg-btn:hover {
-    color: #fff;
-}
+.seg-btn:hover { color: #fff; }
 .seg-btn.active {
     background: rgba(56, 189, 248, 0.22);
-    border: 1px solid rgba(56, 189, 248, 0.45);
     color: #ffffff;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
 }
 
-/* Timezone & Location Pill Selector */
 .tz-pill-btn {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 20px;
-    padding: 6px 14px;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--token-hairline);
+    padding: 6px 12px;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: border-color 180ms ease;
 }
-.tz-pill-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(56, 189, 248, 0.4);
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+.tz-pill-btn:hover { border-color: var(--neon-cyan); }
+.tz-code-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--token-accent);
 }
-.tz-loc-icon {
-    width: 14px;
-    height: 14px;
-    color: var(--neon-cyan);
-}
-.tz-pill-text {
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: rgba(225, 235, 255, 0.88);
-}
-.tz-chevron {
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.5);
-    line-height: 1;
-}
+.tz-pill-text { font-size: 0.76rem; font-weight: 600; }
+.tz-chevron { font-size: 0.78rem; color: var(--text-secondary); line-height: 1; }
 
-/* Utility to visually hide native element while keeping it accessible */
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+.hud-bottom-dock {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    pointer-events: none;
 }
 
 /* ══════════════════════════════════════════
-   RESPONSIVE DESIGN (TABLET & MOBILE)
+   RESPONSIVE SCALE FRAME (PHONE / IPAD / TABLET)
    ══════════════════════════════════════════ */
-@media (max-width: 860px) {
-    .brand-header { top: 14px; }
-    .brand-title { font-size: 0.95rem; }
-    .brand-subtitle { font-size: 0.58rem; letter-spacing: 2px; }
-
-    .weather-widget { top: 14px; left: 14px; padding: 7px 12px; border-radius: 22px; }
-    .weather-temp { font-size: 0.95rem; }
-    .weather-sub { font-size: 0.65rem; }
-
-    .moon-wrap { width: 80px; height: 80px; right: 12%; top: 10%; }
-    .sun-wrap { width: 85px; height: 85px; }
-
-    .clock-panel {
-        top: 50%;
-        bottom: auto;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 88%;
-        max-width: 440px;
-        padding: 16px 20px 14px;
-        border-radius: 22px;
+@media (max-width: 1060px) {
+    .hud-top-bar {
+        grid-template-columns: 1fr auto;
     }
-    .clock-time { font-size: clamp(1.8rem, 5.5vw, 2.8rem); }
-    .clock-greeting { font-size: 0.72rem; letter-spacing: 2.5px; }
-    .clock-date { font-size: 0.8rem; margin-bottom: 12px; }
-    .clock-bottom-bar { flex-direction: row; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .brand-header {
+        display: none;
+    }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 720px) {
+    .hud-frame {
+        padding: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+        gap: 8px;
+    }
+    .hud-top-bar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .clock-panel {
+        padding: 14px 16px 12px;
+    }
+    .clock-date { margin-bottom: 10px; font-size: 0.88rem; }
+    .clock-bottom-bar { justify-content: center; padding-top: 10px; }
+    .hud-bottom-dock {
+        gap: 8px;
+        align-items: stretch;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 540px), (max-height: 500px) {
+    .hud-poem-row { display: none; }
     .brand-header { display: none; }
-    .weather-widget {
-        top: max(10px, calc(6px + env(safe-area-inset-top, 0px)));
-        left: max(10px, calc(6px + env(safe-area-inset-left, 0px)));
-        padding: 5px 10px;
-        border-radius: 18px;
-    }
-    .weather-icon-wrap { width: 22px; height: 22px; }
-    .weather-svg-icon { width: 16px; height: 16px; }
-    .weather-temp { font-size: 0.88rem; }
-    .weather-sub { font-size: 0.58rem; }
-
-    .moon-wrap { width: 62px; height: 62px; right: 8%; top: 8%; }
-
     .clock-panel {
-        top: 48%;
-        bottom: auto;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: min(340px, calc(100% - 24px));
-        max-width: 350px;
-        padding: 12px 14px 10px;
-        border-radius: 20px;
+        width: min(360px, 46vw);
+        padding: 10px 14px;
     }
-    .clock-time { font-size: clamp(1.4rem, 6.8vw, 2.1rem); letter-spacing: 0.5px; margin: 0 0 4px; }
-    .clock-greeting { font-size: 0.65rem; letter-spacing: 2px; }
-    .clock-date { font-size: 0.72rem; margin-bottom: 8px; }
-    .seg-btn { padding: 3px 8px; font-size: 0.65rem; }
-    .tz-pill-btn { padding: 3px 8px; font-size: 0.65rem; }
-}
-
-/* Tablet landscape orientation adaptations */
-@media (min-width: 769px) and (max-width: 1200px) and (orientation: landscape) {
-    .clock-panel {
-        bottom: max(20px, calc(14px + env(safe-area-inset-bottom, 0px)));
-        top: auto;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(420px, 42vw);
-        max-width: 440px;
-        padding: 14px 20px 12px;
-        border-radius: 22px;
-    }
-    .clock-time { font-size: clamp(1.8rem, 3.8vw, 2.6rem); margin: 0 0 2px; }
-    .clock-greeting { font-size: 0.7rem; letter-spacing: 2.5px; }
-    .clock-date { font-size: 0.78rem; margin-bottom: 8px; }
-    .clock-bottom-bar { padding-top: 8px; gap: 10px; }
-    .seg-btn { padding: 4px 10px; font-size: 0.68rem; }
-    .tz-pill-btn { padding: 4px 10px; font-size: 0.68rem; }
-}
-
-/* Landscape orientation & short viewport adaptations */
-@media (orientation: landscape) and (max-height: 560px), (max-height: 520px) {
-    .brand-header { display: none; }
-    .moon-wrap { width: 56px; height: 56px; right: 14%; top: 6%; }
-    .sun-wrap { width: 62px; height: 62px; right: 14%; top: 6%; }
-
-    .weather-widget {
-        top: max(8px, env(safe-area-inset-top, 0px));
-        left: max(12px, env(safe-area-inset-left, 0px));
-        padding: 4px 10px;
-        border-radius: 16px;
-    }
-    .weather-temp { font-size: 0.82rem; }
-    .weather-sub { font-size: 0.55rem; }
-
-    .ground-base { height: 6%; }
-    .l1 { height: 38%; }
-    .l2 { height: 31%; }
-    .l3 { height: 25%; }
-    .l4 { height: 19%; }
-    .l5 { height: 13%; }
-    .horizon-glow { height: 130px; bottom: 30%; }
-
-    .clock-panel {
-        bottom: max(12px, env(safe-area-inset-bottom, 0px));
-        top: auto;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(340px, 40vw);
-        max-width: 360px;
-        padding: 8px 14px 8px;
-        border-radius: 18px;
-    }
-    .clock-time { font-size: clamp(1.3rem, 3.8vw, 1.9rem); margin: 0 0 2px; }
-    .clock-greeting { font-size: 0.6rem; letter-spacing: 2px; }
-    .clock-date { font-size: 0.66rem; margin-bottom: 4px; }
+    .clock-header { margin-bottom: 2px; }
+    .clock-date { margin-bottom: 6px; font-size: 0.78rem; }
     .clock-bottom-bar { padding-top: 6px; gap: 6px; }
-    .seg-btn { padding: 2px 7px; font-size: 0.6rem; }
-    .tz-pill-btn { padding: 2px 7px; font-size: 0.6rem; gap: 4px; }
-    .tz-pill-text { font-size: 0.64rem; }
-    .tz-loc-icon { width: 12px; height: 12px; }
 }
 
-/* ══════════════════════════════════════════
-   HIDE NETLIFY BADGE / DRAWER TOOLBAR
-   ══════════════════════════════════════════ */
+/* Hide Netlify badge / drawer */
 #netlify-drawer,
 #netlify-drawer-iframe,
 netlify-drawer,
 .netlify-badge,
-[data-netlify-drawer],
-div[class*="netlify-drawer"],
-iframe[src*="netlify.app"],
-div:has(> a[href*="netlify.com"]),
-div:has(> button[aria-label*="Netlify"]) {
+[data-netlify-drawer] {
     display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
     pointer-events: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    clip: rect(0, 0, 0, 0) !important;
 }

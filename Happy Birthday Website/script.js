@@ -1,22 +1,29 @@
 /**
- * Happy Birthday Website — Interactive Master Engine (v2.0)
- * Features:
+ * Happy Birthday Website — Architectural Interactive Engine (v3.0)
  * - 6-language full reactive i18n (vi, en, th, zh, ja, es)
- * - Safe URL parameter personalization & shareable link generator (XSS protected)
- * - Interactive tiered 3D cake with realistic candle flame blow & microphone air detection
- * - 3D surprise gift box with unwrapping physics and personalized card reveal
- * - Photo memory booth with frames, interactive stickers, and canvas export
- * - Birthday Wishes Wall / Guestbook with localStorage persistence and like counters
- * - Native Web Audio API polyphonic synthesizer (3 melodies + 5 party sound effects)
- * - Dual visual FX: 60fps canvas confetti + multi-burst fireworks physics simulation
+ * - Delta-time 60-120FPS Canvas Confetti + Offscreen-Sprite Fireworks + True RAF Sleep
+ * - Native <dialog> Personalizer + XSS-safe Guestbook + Offline Photo Booth PNG Studio
+ * - Synced Motion Pause with Daily_Websites Museum
  */
 
+if (window.self !== window.top) {
+  document.documentElement.dataset.embedded = 'true';
+}
+
+const MOTION_KEY = 'daily_websites_museum_motion_v4';
+const LIKED_WISHES_KEY = 'birthday_liked_wishes_v2';
+
 // ============================================================================
-// 1. Multilingual i18n Dictionaries (6 Languages)
+// 1. Multilingual i18n Dictionaries (6 Languages — Clean Architectural Copy)
 // ============================================================================
 const translations = {
   vi: {
-    pageTitle: "🎂 Chúc Mừng Sinh Nhật! 🎂",
+    pageTitle: "Birthday Magic — Chúc Mừng Sinh Nhật",
+    navMuseum: "Bảo tàng",
+    navMotionPause: "Dừng motion",
+    navMotionResume: "Bật motion",
+    navSfxOn: "SFX: Bật",
+    navSfxOff: "SFX: Tắt",
     navBrand: "Birthday Magic",
     navMusic: "Nhạc",
     navPersonalize: "Tạo thiệp riêng",
@@ -24,13 +31,13 @@ const translations = {
     heroTitle: "Happy Birthday!",
     heroSubtitle: "Chúc mừng sinh nhật bạn thân yêu!",
     cakeAgeDefault: "Tuổi mới rực rỡ",
-    candleInst: "Chạm vào từng ngọn nến để thổi tắt! 🌬️",
+    candleInst: "Chạm vào từng ngọn nến (hoặc dùng phím) để thổi tắt!",
     btnBlowAll: "Thổi tất cả nến",
     btnRelight: "Thắp lại nến",
     btnMicBlow: "Thổi bằng Mic",
-    btnMicListening: "Đang nghe tiếng thổi... 🌬️",
-    revealTitle: "Điều ước đã được gửi đến vũ trụ! 🎉",
-    revealText: "Chúc cho mọi ước mơ tươi đẹp nhất của bạn trong tuổi mới đều biến thành hiện thực rực rỡ! 🌟",
+    btnMicListening: "Đang nghe tiếng thổi...",
+    revealTitle: "Điều ước đã được gửi đến vũ trụ!",
+    revealText: "Chúc cho mọi ước mơ tươi đẹp nhất của bạn trong tuổi mới đều biến thành hiện thực rực rỡ!",
     heroScroll: "Mở hộp quà sinh nhật",
     giftBadge: "Món quà bất ngờ",
     giftTitle: "Hộp Quà Kỳ Diệu Dành Cho Bạn",
@@ -38,7 +45,7 @@ const translations = {
     giftTapHint: "Chạm vào đây để mở quà!",
     giftCongratsTitle: "Chúc Bạn Tuổi Mới Đại Cát!",
     giftCongratsBody: "Thêm một tuổi mới là thêm vô vàn cơ hội rực rỡ, niềm vui bất tận và những chuyến hành trình phi thường. Luôn tỏa sáng nhé!",
-    giftSignature: "💝 Gửi trọn yêu thương",
+    giftSignature: "Gửi trọn yêu thương",
     giftRewrap: "Gói quà lại",
     wishTitle: "Lời Chúc Sinh Nhật Trọn Vẹn",
     wishText1: "Chúc bạn có một ngày sinh nhật thật rực rỡ, ấm áp và ngập tràn nụ cười hạnh phúc! Hy vọng mọi dự định ấp ủ, mọi ước mơ của bạn trong tuổi mới đều sẽ đơm hoa kết trái ngọt ngào.",
@@ -60,26 +67,26 @@ const translations = {
     mem6Title: "Quyết Tâm & Đam Mê",
     mem6Text: "Ngọn lửa nhiệt huyết luôn dẫn đường để bạn chinh phục những đỉnh cao mới.",
     boothTitle: "Khung Ảnh Kỷ Niệm Sinh Nhật",
-    boothDesc: "Tải ảnh của bạn hoặc người thương để tạo khung kỷ niệm lung linh!",
+    boothDesc: "Tải ảnh của bạn hoặc dùng mẫu sẵn có để tạo khung kỷ niệm và xuất PNG offline!",
     boothChoosePhoto: "Chọn ảnh kỷ niệm",
     boothFrameStyle: "Chọn kiểu khung:",
-    boothStickerLabel: "Dán nhãn vui nhộn (chạm để dán):",
+    boothStickerLabel: "Dán huy hiệu (chạm để thêm, kéo để di chuyển):",
     boothClearStickers: "Xóa nhãn",
     boothSavePhoto: "Tải ảnh về máy",
     guestbookBadge: "Sổ lưu bút online",
     guestbookTitle: "Bức Tường Lời Chúc Sinh Nhật",
     guestbookDesc: "Hãy gửi tặng một lời chúc ngọt ngào để cùng lưu lại dấu ấn cho ngày đặc biệt này nhé!",
     guestFormName: "Tên của bạn:",
-    guestFormEmoji: "Biểu tượng cảm xúc:",
+    guestFormEmoji: "Dấu ấn thiệp:",
     guestFormMsg: "Lời chúc sinh nhật:",
     guestThemeColor: "Màu thiệp:",
     guestSubmitBtn: "Gửi lời chúc ngay",
     musicBadge: "Giai điệu sinh nhật",
     musicTitle: "Studio Âm Nhạc & Tiệc Tùng",
     musicSelectLabel: "Giai điệu biểu diễn:",
-    musicTrack1: "🎵 1. Hộp Nhạc & Tiếng Chuông (Classic Music Box)",
-    musicTrack2: "🎷 2. Giai Điệu Vui Nhộn Ragtime (Lively Jazz)",
-    musicTrack3: "🎺 3. Khúc Hoan Ca Hoàng Gia (Royal Fanfare)",
+    musicTrack1: "01 · Classic Music Box & Chimes",
+    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
+    musicTrack3: "03 · Royal Celebration Fanfare",
     btnMusicPlay: "Phát nhạc mừng sinh nhật",
     btnMusicStop: "Dừng phát nhạc",
     sfxHeading: "Bàn Phím Tiếng Động Tiệc Tùng:",
@@ -88,52 +95,57 @@ const translations = {
     sfxCheers: "Vỗ tay & reo hò",
     sfxChimes: "Chuông phép thuật",
     footerFireworks: "Bắn pháo hoa rực rỡ!",
-    footerText: "Tạo với trọn vẹn 💖 và niềm vui mừng sinh nhật",
+    footerText: "Chế tác với niềm vui mừng sinh nhật và chuẩn mực Web hiện đại",
     modalTitle: "Tạo Thiệp Sinh Nhật Tặng Bạn Bè",
     modalIntro: "Nhập thông tin người nhận để tạo link thiệp sinh nhật độc quyền và gửi tặng ngay!",
     modalLabelRecipient: "Tên người nhận:",
     modalLabelAge: "Số tuổi (tùy chọn):",
     modalLabelSender: "Tên người gửi (bạn):",
     modalLabelPresets: "Chọn mẫu lời chúc nhanh:",
-    modalPresetWarm: "🥰 Ấm áp",
-    modalPresetFunny: "😂 Hài hước",
-    modalPresetInspire: "🚀 Truyền cảm hứng",
-    modalPresetRomantic: "💖 Lãng mạn",
+    modalPresetWarm: "Ấm áp",
+    modalPresetFunny: "Hài hước",
+    modalPresetInspire: "Truyền cảm hứng",
+    modalPresetRomantic: "Lãng mạn",
     modalLabelMsg: "Lời chúc riêng biệt:",
     modalLabelShareLink: "Đường dẫn chia sẻ thiệp:",
     modalBtnCopy: "Sao chép",
     modalBtnPreview: "Xem trước ngay",
     modalBtnCopyShare: "Sao chép & Gửi tặng",
-    toastLinkCopied: "Đã sao chép liên kết thiệp chúc mừng! 📋",
-    toastWishSent: "Lời chúc của bạn đã xuất hiện trên tường! 💌",
-    toastCandlesBlown: "Tuyệt vời! Tất cả nến đã được thổi tắt! 🎉",
-    toastPhotoSaved: "Đã xuất khung ảnh kỷ niệm thành công! 📸",
-    recipientSpecial: "✨ Dành riêng cho {name} ✨",
+    toastLinkCopied: "Đã sao chép liên kết thiệp chúc mừng!",
+    toastWishSent: "Lời chúc của bạn đã xuất hiện trên tường!",
+    toastCandlesBlown: "Tuyệt vời! Tất cả nến đã được thổi tắt!",
+    toastPhotoSaved: "Đã xuất khung ảnh kỷ niệm PNG thành công!",
+    recipientSpecial: "Dành riêng cho {name}",
     ageSuffix: "Tuổi",
-    toastCardApplied: "Đã áp dụng thiệp sinh nhật của bạn! 🎉",
-    toastCandlesRelit: "Nến đã được thắp sáng lại! ✨",
-    toastMicReady: "Micro đã sẵn sàng! Hãy thổi vào micro thiết bị! 🌬️",
-    toastMicDenied: "Không thể truy cập micro. Bạn có thể nhấn nút để thổi nến!",
-    toastSoundOn: "Âm thanh đã bật! 🔊",
-    toastSoundOff: "Đã tắt âm thanh! 🔇",
+    toastCardApplied: "Đã áp dụng thiệp sinh nhật của bạn!",
+    toastCandlesRelit: "Nến đã được thắp sáng lại!",
+    toastMicReady: "Micro đã sẵn sàng! Hãy thổi vào micro thiết bị!",
+    toastMicDenied: "Không thể truy cập micro. Bạn có thể chạm nến để thổi!",
+    toastSoundOn: "Âm thanh đã bật!",
+    toastSoundOff: "Đã tắt âm thanh!",
     guestTileSubtitle: "Lời chúc sinh nhật"
   },
   en: {
-    pageTitle: "🎂 Happy Birthday! 🎂",
+    pageTitle: "Birthday Magic — Happy Birthday",
+    navMuseum: "Museum",
+    navMotionPause: "Pause motion",
+    navMotionResume: "Resume motion",
+    navSfxOn: "SFX: On",
+    navSfxOff: "SFX: Off",
     navBrand: "Birthday Magic",
     navMusic: "Music",
-    navPersonalize: "Personalize Card",
+    navPersonalize: "Create Card",
     recipientDefault: "Your Special Day",
     heroTitle: "Happy Birthday!",
     heroSubtitle: "Wishing you a wonderful birthday, dear friend!",
     cakeAgeDefault: "Glorious New Age",
-    candleInst: "Tap each candle flame to blow it out! 🌬️",
+    candleInst: "Tap or focus each candle to blow it out!",
     btnBlowAll: "Blow All Candles",
     btnRelight: "Relight Candles",
     btnMicBlow: "Blow with Mic",
-    btnMicListening: "Listening for blow... 🌬️",
-    revealTitle: "Your wish has been sent to the stars! 🎉",
-    revealText: "May all your brightest dreams and fondest wishes come true in your new year of life! 🌟",
+    btnMicListening: "Listening for blow...",
+    revealTitle: "Your wish has been sent to the stars!",
+    revealText: "May all your brightest dreams and fondest wishes come true in your new year of life!",
     heroScroll: "Open Birthday Gift",
     giftBadge: "Surprise Gift",
     giftTitle: "A Magical Gift Just For You",
@@ -141,7 +153,7 @@ const translations = {
     giftTapHint: "Tap here to open gift!",
     giftCongratsTitle: "Wishing You Boundless Joy!",
     giftCongratsBody: "Another year means endless bright opportunities, cheerful moments, and extraordinary adventures. Keep shining bright!",
-    giftSignature: "💝 With all my love",
+    giftSignature: "With all my love",
     giftRewrap: "Rewrap Gift",
     wishTitle: "Heartfelt Birthday Wishes",
     wishText1: "Wishing you a vibrant, joyful, and laughter-filled birthday! May every goal you cherish and every dream you dream bear the sweetest fruit in the year ahead.",
@@ -163,26 +175,26 @@ const translations = {
     mem6Title: "Passionate & Driven",
     mem6Text: "Your energetic drive and determination inspire everyone to chase greatness.",
     boothTitle: "Birthday Memory Photo Booth",
-    boothDesc: "Upload your favorite photo to create a festive keepsake with custom frames and stickers!",
+    boothDesc: "Upload your photo or customize the built-in keepsake card and export PNG offline!",
     boothChoosePhoto: "Choose Photo",
     boothFrameStyle: "Choose Frame Style:",
-    boothStickerLabel: "Fun Party Stickers (tap to add):",
-    boothClearStickers: "Clear Stickers",
-    boothSavePhoto: "Save Photo",
+    boothStickerLabel: "Add Badges (tap to place, drag to position):",
+    boothClearStickers: "Clear Badges",
+    boothSavePhoto: "Export PNG",
     guestbookBadge: "Online Guestbook",
     guestbookTitle: "Birthday Wishes Wall",
     guestbookDesc: "Leave a warm, funny, or celebratory message to commemorate this special day!",
     guestFormName: "Your Name:",
-    guestFormEmoji: "Avatar Emoji:",
+    guestFormEmoji: "Card Crest:",
     guestFormMsg: "Your Birthday Wish:",
     guestThemeColor: "Card Theme:",
     guestSubmitBtn: "Post Wish Now",
     musicBadge: "Celebration Tunes",
     musicTitle: "Music & Sound Studio",
     musicSelectLabel: "Melody to Perform:",
-    musicTrack1: "🎵 1. Classic Music Box & Chimes",
-    musicTrack2: "🎷 2. Lively Celebration Ragtime (Jazz)",
-    musicTrack3: "🎺 3. Royal Celebration Fanfare",
+    musicTrack1: "01 · Classic Music Box & Chimes",
+    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
+    musicTrack3: "03 · Royal Celebration Fanfare",
     btnMusicPlay: "Play Birthday Song",
     btnMusicStop: "Stop Music",
     sfxHeading: "Party Sound Effects Board:",
@@ -191,38 +203,43 @@ const translations = {
     sfxCheers: "Applause & Cheers",
     sfxChimes: "Magic Chimes",
     footerFireworks: "Launch Grand Fireworks!",
-    footerText: "Crafted with pure 💖 and celebration joy",
+    footerText: "Crafted with architectural care and celebration joy",
     modalTitle: "Create a Personalized Birthday Card",
     modalIntro: "Enter recipient details to generate an exclusive birthday link to share instantly!",
     modalLabelRecipient: "Recipient Name:",
     modalLabelAge: "Age (Optional):",
     modalLabelSender: "Sender Name (You):",
     modalLabelPresets: "Quick Wish Templates:",
-    modalPresetWarm: "🥰 Warm",
-    modalPresetFunny: "😂 Funny",
-    modalPresetInspire: "🚀 Inspiring",
-    modalPresetRomantic: "💖 Romantic",
+    modalPresetWarm: "Warm",
+    modalPresetFunny: "Funny",
+    modalPresetInspire: "Inspiring",
+    modalPresetRomantic: "Romantic",
     modalLabelMsg: "Custom Message:",
     modalLabelShareLink: "Shareable Card URL:",
     modalBtnCopy: "Copy",
     modalBtnPreview: "Preview Now",
     modalBtnCopyShare: "Copy & Share Link",
-    toastLinkCopied: "Birthday card link copied to clipboard! 📋",
-    toastWishSent: "Your wish has been pinned to the wall! 💌",
-    toastCandlesBlown: "Hooray! All candles are blown out! 🎉",
-    toastPhotoSaved: "Photo keepsake saved successfully! 📸",
-    recipientSpecial: "✨ Special Day for {name} ✨",
+    toastLinkCopied: "Birthday card link copied to clipboard!",
+    toastWishSent: "Your wish has been pinned to the wall!",
+    toastCandlesBlown: "Hooray! All candles are blown out!",
+    toastPhotoSaved: "Photo keepsake PNG exported successfully!",
+    recipientSpecial: "Special Day for {name}",
     ageSuffix: "Years",
-    toastCardApplied: "Personalized birthday card applied! 🎉",
-    toastCandlesRelit: "Candles relit! ✨",
-    toastMicReady: "Microphone ready! Blow into your mic! 🌬️",
-    toastMicDenied: "Microphone access denied. You can tap candles to blow!",
-    toastSoundOn: "Sound effects enabled! 🔊",
-    toastSoundOff: "Sound effects muted! 🔇",
+    toastCardApplied: "Personalized birthday card applied!",
+    toastCandlesRelit: "Candles relit!",
+    toastMicReady: "Microphone ready! Blow into your mic!",
+    toastMicDenied: "Microphone access denied. Tap candles to blow!",
+    toastSoundOn: "Sound effects enabled!",
+    toastSoundOff: "Sound effects muted!",
     guestTileSubtitle: "Birthday Wish"
   },
   th: {
-    pageTitle: "🎂 สุขสันต์วันเกิด! 🎂",
+    pageTitle: "Birthday Magic — สุขสันต์วันเกิด",
+    navMuseum: "พิพิธภัณฑ์",
+    navMotionPause: "หยุดภาพเคลื่อนไหว",
+    navMotionResume: "เล่นภาพเคลื่อนไหว",
+    navSfxOn: "SFX: เปิด",
+    navSfxOff: "SFX: ปิด",
     navBrand: "Birthday Magic",
     navMusic: "เสียงเพลง",
     navPersonalize: "สร้างการ์ดส่วนตัว",
@@ -230,13 +247,13 @@ const translations = {
     heroTitle: "Happy Birthday!",
     heroSubtitle: "สุขสันต์วันเกิดเพื่อนรัก ขอให้มีความสุขที่สุด!",
     cakeAgeDefault: "ปีใหม่แสนสดใส",
-    candleInst: "แตะที่เปลวเทียนแต่ละเล่มเพื่อเป่า! 🌬️",
+    candleInst: "แตะที่เทียนแต่ละเล่มเพื่อเป่า!",
     btnBlowAll: "เป่าเทียนทั้งหมด",
     btnRelight: "จุดเทียนใหม่",
     btnMicBlow: "เป่าด้วยไมโครโฟน",
-    btnMicListening: "กำลังฟังเสียงเป่า... 🌬️",
-    revealTitle: "คำอธิษฐานถูกส่งไปยังดวงดาวแล้ว! 🎉",
-    revealText: "ขอให้ทุกความฝันและความปรารถนาอันงดงามของเธอเป็นจริงในวัยใหม่นี้! 🌟",
+    btnMicListening: "กำลังฟังเสียงเป่า...",
+    revealTitle: "คำอธิษฐานถูกส่งไปยังดวงดาวแล้ว!",
+    revealText: "ขอให้ทุกความฝันและความปรารถนาอันงดงามของเธอเป็นจริงในวัยใหม่นี้!",
     heroScroll: "เปิดกล่องของขวัญ",
     giftBadge: "ของขวัญเซอร์ไพรส์",
     giftTitle: "กล่องของขวัญมหัศจรรย์สำหรับเธอ",
@@ -244,7 +261,7 @@ const translations = {
     giftTapHint: "แตะที่นี่เพื่อเปิดของขวัญ!",
     giftCongratsTitle: "ขอให้มีความสุขและโชคดีตลอดไป!",
     giftCongratsBody: "อายุเพิ่มขึ้นอีกหนึ่งปี นำพาโอกาสใหม่ๆ ความสุขที่ไม่มีที่สิ้นสุด และการเดินทางอันแสนวิเศษมาสู่เธอ!",
-    giftSignature: "💝 ด้วยรักและปรารถนาดี",
+    giftSignature: "ด้วยรักและปรารถนาดี",
     giftRewrap: "ห่อของขวัญใหม่",
     wishTitle: "คำอวยพรอันแสนอบอุ่น",
     wishText1: "ขอให้เธอมีวันเกิดที่เต็มไปด้วยรอยยิ้ม ความสุข และความสนุกสนาน ขอให้ทุกเป้าหมายที่ตั้งใจไว้ประสบความสำเร็จอย่างงดงาม",
@@ -266,26 +283,26 @@ const translations = {
     mem6Title: "มุ่งมั่นและตั้งใจ",
     mem6Text: "ความหลงใหลในสิ่งที่ทำจะนำพาเธอไปสู่ความสำเร็จอันยิ่งใหญ่",
     boothTitle: "บูธภาพถ่ายความทรงจำ",
-    boothDesc: "อัปโหลดภาพถ่ายของเธอเพื่อสร้างกรอบภาพที่ระลึกพร้อมสติกเกอร์น่ารัก!",
+    boothDesc: "อัปโหลดภาพถ่ายของเธอเพื่อสร้างกรอบภาพที่ระลึกแบบออฟไลน์!",
     boothChoosePhoto: "เลือกรูปภาพ",
     boothFrameStyle: "เลือกสไตล์กรอบ:",
-    boothStickerLabel: "สติกเกอร์ปาร์ตี้ (แตะเพื่อติด):",
-    boothClearStickers: "ลบสติกเกอร์",
-    boothSavePhoto: "บันทึกภาพถ่าย",
+    boothStickerLabel: "ตราสัญลักษณ์ (แตะเพื่อวาง ลากเพื่อย้าย):",
+    boothClearStickers: "ลบตรา",
+    boothSavePhoto: "บันทึกภาพ PNG",
     guestbookBadge: "สมุดอวยพรออนไลน์",
     guestbookTitle: "กำแพงคำอวยพรวันเกิด",
     guestbookDesc: "เขียนข้อความอวยพรอันอบอุ่นเพื่อร่วมฉลองวันพิเศษนี้!",
     guestFormName: "ชื่อของคุณ:",
-    guestFormEmoji: "อีโมจิประจำตัว:",
+    guestFormEmoji: "ตราประจำการ์ด:",
     guestFormMsg: "คำอวยพรวันเกิด:",
     guestThemeColor: "โทนสีการ์ด:",
     guestSubmitBtn: "ส่งคำอวยพรทันที",
     musicBadge: "บทเพลงเฉลิมฉลอง",
     musicTitle: "สตูดิโอเสียงเพลงและปาร์ตี้",
     musicSelectLabel: "ทำนองเพลงที่ต้องการบรรเลง:",
-    musicTrack1: "🎵 1. กล่องดนตรีและกระดิ่งแก้ว (Classic Music Box)",
-    musicTrack2: "🎷 2. จังหวะแจ๊สรื่นเริง (Lively Jazz)",
-    musicTrack3: "🎺 3. ฟานฟาร์เฉลิมฉลองอันสง่างาม (Royal Fanfare)",
+    musicTrack1: "01 · Classic Music Box & Chimes",
+    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
+    musicTrack3: "03 · Royal Celebration Fanfare",
     btnMusicPlay: "เล่นเพลงวันเกิด",
     btnMusicStop: "หยุดเพลง",
     sfxHeading: "แป้นเสียงเอฟเฟกต์ปาร์ตี้:",
@@ -294,38 +311,43 @@ const translations = {
     sfxCheers: "ปรบมือและส่งเสียงเชียร์",
     sfxChimes: "เสียงกระดิ่งเวทมนตร์",
     footerFireworks: "จุดพลุดอกไม้ไฟสุดอลังการ!",
-    footerText: "สร้างด้วย 💖 และความสุขในวันเกิด",
+    footerText: "สร้างด้วยความประณีตและความสุขในวันเกิด",
     modalTitle: "สร้างการ์ดวันเกิดส่งให้เพื่อน",
     modalIntro: "กรอกข้อมูลเพื่อสร้างลิงก์การ์ดวันเกิดสุดพิเศษและส่งต่อได้ทันที!",
     modalLabelRecipient: "ชื่อผู้รับ:",
     modalLabelAge: "อายุ (ไม่บังคับ):",
     modalLabelSender: "ชื่อผู้ส่ง (คุณ):",
     modalLabelPresets: "ข้อความสำเร็จรูป:",
-    modalPresetWarm: "🥰 อบอุ่น",
-    modalPresetFunny: "😂 สนุกสนาน",
-    modalPresetInspire: "🚀 สร้างแรงบันดาลใจ",
-    modalPresetRomantic: "💖 โรแมนติก",
+    modalPresetWarm: "อบอุ่น",
+    modalPresetFunny: "สนุกสนาน",
+    modalPresetInspire: "สร้างแรงบันดาลใจ",
+    modalPresetRomantic: "โรแมนติก",
     modalLabelMsg: "คำอวยพรพิเศษ:",
     modalLabelShareLink: "ลิงก์แชร์การ์ดวันเกิด:",
     modalBtnCopy: "คัดลอก",
     modalBtnPreview: "ดูตัวอย่าง",
     modalBtnCopyShare: "คัดลอกและแชร์",
-    toastLinkCopied: "คัดลอกลิงก์การ์ดวันเกิดแล้ว! 📋",
-    toastWishSent: "ส่งคำอวยพรขึ้นกำแพงเรียบร้อยแล้ว! 💌",
-    toastCandlesBlown: "ยอดเยี่ยมมาก! เป่าเทียนดับหมดแล้ว! 🎉",
-    toastPhotoSaved: "บันทึกภาพถ่ายที่ระลึกสำเร็จ! 📸",
-    recipientSpecial: "✨ วันพิเศษสำหรับ {name} ✨",
+    toastLinkCopied: "คัดลอกลิงก์การ์ดวันเกิดแล้ว!",
+    toastWishSent: "ส่งคำอวยพรขึ้นกำแพงเรียบร้อยแล้ว!",
+    toastCandlesBlown: "ยอดเยี่ยมมาก! เป่าเทียนดับหมดแล้ว!",
+    toastPhotoSaved: "บันทึกภาพถ่าย PNG สำเร็จ!",
+    recipientSpecial: "วันพิเศษสำหรับ {name}",
     ageSuffix: "ปี",
-    toastCardApplied: "ใช้การ์ดวันเกิดของคุณเรียบร้อยแล้ว! 🎉",
-    toastCandlesRelit: "จุดเทียนใหม่เรียบร้อยแล้ว! ✨",
-    toastMicReady: "ไมโครโฟนพร้อมแล้ว! เป่าใส่ไมโครโฟนได้เลย! 🌬️",
-    toastMicDenied: "ไม่สามารถเข้าถึงไมโครโฟนได้ คุณสามารถแตะเทียนเพื่อเป่าแทนได้!",
-    toastSoundOn: "เปิดเอฟเฟกต์เสียงแล้ว! 🔊",
-    toastSoundOff: "ปิดเสียงแล้ว! 🔇",
+    toastCardApplied: "ใช้การ์ดวันเกิดของคุณเรียบร้อยแล้ว!",
+    toastCandlesRelit: "จุดเทียนใหม่เรียบร้อยแล้ว!",
+    toastMicReady: "ไมโครโฟนพร้อมแล้ว! เป่าใส่ไมโครโฟนได้เลย!",
+    toastMicDenied: "ไม่สามารถเข้าถึงไมโครโฟนได้ แตะเทียนเพื่อเป่าแทนได้!",
+    toastSoundOn: "เปิดเอฟเฟกต์เสียงแล้ว!",
+    toastSoundOff: "ปิดเสียงแล้ว!",
     guestTileSubtitle: "คำอวยพรวันเกิด"
   },
   zh: {
-    pageTitle: "🎂 生日快乐！ 🎂",
+    pageTitle: "Birthday Magic — 生日快乐",
+    navMuseum: "博物馆",
+    navMotionPause: "暂停动效",
+    navMotionResume: "恢复动效",
+    navSfxOn: "音效: 开",
+    navSfxOff: "音效: 关",
     navBrand: "Birthday Magic",
     navMusic: "音乐",
     navPersonalize: "定制贺卡",
@@ -333,13 +355,13 @@ const translations = {
     heroTitle: "Happy Birthday!",
     heroSubtitle: "祝亲爱的朋友生日快乐，愿一切美好与你相伴！",
     cakeAgeDefault: "灿烂新岁",
-    candleInst: "点击火焰把蜡烛吹灭吧！ 🌬️",
+    candleInst: "点击蜡烛把火焰吹灭吧！",
     btnBlowAll: "吹灭所有蜡烛",
     btnRelight: "重新点亮蜡烛",
     btnMicBlow: "麦克风吹气",
-    btnMicListening: "正在聆听吹气声... 🌬️",
-    revealTitle: "愿望已传送至星空！ 🎉",
-    revealText: "愿你在新的一岁里，所有的梦想和美好期许都能如愿以偿！ 🌟",
+    btnMicListening: "正在聆听吹气声...",
+    revealTitle: "愿望已传送至星空！",
+    revealText: "愿你在新的一岁里，所有的梦想和美好期许都能如愿以偿！",
     heroScroll: "拆开生日礼物",
     giftBadge: "惊喜礼物",
     giftTitle: "为你准备的神秘礼物盒",
@@ -347,7 +369,7 @@ const translations = {
     giftTapHint: "点击此处打开礼物！",
     giftCongratsTitle: "祝你新岁吉祥如意！",
     giftCongratsBody: "增长一岁意味着崭新的机遇、无尽的欢乐和未知的精彩旅程。愿你始终闪闪发光！",
-    giftSignature: "💝 献上满满的爱",
+    giftSignature: "献上满满的爱",
     giftRewrap: "重新打包礼物",
     wishTitle: "真挚美好的生日祝福",
     wishText1: "祝你度过一个充满欢笑、温馨而美妙的生日！愿你所有的努力都能开花结果，所有热爱都能如愿奔赴。",
@@ -369,26 +391,26 @@ const translations = {
     mem6Title: "热忱执着",
     mem6Text: "对理想的执着追求将引领你跨越山海，到达辉煌彼岸。",
     boothTitle: "生日回忆照相馆",
-    boothDesc: "上传你或好友的照片，制作精美的相框纪念卡片并添加趣味贴纸！",
+    boothDesc: "上传照片或定制专属相框并离线导出 PNG 纪念卡！",
     boothChoosePhoto: "选择照片",
     boothFrameStyle: "相框风格：",
-    boothStickerLabel: "派对贴纸（点击添加）：",
-    boothClearStickers: "清除贴纸",
-    boothSavePhoto: "保存照片",
+    boothStickerLabel: "徽章贴纸（点击添加，拖拽移动）：",
+    boothClearStickers: "清除徽章",
+    boothSavePhoto: "导出 PNG",
     guestbookBadge: "在线留言簿",
     guestbookTitle: "生日祝福墙",
     guestbookDesc: "留下你温馨而诚挚的祝福，一同铭记这一刻的欢聚与感动！",
     guestFormName: "你的称呼：",
-    guestFormEmoji: "头像表情：",
+    guestFormEmoji: "卡片印记：",
     guestFormMsg: "生日寄语：",
     guestThemeColor: "卡片主题：",
     guestSubmitBtn: "立即发布祝福",
     musicBadge: "庆典旋律",
     musicTitle: "音乐与欢庆工坊",
     musicSelectLabel: "演奏乐曲：",
-    musicTrack1: "🎵 1. 经典八音盒与风铃 (Classic Music Box)",
-    musicTrack2: "🎷 2. 欢快拉格泰姆爵士 (Lively Jazz)",
-    musicTrack3: "🎺 3. 皇家庆典号角 (Royal Fanfare)",
+    musicTrack1: "01 · Classic Music Box & Chimes",
+    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
+    musicTrack3: "03 · Royal Celebration Fanfare",
     btnMusicPlay: "播放生日歌",
     btnMusicStop: "停止播放",
     sfxHeading: "派对氛围音效键盘：",
@@ -397,38 +419,43 @@ const translations = {
     sfxCheers: "掌声欢呼",
     sfxChimes: "魔法风铃",
     footerFireworks: "燃放盛大烟花！",
-    footerText: "用满满的 💖 和欢喜精心制作",
+    footerText: "匠心制作与生日欢庆同行",
     modalTitle: "制作专属生日贺卡",
     modalIntro: "输入收件人姓名，一键生成专属生日链接分享给TA！",
     modalLabelRecipient: "寿星姓名：",
     modalLabelAge: "年龄（选填）：",
     modalLabelSender: "送祝福人（你）：",
     modalLabelPresets: "快速祝福模板：",
-    modalPresetWarm: "🥰 温馨",
-    modalPresetFunny: "😂 幽默",
-    modalPresetInspire: "🚀 励志",
-    modalPresetRomantic: "💖 浪漫",
+    modalPresetWarm: "温馨",
+    modalPresetFunny: "幽默",
+    modalPresetInspire: "励志",
+    modalPresetRomantic: "浪漫",
     modalLabelMsg: "专属祝福内容：",
     modalLabelShareLink: "专属贺卡链接：",
     modalBtnCopy: "复制链接",
     modalBtnPreview: "立即预览",
     modalBtnCopyShare: "复制并发送",
-    toastLinkCopied: "生日贺卡链接已成功复制到剪贴板！ 📋",
-    toastWishSent: "你的祝福已成功上墙！ 💌",
-    toastCandlesBlown: "太棒了！所有蜡烛都已吹灭！ 🎉",
-    toastPhotoSaved: "纪念照片已成功导出保存！ 📸",
-    recipientSpecial: "✨ 专属于 {name} 的特别日子 ✨",
+    toastLinkCopied: "生日贺卡链接已成功复制到剪贴板！",
+    toastWishSent: "你的祝福已成功上墙！",
+    toastCandlesBlown: "太棒了！所有蜡烛都已吹灭！",
+    toastPhotoSaved: "纪念照片 PNG 已成功导出保存！",
+    recipientSpecial: "专属于 {name} 的特别日子",
     ageSuffix: "岁",
-    toastCardApplied: "专属生日贺卡已应用！ 🎉",
-    toastCandlesRelit: "蜡烛已重新点亮！ ✨",
-    toastMicReady: "麦克风已就绪！请朝设备麦克风吹气！ 🌬️",
+    toastCardApplied: "专属生日贺卡已应用！",
+    toastCandlesRelit: "蜡烛已重新点亮！",
+    toastMicReady: "麦克风已就绪！请朝设备麦克风吹气！",
     toastMicDenied: "无法访问麦克风。您可以点击蜡烛进行吹灭！",
-    toastSoundOn: "音效已开启！ 🔊",
-    toastSoundOff: "音效已静音！ 🔇",
+    toastSoundOn: "音效已开启！",
+    toastSoundOff: "音效已静音！",
     guestTileSubtitle: "生日寄语"
   },
   ja: {
-    pageTitle: "🎂 お誕生日おめでとう！ 🎂",
+    pageTitle: "Birthday Magic — お誕生日おめでとう",
+    navMuseum: "ミュージアム",
+    navMotionPause: "モーション停止",
+    navMotionResume: "モーション再開",
+    navSfxOn: "SFX: オン",
+    navSfxOff: "SFX: オフ",
     navBrand: "Birthday Magic",
     navMusic: "音楽",
     navPersonalize: "カードを作成",
@@ -436,13 +463,13 @@ const translations = {
     heroTitle: "Happy Birthday!",
     heroSubtitle: "大切なあなたへ、心からお誕生日おめでとうございます！",
     cakeAgeDefault: "輝かしい新しい一年",
-    candleInst: "炎をタップしてろうそくを吹き消してね！ 🌬️",
+    candleInst: "ろうそくをタップして吹き消してね！",
     btnBlowAll: "全部吹き消す",
     btnRelight: "もう一度火をつける",
     btnMicBlow: "マイクで息を吹きかける",
-    btnMicListening: "息の音を待機中... 🌬️",
-    revealTitle: "願いが星空へと届きました！ 🎉",
-    revealText: "あなたの新しい一年が、希望と笑顔と素晴らしい出会いで満ち溢れますように！ 🌟",
+    btnMicListening: "息の音を待機中...",
+    revealTitle: "願いが星空へと届きました！",
+    revealText: "あなたの新しい一年が、希望と笑顔と素晴らしい出会いで満ち溢れますように！",
     heroScroll: "プレゼントを開ける",
     giftBadge: "サプライズギフト",
     giftTitle: "あなたへ贈る魔法のギフトボックス",
@@ -450,7 +477,7 @@ const translations = {
     giftTapHint: "ここをタップして開封！",
     giftCongratsTitle: "素晴らしい一年になりますように！",
     giftCongratsBody: "新しい年齢のスタートは、新しい冒険とたくさんの幸福の始まりです。いつでもあなたらしく輝いてください！",
-    giftSignature: "💝 愛と感謝を込めて",
+    giftSignature: "愛と感謝を込めて",
     giftRewrap: "もう一度包む",
     wishTitle: "心温まる誕生日のお祝い",
     wishText1: "笑顔と楽しさに満ちた素敵なお誕生日になりますように！思い描くすべての夢が最高の形で実を結びますように。",
@@ -472,26 +499,26 @@ const translations = {
     mem6Title: "情熱と挑戦心",
     mem6Text: "目標に向かってひたむきに進む姿はみんなに勇気を与えてくれます。",
     boothTitle: "思い出のフォトブース",
-    boothDesc: "お気に入りの写真をアップロードして、特製フレームと可愛いシールで飾りましょう！",
+    boothDesc: "写真をアップロードして特製フレームとバッジでオフラインPNGを作成！",
     boothChoosePhoto: "写真を選択",
     boothFrameStyle: "フレーム選択:",
-    boothStickerLabel: "パーティーステッカー（タップして配置）:",
-    boothClearStickers: "シールを消去",
-    boothSavePhoto: "写真を保存",
+    boothStickerLabel: "バッジ（タップで追加、ドラッグで移動）:",
+    boothClearStickers: "バッジを消去",
+    boothSavePhoto: "PNGを保存",
     guestbookBadge: "オンライン寄せ書き",
     guestbookTitle: "バースデーメッセージボード",
     guestbookDesc: "温かいお祝いメッセージを届けて、特別な記念日を一緒に彩りましょう！",
     guestFormName: "お名前:",
-    guestFormEmoji: "アイコン:",
+    guestFormEmoji: "紋章:",
     guestFormMsg: "お祝いメッセージ:",
     guestThemeColor: "カード色:",
     guestSubmitBtn: "メッセージを投稿",
     musicBadge: "お祝いのメロディ",
     musicTitle: "音楽とパーティーのスタジオ",
     musicSelectLabel: "演奏するメロディ:",
-    musicTrack1: "🎵 1. オルゴールとチャイム (Classic Music Box)",
-    musicTrack2: "🎷 2. 陽気なジャズラグタイム (Lively Jazz)",
-    musicTrack3: "🎺 3. 壮大なロイヤルファンファーレ (Royal Fanfare)",
+    musicTrack1: "01 · Classic Music Box & Chimes",
+    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
+    musicTrack3: "03 · Royal Celebration Fanfare",
     btnMusicPlay: "誕生日ソングを再生",
     btnMusicStop: "再生を停止",
     sfxHeading: "パーティー効果音キーボード:",
@@ -500,52 +527,57 @@ const translations = {
     sfxCheers: "拍手と歓声",
     sfxChimes: "魔法のチャイム",
     footerFireworks: "豪華な花火を打ち上げる！",
-    footerText: "いっぱいの 💖 と喜びを込めて制作",
+    footerText: "喜びを込めて制作",
     modalTitle: "友達に贈るバースデーカードを作成",
     modalIntro: "お相手のお名前を入力して、専用の誕生日リンクを今すぐ作成・送信しましょう！",
     modalLabelRecipient: "主役のお名前:",
     modalLabelAge: "年齢（任意）:",
     modalLabelSender: "送り主（あなた）:",
     modalLabelPresets: "定型メッセージ:",
-    modalPresetWarm: "🥰 温かい",
-    modalPresetFunny: "😂 楽しい",
-    modalPresetInspire: "🚀 前向き",
-    modalPresetRomantic: "💖 ロマンチック",
+    modalPresetWarm: "温かい",
+    modalPresetFunny: "楽しい",
+    modalPresetInspire: "前向き",
+    modalPresetRomantic: "ロマンチック",
     modalLabelMsg: "オリジナルメッセージ:",
     modalLabelShareLink: "共有用カードリンク:",
     modalBtnCopy: "コピー",
     modalBtnPreview: "プレビュー",
     modalBtnCopyShare: "コピーして送信",
-    toastLinkCopied: "バースデーカードのリンクをコピーしました！ 📋",
-    toastWishSent: "メッセージが掲示板に投稿されました！ 💌",
-    toastCandlesBlown: "お見事！すべてのろうそくが吹き消されました！ 🎉",
-    toastPhotoSaved: "記念写真の保存が完了しました！ 📸",
-    recipientSpecial: "✨ {name} の特別な日 ✨",
+    toastLinkCopied: "バースデーカードのリンクをコピーしました！",
+    toastWishSent: "メッセージが掲示板に投稿されました！",
+    toastCandlesBlown: "お見事！すべてのろうそくが吹き消されました！",
+    toastPhotoSaved: "記念写真のPNG保存が完了しました！",
+    recipientSpecial: "{name} の特別な日",
     ageSuffix: "歳",
-    toastCardApplied: "バースデーカードを適用しました！ 🎉",
-    toastCandlesRelit: "ろうそくに再び火が灯りました！ ✨",
-    toastMicReady: "マイクの準備完了！マイクに息を吹きかけてください！ 🌬️",
+    toastCardApplied: "バースデーカードを適用しました！",
+    toastCandlesRelit: "ろうそくに再び火が灯りました！",
+    toastMicReady: "マイクの準備完了！マイクに息を吹きかけてください！",
     toastMicDenied: "マイクへのアクセスが拒否されました。タップして吹き消せます！",
-    toastSoundOn: "効果音をオンにしました！ 🔊",
-    toastSoundOff: "効果音をミュートしました！ 🔇",
+    toastSoundOn: "効果音をオンにしました！",
+    toastSoundOff: "効果音をミュートしました！",
     guestTileSubtitle: "お祝いメッセージ"
   },
   es: {
-    pageTitle: "🎂 ¡Feliz Cumpleaños! 🎂",
+    pageTitle: "Birthday Magic — Feliz Cumpleaños",
+    navMuseum: "Museo",
+    navMotionPause: "Pausar animación",
+    navMotionResume: "Reanudar animación",
+    navSfxOn: "SFX: Activo",
+    navSfxOff: "SFX: Silencio",
     navBrand: "Birthday Magic",
     navMusic: "Música",
-    navPersonalize: "Personalizar Tarjeta",
+    navPersonalize: "Crear Tarjeta",
     recipientDefault: "Tu Día Especial",
     heroTitle: "Happy Birthday!",
     heroSubtitle: "¡Deseándote un maravilloso cumpleaños, querido amigo!",
     cakeAgeDefault: "Nueva Edad Brillante",
-    candleInst: "¡Toca la llama de cada vela para apagarla! 🌬️",
+    candleInst: "¡Toca cada vela para apagar su llama!",
     btnBlowAll: "Apagar Todas las Velas",
     btnRelight: "Volver a Encender",
     btnMicBlow: "Soplar con Micrófono",
-    btnMicListening: "Esperando soplido... 🌬️",
-    revealTitle: "¡Tu deseo ha sido enviado a las estrellas! 🎉",
-    revealText: "¡Que todos tus hermosos sueños y aspiraciones se hagan realidad en este nuevo año de vida! 🌟",
+    btnMicListening: "Esperando soplido...",
+    revealTitle: "¡Tu deseo ha sido enviado a las estrellas!",
+    revealText: "¡Que todos tus hermosos sueños y aspiraciones se hagan realidad en este nuevo año de vida!",
     heroScroll: "Abrir Regalo",
     giftBadge: "Regalo Sorpresa",
     giftTitle: "Una Caja Mágica Solo Para Ti",
@@ -553,7 +585,7 @@ const translations = {
     giftTapHint: "¡Toca aquí para abrir!",
     giftCongratsTitle: "¡Te Deseo Infinita Alegría!",
     giftCongratsBody: "Un año más representa nuevas oportunidades brillantes, felicidad sin límites y aventuras extraordinarias. ¡Sigue brillando!",
-    giftSignature: "💝 Con todo mi cariño",
+    giftSignature: "Con todo mi cariño",
     giftRewrap: "Envolver de Nuevo",
     wishTitle: "Deseos Llenos de Amor",
     wishText1: "¡Te deseo un cumpleaños lleno de alegría, risas y momentos inolvidables! Que cada meta que anhelas florezca con éxito en los días por venir.",
@@ -575,26 +607,26 @@ const translations = {
     mem6Title: "Apasionado y Decidido",
     mem6Text: "Tu entusiasmo constante te llevará a conquistar las cimas más altas.",
     boothTitle: "Cabina de Fotos y Recuerdos",
-    boothDesc: "¡Sube tu foto favorita para crear una postal con marcos festivos y calcomanías divertidas!",
+    boothDesc: "¡Sube tu foto o usa la postal integrada para exportar un recuerdo PNG sin conexión!",
     boothChoosePhoto: "Elegir Foto",
     boothFrameStyle: "Estilo de Marco:",
-    boothStickerLabel: "Calcomanías de Fiesta (toca para colocar):",
-    boothClearStickers: "Limpiar Calcomanías",
-    boothSavePhoto: "Guardar Foto",
+    boothStickerLabel: "Insignias (toca para añadir, arrastra para mover):",
+    boothClearStickers: "Limpiar",
+    boothSavePhoto: "Exportar PNG",
     guestbookBadge: "Libro de Visitas",
     guestbookTitle: "Muro de Felicitaciones",
     guestbookDesc: "¡Escribe un mensaje cariñoso para conmemorar este día tan especial!",
     guestFormName: "Tu Nombre:",
-    guestFormEmoji: "Avatar Emoji:",
+    guestFormEmoji: "Emblema:",
     guestFormMsg: "Mensaje de Cumpleaños:",
     guestThemeColor: "Color de Tarjeta:",
     guestSubmitBtn: "Publicar Felicitación",
     musicBadge: "Melodías Festivas",
     musicTitle: "Estudio de Música y Fiesta",
     musicSelectLabel: "Melodía a interpretar:",
-    musicTrack1: "🎵 1. Caja de Música y Campanadas (Classic Music Box)",
-    musicTrack2: "🎷 2. Ragtime Festivo Animado (Lively Jazz)",
-    musicTrack3: "🎺 3. Fanfarria Real de Gala (Royal Fanfare)",
+    musicTrack1: "01 · Classic Music Box & Chimes",
+    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
+    musicTrack3: "03 · Royal Celebration Fanfare",
     btnMusicPlay: "Reproducir Canción",
     btnMusicStop: "Detener Música",
     sfxHeading: "Teclado de Efectos de Sonido:",
@@ -603,40 +635,40 @@ const translations = {
     sfxCheers: "Aplausos y vítores",
     sfxChimes: "Campanadas mágicas",
     footerFireworks: "¡Lanzar Gran Espectáculo de Fuegos Artificiales!",
-    footerText: "Creado con puro 💖 y alegría de celebración",
+    footerText: "Creado con arquitectura web y alegría de celebración",
     modalTitle: "Crear Tarjeta de Cumpleaños Personalizada",
     modalIntro: "¡Ingresa los datos del cumpleañero para generar un enlace único y enviárselo al instante!",
     modalLabelRecipient: "Nombre del Festejado:",
     modalLabelAge: "Edad (Opcional):",
     modalLabelSender: "De parte de (Tú):",
     modalLabelPresets: "Plantillas de Deseos:",
-    modalPresetWarm: "🥰 Afectuoso",
-    modalPresetFunny: "😂 Gracioso",
-    modalPresetInspire: "🚀 Inspirador",
-    modalPresetRomantic: "💖 Romántico",
+    modalPresetWarm: "Afectuoso",
+    modalPresetFunny: "Gracioso",
+    modalPresetInspire: "Inspirador",
+    modalPresetRomantic: "Romántico",
     modalLabelMsg: "Mensaje Personalizado:",
     modalLabelShareLink: "Enlace para Compartir:",
     modalBtnCopy: "Copiar",
     modalBtnPreview: "Vista Previa",
     modalBtnCopyShare: "Copiar y Compartir",
-    toastLinkCopied: "¡Enlace copiado al portapapeles! 📋",
-    toastWishSent: "¡Tu mensaje ha sido fijado en el muro! 💌",
-    toastCandlesBlown: "¡Genial! ¡Todas las velas han sido apagadas! 🎉",
-    toastPhotoSaved: "¡Foto de recuerdo guardada con éxito! 📸",
-    recipientSpecial: "✨ Día especial para {name} ✨",
+    toastLinkCopied: "¡Enlace copiado al portapapeles!",
+    toastWishSent: "¡Tu mensaje ha sido fijado en el muro!",
+    toastCandlesBlown: "¡Genial! ¡Todas las velas han sido apagadas!",
+    toastPhotoSaved: "¡Foto de recuerdo PNG guardada con éxito!",
+    recipientSpecial: "Día especial para {name}",
     ageSuffix: "Años",
-    toastCardApplied: "¡Tarjeta de cumpleaños aplicada con éxito! 🎉",
-    toastCandlesRelit: "¡Velas encendidas de nuevo! ✨",
-    toastMicReady: "¡Micrófono listo! ¡Sopla en el micrófono del dispositivo! 🌬️",
-    toastMicDenied: "Acceso al micrófono denegado. ¡Puedes tocar las velas para apagarlas!",
-    toastSoundOn: "¡Efectos de sonido activados! 🔊",
-    toastSoundOff: "¡Efectos de sonido silenciados! 🔇",
+    toastCardApplied: "¡Tarjeta de cumpleaños aplicada con éxito!",
+    toastCandlesRelit: "¡Velas encendidas de nuevo!",
+    toastMicReady: "¡Micrófono listo! ¡Sopla en el micrófono del dispositivo!",
+    toastMicDenied: "Acceso al micrófono denegado. ¡Toca las velas para apagarlas!",
+    toastSoundOn: "¡Efectos de sonido activados!",
+    toastSoundOff: "¡Efectos de sonido silenciados!",
     guestTileSubtitle: "Deseo de Cumpleaños"
   }
 };
 
 // ============================================================================
-// 2. Global State & Safe Sanitization Utility
+// 2. Global State & Utilities
 // ============================================================================
 const state = {
   currentLang: 'vi',
@@ -650,45 +682,70 @@ const state = {
   currentTrack: 'classic',
   soundFxEnabled: true,
   giftOpened: false,
-  isListeningMic: false
+  isListeningMic: false,
+  motionPaused: false
 };
 
-/**
- * Escapes HTML characters to prevent Cross-Site Scripting (XSS)
- * Adheres to OWASP CWE-79 and SKILL_CUSTOM_1305 §7.1
- */
-function escapeHtml(str) {
-  if (typeof str !== 'string') return '';
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
+const LOCALE_MAP = {
+  vi: 'vi-VN',
+  en: 'en-US',
+  th: 'th-TH',
+  zh: 'zh-CN',
+  ja: 'ja-JP',
+  es: 'es-ES'
+};
 
-/**
- * Non-intrusive floating toast notification system
- */
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
   if (!container) return;
 
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
-  toast.innerHTML = `<span>✨</span><span>${escapeHtml(message)}</span>`;
+  toast.textContent = message;
   container.appendChild(toast);
 
   setTimeout(() => {
     toast.style.opacity = '0';
-    toast.style.transform = 'translateY(20px)';
-    setTimeout(() => toast.remove(), 400);
-  }, 3200);
+    toast.style.transform = 'translateY(14px)';
+    setTimeout(() => toast.remove(), 350);
+  }, 3000);
+}
+
+function updatePolaroidDate() {
+  const dateEl = document.getElementById('polaroid-date-display');
+  if (!dateEl) return;
+  const loc = LOCALE_MAP[state.currentLang] || 'en-US';
+  dateEl.textContent = new Date().toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 // ============================================================================
 // 3. Reactive Language Switching Engine
 // ============================================================================
+function updateMotionUi() {
+  const t = translations[state.currentLang] || translations.vi;
+  const lbl = document.getElementById('motion-toggle-label');
+  if (lbl) lbl.textContent = state.motionPaused ? t.navMotionResume : t.navMotionPause;
+}
+
+function setMotionPaused(paused, persist = true) {
+  state.motionPaused = Boolean(paused);
+  if (state.motionPaused) document.documentElement.setAttribute('data-motion', 'paused');
+  else document.documentElement.removeAttribute('data-motion');
+
+  if (persist) {
+    try { localStorage.setItem(MOTION_KEY, state.motionPaused ? 'paused' : 'active'); } catch {}
+  }
+  updateMotionUi();
+
+  if (state.motionPaused) {
+    stopConfettiLoop();
+    stopFireworksLoop();
+  } else {
+    startConfettiLoop();
+    if (fireworksParticles.length > 0) startFireworksLoop();
+  }
+}
+
 function updateLanguage(lang) {
   if (!translations[lang]) lang = 'vi';
   state.currentLang = lang;
@@ -697,7 +754,16 @@ function updateLanguage(lang) {
   document.documentElement.lang = lang;
   document.title = t.pageTitle;
 
-  // Navigation
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined) el.textContent = val;
+  };
+
+  setText('nav-museum-label', t.navMuseum);
+  updateMotionUi();
+  const sfxLabelEl = document.getElementById('sfx-label');
+  if (sfxLabelEl) sfxLabelEl.textContent = state.soundFxEnabled ? t.navSfxOn : t.navSfxOff;
+
   const brandText = document.querySelector('.nav-brand .brand-text');
   if (brandText) brandText.textContent = t.navBrand;
   const musicLabel = document.querySelector('.nav-music-label');
@@ -705,26 +771,20 @@ function updateLanguage(lang) {
   const ctaText = document.querySelector('.nav-cta-text');
   if (ctaText) ctaText.textContent = t.navPersonalize;
 
-  // Hero Section
   const recipientNameDisplay = document.getElementById('recipient-name-display');
   if (recipientNameDisplay) {
-    recipientNameDisplay.textContent = state.recipientName 
+    recipientNameDisplay.textContent = state.recipientName
       ? t.recipientSpecial.replace('{name}', state.recipientName)
       : t.recipientDefault;
   }
-  const heroSubtitle = document.getElementById('main-hero-subtitle');
-  if (heroSubtitle) heroSubtitle.textContent = t.heroSubtitle;
+  setText('main-hero-subtitle', t.heroSubtitle);
 
   const cakeAgeDisplay = document.getElementById('cake-age-display');
   if (cakeAgeDisplay) {
-    cakeAgeDisplay.textContent = state.age 
-      ? `${state.age} ${t.ageSuffix}`
-      : t.cakeAgeDefault;
+    cakeAgeDisplay.textContent = state.age ? `${state.age} ${t.ageSuffix}` : t.cakeAgeDefault;
   }
 
-  const candleInstruction = document.getElementById('candle-instruction');
-  if (candleInstruction) candleInstruction.textContent = t.candleInst;
-
+  setText('candle-instruction', t.candleInst);
   const blowAllText = document.querySelector('#blow-all-candles-btn .btn-text');
   if (blowAllText) blowAllText.textContent = t.btnBlowAll;
   const relightText = document.querySelector('#relight-candles-btn .btn-text');
@@ -732,173 +792,99 @@ function updateLanguage(lang) {
   const micBlowText = document.querySelector('#mic-blow-btn .btn-text');
   if (micBlowText) micBlowText.textContent = state.isListeningMic ? t.btnMicListening : t.btnMicBlow;
 
-  const revealTitle = document.getElementById('reveal-title');
-  if (revealTitle) revealTitle.textContent = t.revealTitle;
-  const revealText = document.getElementById('reveal-text');
-  if (revealText) revealText.textContent = t.revealText;
+  setText('reveal-title', t.revealTitle);
+  setText('reveal-text', t.revealText);
+  setText('hero-scroll-label', t.heroScroll);
 
-  const heroScrollLabel = document.getElementById('hero-scroll-label');
-  if (heroScrollLabel) heroScrollLabel.textContent = t.heroScroll;
-
-  // Gift Section
-  const giftBadgeTitle = document.getElementById('gift-badge-title');
-  if (giftBadgeTitle) giftBadgeTitle.textContent = t.giftBadge;
-  const giftSectionTitle = document.getElementById('gift-section-title');
-  if (giftSectionTitle) giftSectionTitle.textContent = t.giftTitle;
-  const giftSectionDesc = document.getElementById('gift-section-desc');
-  if (giftSectionDesc) giftSectionDesc.textContent = t.giftDesc;
-  const giftHintText = document.getElementById('gift-hint-text');
-  if (giftHintText) giftHintText.textContent = t.giftTapHint;
-  const polaroidCongratsTitle = document.getElementById('polaroid-congrats-title');
-  if (polaroidCongratsTitle) polaroidCongratsTitle.textContent = t.giftCongratsTitle;
-  const polaroidCongratsBody = document.getElementById('polaroid-congrats-body');
-  if (polaroidCongratsBody) polaroidCongratsBody.textContent = t.giftCongratsBody;
+  setText('gift-badge-title', t.giftBadge);
+  setText('gift-section-title', t.giftTitle);
+  setText('gift-section-desc', t.giftDesc);
+  setText('gift-hint-text', t.giftTapHint);
+  setText('polaroid-congrats-title', t.giftCongratsTitle);
+  setText('polaroid-congrats-body', t.giftCongratsBody);
   const polaroidFromDisplay = document.getElementById('polaroid-from-display');
   if (polaroidFromDisplay) {
-    polaroidFromDisplay.textContent = state.senderName 
-      ? `💝 ${t.wishFromLabel} ${state.senderName}` 
+    polaroidFromDisplay.textContent = state.senderName
+      ? `${t.wishFromLabel} ${state.senderName}`
       : t.giftSignature;
   }
-  const rewrapGiftLabel = document.getElementById('rewrap-gift-label');
-  if (rewrapGiftLabel) rewrapGiftLabel.textContent = t.giftRewrap;
+  setText('rewrap-gift-label', t.giftRewrap);
 
-  // Wish Card
-  const wishCardTitle = document.getElementById('wish-card-title');
-  if (wishCardTitle) wishCardTitle.textContent = t.wishTitle;
-  const wishBody1 = document.getElementById('wish-body-text-1');
-  if (wishBody1) wishBody1.textContent = state.customMessage || t.wishText1;
-  const wishBody2 = document.getElementById('wish-body-text-2');
-  if (wishBody2) wishBody2.textContent = t.wishText2;
-  const signFromLabel = document.getElementById('sign-from-label');
-  if (signFromLabel) signFromLabel.textContent = t.wishFromLabel;
-  const signNameDisplay = document.getElementById('sign-name-display');
-  if (signNameDisplay) signNameDisplay.textContent = state.senderName || t.wishFromDefault;
+  setText('wish-card-title', t.wishTitle);
+  setText('wish-body-text-1', state.customMessage || t.wishText1);
+  setText('wish-body-text-2', t.wishText2);
+  setText('sign-from-label', t.wishFromLabel);
+  setText('sign-name-display', state.senderName || t.wishFromDefault);
 
-  // Memory Qualities
-  const memoryBadgeLabel = document.getElementById('memory-badge-label');
-  if (memoryBadgeLabel) memoryBadgeLabel.textContent = t.memoryBadge;
-  const memorySectionTitle = document.getElementById('memory-section-title');
-  if (memorySectionTitle) memorySectionTitle.textContent = t.memoryTitle;
-
-  const memKeys = ['mem1', 'mem2', 'mem3', 'mem4', 'mem5', 'mem6'];
-  memKeys.forEach(k => {
-    const elTitle = document.getElementById(`${k}-title`);
-    const elText = document.getElementById(`${k}-text`);
-    if (elTitle) elTitle.textContent = t[`${k}Title`];
-    if (elText) elText.textContent = t[`${k}Text`];
+  setText('memory-badge-label', t.memoryBadge);
+  setText('memory-section-title', t.memoryTitle);
+  ['mem1', 'mem2', 'mem3', 'mem4', 'mem5', 'mem6'].forEach(k => {
+    setText(`${k}-title`, t[`${k}Title`]);
+    setText(`${k}-text`, t[`${k}Text`]);
   });
 
-  // Photo Booth
-  const boothTitle = document.getElementById('booth-title');
-  if (boothTitle) boothTitle.textContent = t.boothTitle;
-  const boothDesc = document.getElementById('booth-desc');
-  if (boothDesc) boothDesc.textContent = t.boothDesc;
-  const choosePhotoText = document.getElementById('choose-photo-btn-text');
-  if (choosePhotoText) choosePhotoText.textContent = t.boothChoosePhoto;
-  const frameStyleLabel = document.getElementById('frame-style-label');
-  if (frameStyleLabel) frameStyleLabel.textContent = t.boothFrameStyle;
-  const stickerPaletteLabel = document.getElementById('sticker-palette-label');
-  if (stickerPaletteLabel) stickerPaletteLabel.textContent = t.boothStickerLabel;
-  const clearStickersText = document.getElementById('clear-stickers-text');
-  if (clearStickersText) clearStickersText.textContent = t.boothClearStickers;
-  const savePhotoText = document.getElementById('save-photo-text');
-  if (savePhotoText) savePhotoText.textContent = t.boothSavePhoto;
+  setText('booth-title', t.boothTitle);
+  setText('booth-desc', t.boothDesc);
+  setText('choose-photo-btn-text', t.boothChoosePhoto);
+  setText('frame-style-label', t.boothFrameStyle);
+  setText('sticker-palette-label', t.boothStickerLabel);
+  setText('clear-stickers-text', t.boothClearStickers);
+  setText('save-photo-text', t.boothSavePhoto);
 
-  // Guestbook
-  const guestBadgeLabel = document.getElementById('guestbook-badge-label');
-  if (guestBadgeLabel) guestBadgeLabel.textContent = t.guestbookBadge;
-  const guestbookTitle = document.getElementById('guestbook-title');
-  if (guestbookTitle) guestbookTitle.textContent = t.guestbookTitle;
-  const guestbookDesc = document.getElementById('guestbook-desc');
-  if (guestbookDesc) guestbookDesc.textContent = t.guestbookDesc;
-  const formNameLabel = document.getElementById('form-name-label');
-  if (formNameLabel) formNameLabel.textContent = t.guestFormName;
-  const formEmojiLabel = document.getElementById('form-emoji-label');
-  if (formEmojiLabel) formEmojiLabel.textContent = t.guestFormEmoji;
-  const formMsgLabel = document.getElementById('form-msg-label');
-  if (formMsgLabel) formMsgLabel.textContent = t.guestFormMsg;
-  const themeColorLabel = document.getElementById('theme-color-label');
-  if (themeColorLabel) themeColorLabel.textContent = t.guestThemeColor;
-  const submitWishText = document.getElementById('submit-wish-text');
-  if (submitWishText) submitWishText.textContent = t.guestSubmitBtn;
+  setText('guestbook-badge-label', t.guestbookBadge);
+  setText('guestbook-title', t.guestbookTitle);
+  setText('guestbook-desc', t.guestbookDesc);
+  setText('form-name-label', t.guestFormName);
+  setText('form-emoji-label', t.guestFormEmoji);
+  setText('form-msg-label', t.guestFormMsg);
+  setText('theme-color-label', t.guestThemeColor);
+  setText('submit-wish-text', t.guestSubmitBtn);
 
-  // Music Studio
-  const musicBadgeLabel = document.getElementById('music-badge-label');
-  if (musicBadgeLabel) musicBadgeLabel.textContent = t.musicBadge;
-  const musicTitle = document.getElementById('music-title');
-  if (musicTitle) musicTitle.textContent = t.musicTitle;
-  const trackSelectLabel = document.getElementById('track-select-label');
-  if (trackSelectLabel) trackSelectLabel.textContent = t.musicSelectLabel;
-
+  setText('music-badge-label', t.musicBadge);
+  setText('music-title', t.musicTitle);
+  setText('track-select-label', t.musicSelectLabel);
   const trackSelect = document.getElementById('track-select');
   if (trackSelect && trackSelect.options.length >= 3) {
     trackSelect.options[0].textContent = t.musicTrack1;
     trackSelect.options[1].textContent = t.musicTrack2;
     trackSelect.options[2].textContent = t.musicTrack3;
   }
+  setText('music-btn-text', state.isMusicPlaying ? t.btnMusicStop : t.btnMusicPlay);
 
-  const musicBtnText = document.getElementById('music-btn-text');
-  if (musicBtnText) {
-    musicBtnText.textContent = state.isMusicPlaying ? t.btnMusicStop : t.btnMusicPlay;
+  setText('sfx-board-heading', t.sfxHeading);
+  setText('sfx-label-horn', t.sfxHorn);
+  setText('sfx-label-pop', t.sfxPop);
+  setText('sfx-label-cheers', t.sfxCheers);
+  setText('sfx-label-chimes', t.sfxChimes);
+
+  setText('footer-fireworks-btn-label', t.footerFireworks);
+  setText('footer-text', t.footerText);
+
+  setText('modal-title', t.modalTitle);
+  setText('modal-intro', t.modalIntro);
+  setText('label-recipient-name', t.modalLabelRecipient);
+  setText('label-custom-age', t.modalLabelAge);
+  setText('label-sender-name', t.modalLabelSender);
+  setText('label-presets', t.modalLabelPresets);
+  setText('preset-btn-warm', t.modalPresetWarm);
+  setText('preset-btn-funny', t.modalPresetFunny);
+  setText('preset-btn-inspire', t.modalPresetInspire);
+  setText('preset-btn-romantic', t.modalPresetRomantic);
+  setText('label-custom-message', t.modalLabelMsg);
+  setText('label-share-link', t.modalLabelShareLink);
+  setText('copy-btn-text', t.modalBtnCopy);
+  setText('preview-btn-text', t.modalBtnPreview);
+  setText('copy-share-btn-text', t.modalBtnCopyShare);
+
+  updatePolaroidDate();
+  if (!userHasCustomPhoto) {
+    generateDefaultBoothArtwork();
   }
-
-  const sfxHeading = document.getElementById('sfx-board-heading');
-  if (sfxHeading) sfxHeading.textContent = t.sfxHeading;
-  const sfxLabelHorn = document.getElementById('sfx-label-horn');
-  if (sfxLabelHorn) sfxLabelHorn.textContent = t.sfxHorn;
-  const sfxLabelPop = document.getElementById('sfx-label-pop');
-  if (sfxLabelPop) sfxLabelPop.textContent = t.sfxPop;
-  const sfxLabelCheers = document.getElementById('sfx-label-cheers');
-  if (sfxLabelCheers) sfxLabelCheers.textContent = t.sfxCheers;
-  const sfxLabelChimes = document.getElementById('sfx-label-chimes');
-  if (sfxLabelChimes) sfxLabelChimes.textContent = t.sfxChimes;
-
-  // Footer
-  const footerFireworksBtn = document.getElementById('footer-fireworks-btn-label');
-  if (footerFireworksBtn) footerFireworksBtn.textContent = t.footerFireworks;
-  const footerText = document.getElementById('footer-text');
-  if (footerText) footerText.textContent = t.footerText;
-
-  // Personalizer Modal
-  const modalTitle = document.getElementById('modal-title');
-  if (modalTitle) modalTitle.textContent = t.modalTitle;
-  const modalIntro = document.getElementById('modal-intro');
-  if (modalIntro) modalIntro.textContent = t.modalIntro;
-  const labelRecipient = document.getElementById('label-recipient-name');
-  if (labelRecipient) labelRecipient.textContent = t.modalLabelRecipient;
-  const labelAge = document.getElementById('label-custom-age');
-  if (labelAge) labelAge.textContent = t.modalLabelAge;
-  const labelSender = document.getElementById('label-sender-name');
-  if (labelSender) labelSender.textContent = t.modalLabelSender;
-  const labelPresets = document.getElementById('label-presets');
-  if (labelPresets) labelPresets.textContent = t.modalLabelPresets;
-
-  const btnWarm = document.getElementById('preset-btn-warm');
-  if (btnWarm) btnWarm.textContent = t.modalPresetWarm;
-  const btnFunny = document.getElementById('preset-btn-funny');
-  if (btnFunny) btnFunny.textContent = t.modalPresetFunny;
-  const btnInspire = document.getElementById('preset-btn-inspire');
-  if (btnInspire) btnInspire.textContent = t.modalPresetInspire;
-  const btnRomantic = document.getElementById('preset-btn-romantic');
-  if (btnRomantic) btnRomantic.textContent = t.modalPresetRomantic;
-
-  const labelMsg = document.getElementById('label-custom-message');
-  if (labelMsg) labelMsg.textContent = t.modalLabelMsg;
-  const labelShareLink = document.getElementById('label-share-link');
-  if (labelShareLink) labelShareLink.textContent = t.modalLabelShareLink;
-  const copyBtnText = document.getElementById('copy-btn-text');
-  if (copyBtnText) copyBtnText.textContent = t.modalBtnCopy;
-  const previewBtnText = document.getElementById('preview-btn-text');
-  if (previewBtnText) previewBtnText.textContent = t.modalBtnPreview;
-  const copyShareBtnText = document.getElementById('copy-share-btn-text');
-  if (copyShareBtnText) copyShareBtnText.textContent = t.modalBtnCopyShare;
-
-  // Re-render guestbook so pre-seeded items adapt if empty
   renderGuestbook();
 }
 
 // ============================================================================
-// 4. Personalizer & Shareable Link Engine (XSS Protected)
+// 4. Personalizer & Shareable Link Engine
 // ============================================================================
 function loadUrlPersonalization() {
   try {
@@ -919,43 +905,24 @@ function loadUrlPersonalization() {
     if (from) state.senderName = from.trim().slice(0, 40);
     if (age) {
       const parsedAge = parseInt(age, 10);
-      if (!isNaN(parsedAge) && parsedAge > 0 && parsedAge <= 120) {
-        state.age = parsedAge;
-      }
+      if (!isNaN(parsedAge) && parsedAge > 0 && parsedAge <= 120) state.age = parsedAge;
     }
     if (msg) state.customMessage = msg.trim().slice(0, 500);
 
-    const cardId = params.get('card_id');
-    if (cardId) {
-      fetchServerCard(cardId).then(card => {
-        if (card) {
-          if (card.recipient_name) state.recipientName = card.recipient_name;
-          if (card.sender_name) state.senderName = card.sender_name;
-          if (card.age) state.age = card.age;
-          if (card.wish_message) state.customMessage = card.wish_message;
-          updateLanguage(state.currentLang);
-        }
-      });
-    }
-
-    // Sync input fields in modal
-    const inputRecipient = document.getElementById('custom-recipient-name');
-    if (inputRecipient && state.recipientName) inputRecipient.value = state.recipientName;
-    const inputAge = document.getElementById('custom-age');
-    if (inputAge && state.age) inputAge.value = state.age;
-    const inputSender = document.getElementById('custom-sender-name');
-    if (inputSender && state.senderName) inputSender.value = state.senderName;
-    const inputMsg = document.getElementById('custom-wish-message');
-    if (inputMsg && state.customMessage) inputMsg.value = state.customMessage;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+    setVal('custom-recipient-name', state.recipientName);
+    setVal('custom-age', state.age);
+    setVal('custom-sender-name', state.senderName);
+    setVal('custom-wish-message', state.customMessage);
 
     updateGeneratedLink();
     updateLanguage(state.currentLang);
 
-    if (name || msg) {
+    if ((name || msg) && !state.motionPaused) {
       setTimeout(() => {
-        burstConfetti(100);
+        burstConfetti(90);
         launchFireworks(3);
-      }, 700);
+      }, 500);
     }
   } catch (err) {
     console.warn('URL parsing notice:', err);
@@ -997,22 +964,23 @@ function applyPersonalization() {
   updateLanguage(state.currentLang);
   updateGeneratedLink();
 
-  // Close modal
   const modal = document.getElementById('personalizer-modal');
-  if (modal) modal.style.display = 'none';
+  if (modal && typeof modal.close === 'function' && modal.open) modal.close();
 
-  burstConfetti(120);
-  const t = translations[state.currentLang];
-  showToast(t.toastCardApplied, 'success');
-
-  if (recipient && msg) {
-    saveServerCard({ recipient, sender, age: state.age, message: msg });
-  }
+  if (!state.motionPaused) burstConfetti(100);
+  showToast(translations[state.currentLang].toastCardApplied, 'success');
 }
 
 // ============================================================================
 // 5. Interactive 3D Cake & Candle Blowing Experience
 // ============================================================================
+let candleTimeouts = [];
+
+function clearCandleTimeouts() {
+  candleTimeouts.forEach(t => clearTimeout(t));
+  candleTimeouts = [];
+}
+
 function setupCakeAndCandles() {
   const candles = document.querySelectorAll('.candle');
   state.candlesCount = candles.length;
@@ -1022,63 +990,40 @@ function setupCakeAndCandles() {
     candle.addEventListener('click', () => blowCandle(candle, idx));
   });
 
-  const blowAllBtn = document.getElementById('blow-all-candles-btn');
-  if (blowAllBtn) {
-    blowAllBtn.addEventListener('click', blowAllCandles);
-  }
-
-  const relightBtn = document.getElementById('relight-candles-btn');
-  if (relightBtn) {
-    relightBtn.addEventListener('click', relightAllCandles);
-  }
-
-  const micBtn = document.getElementById('mic-blow-btn');
-  if (micBtn) {
-    micBtn.addEventListener('click', toggleMicDetection);
-  }
+  document.getElementById('blow-all-candles-btn')?.addEventListener('click', blowAllCandles);
+  document.getElementById('relight-candles-btn')?.addEventListener('click', relightAllCandles);
+  document.getElementById('mic-blow-btn')?.addEventListener('click', toggleMicDetection);
+  document.getElementById('scroll-to-gift-btn')?.addEventListener('click', () => {
+    document.getElementById('surprise-gift')?.scrollIntoView({ behavior: state.motionPaused ? 'auto' : 'smooth' });
+  });
 }
 
-function blowCandle(candle, idx) {
+function blowCandle(candle) {
   const flame = candle.querySelector('.flame');
   if (flame && !flame.classList.contains('blown')) {
     flame.classList.add('blown');
     candle.classList.add('blown');
     state.candlesBlown++;
-
     playSfx('blow');
-
-    if (state.candlesBlown >= state.candlesCount) {
-      onAllCandlesBlown();
-    }
+    if (state.candlesBlown >= state.candlesCount) onAllCandlesBlown();
   }
-}
-
-let candleTimeouts = [];
-
-function clearCandleTimeouts() {
-  candleTimeouts.forEach(t => clearTimeout(t));
-  candleTimeouts = [];
 }
 
 function blowAllCandles() {
   clearCandleTimeouts();
   const candles = document.querySelectorAll('.candle');
   let delay = 0;
-  candles.forEach((candle, idx) => {
-    const t = setTimeout(() => {
-      blowCandle(candle, idx);
-    }, delay);
+  candles.forEach((candle) => {
+    const t = setTimeout(() => blowCandle(candle), delay);
     candleTimeouts.push(t);
-    delay += 120;
+    delay += 110;
   });
 }
 
 function relightAllCandles() {
   clearCandleTimeouts();
-  const candles = document.querySelectorAll('.candle');
-  candles.forEach(candle => {
-    const flame = candle.querySelector('.flame');
-    if (flame) flame.classList.remove('blown');
+  document.querySelectorAll('.candle').forEach(candle => {
+    candle.querySelector('.flame')?.classList.remove('blown');
     candle.classList.remove('blown');
   });
   state.candlesBlown = 0;
@@ -1087,42 +1032,32 @@ function relightAllCandles() {
   if (popup) popup.style.display = 'none';
 
   playSfx('chimes');
-  const t = translations[state.currentLang];
-  showToast(t.toastCandlesRelit, 'gold');
+  showToast(translations[state.currentLang].toastCandlesRelit, 'info');
 }
 
 function onAllCandlesBlown() {
   setTimeout(() => {
     const popup = document.getElementById('wish-reveal-popup');
-    if (popup) {
-      popup.style.display = 'block';
-      popup.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (popup) popup.style.display = 'block';
+    if (!state.motionPaused) {
+      burstConfetti(140);
+      launchFireworks(4);
     }
-
-    burstConfetti(160);
-    launchFireworks(5);
     playSfx('cheers');
     showToast(translations[state.currentLang].toastCandlesBlown, 'success');
-  }, 400);
+  }, 350);
 }
 
-/**
- * Microphone Audio Detection to blow out candles with real breath
- */
-let micStream = null;
-let micAudioCtx = null;
-let micAnalyser = null;
-let micAnimationId = null;
+let micStream = null, micAudioCtx = null, micAnalyser = null, micAnimationId = 0;
 
 async function toggleMicDetection() {
   const micBtnText = document.querySelector('#mic-blow-btn .btn-text');
   const t = translations[state.currentLang];
 
   if (state.isListeningMic) {
-    // Stop listening
     state.isListeningMic = false;
     if (micStream) micStream.getTracks().forEach(tr => tr.stop());
-    if (micAudioCtx) micAudioCtx.close();
+    if (micAudioCtx) micAudioCtx.close().catch(() => {});
     cancelAnimationFrame(micAnimationId);
     if (micBtnText) micBtnText.textContent = t.btnMicBlow;
     return;
@@ -1133,7 +1068,6 @@ async function toggleMicDetection() {
     micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
     micAnalyser = micAudioCtx.createAnalyser();
     micAnalyser.fftSize = 256;
-
     const source = micAudioCtx.createMediaStreamSource(micStream);
     source.connect(micAnalyser);
 
@@ -1142,34 +1076,23 @@ async function toggleMicDetection() {
     showToast(t.toastMicReady, 'info');
 
     const dataArray = new Uint8Array(micAnalyser.frequencyBinCount);
-
     function checkBlow() {
       if (!state.isListeningMic) return;
       micAnalyser.getByteFrequencyData(dataArray);
-
       let sum = 0;
-      for (let i = 0; i < dataArray.length; i++) {
-        sum += dataArray[i];
-      }
-      const avg = sum / dataArray.length;
-
-      // Blow breath threshold (typically triggers energetic white noise > 65)
-      if (avg > 68) {
+      for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+      if (sum / dataArray.length > 68) {
         blowAllCandles();
-        // Pause briefly to avoid repeated triggers
         setTimeout(() => {
-          if (state.isListeningMic) requestAnimationFrame(checkBlow);
+          if (state.isListeningMic) micAnimationId = requestAnimationFrame(checkBlow);
         }, 1200);
         return;
       }
-
       micAnimationId = requestAnimationFrame(checkBlow);
     }
-
     checkBlow();
-  } catch (err) {
-    console.warn('Microphone permission or error:', err);
-    showToast(t.toastMicDenied, 'gold');
+  } catch {
+    showToast(t.toastMicDenied, 'info');
     state.isListeningMic = false;
     if (micBtnText) micBtnText.textContent = t.btnMicBlow;
   }
@@ -1188,20 +1111,16 @@ function setupGiftBox() {
       if (!state.giftOpened) {
         state.giftOpened = true;
         giftBox.classList.add('opened');
-
+        updatePolaroidDate();
         playSfx('horn');
-        burstConfetti(100);
+        if (!state.motionPaused) burstConfetti(90);
 
         setTimeout(() => {
-          if (revealedCard) {
-            revealedCard.style.display = 'block';
-            revealedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }, 600);
+          if (revealedCard) revealedCard.style.display = 'block';
+        }, 450);
       }
     });
 
-    // Keyboard accessibility
     giftBox.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -1210,37 +1129,132 @@ function setupGiftBox() {
     });
   }
 
-  if (rewrapBtn) {
-    rewrapBtn.addEventListener('click', () => {
-      state.giftOpened = false;
-      if (giftBox) giftBox.classList.remove('opened');
-      if (revealedCard) revealedCard.style.display = 'none';
-      playSfx('pop');
-    });
-  }
+  rewrapBtn?.addEventListener('click', () => {
+    state.giftOpened = false;
+    giftBox?.classList.remove('opened');
+    if (revealedCard) revealedCard.style.display = 'none';
+    playSfx('pop');
+  });
 }
 
 // ============================================================================
-// 7. Interactive Photo Booth & Keepsake Export
+// 7. Interactive Offline Photo Booth (Local Artwork + Draggable Vector Stamps)
 // ============================================================================
+let userHasCustomPhoto = false;
+const STICKER_META = {
+  star: { symbol: '★', label: 'Star', color: '#d4a85e' },
+  crown: { symbol: '♛', label: 'Crown', color: '#f1cf88' },
+  spark: { symbol: '✦', label: 'Spark', color: '#58b89c' },
+  heart: { symbol: '♥', label: 'Heart', color: '#df5d86' },
+  ribbon: { symbol: '❖', label: 'Crest', color: '#9d94e8' },
+  seal: { symbol: '◉', label: 'Seal', color: '#f4eee8' }
+};
+
+function generateDefaultBoothArtwork() {
+  const imgEl = document.getElementById('user-photo-preview');
+  if (!imgEl) return;
+
+  const cv = document.createElement('canvas');
+  cv.width = 720;
+  cv.height = 540;
+  const ctx = cv.getContext('2d');
+
+  const g = ctx.createLinearGradient(0, 0, 720, 540);
+  g.addColorStop(0, '#14111a');
+  g.addColorStop(0.55, '#251a2e');
+  g.addColorStop(1, '#120f17');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 720, 540);
+
+  // Architectural geometric framing lines
+  ctx.strokeStyle = 'rgba(212, 168, 94, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(28, 28, 664, 484);
+
+  ctx.strokeStyle = 'rgba(223, 93, 134, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(360, 240, 130, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(360, 240, 96, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212, 168, 94, 0.4)';
+  ctx.stroke();
+
+  ctx.fillStyle = '#d4a85e';
+  ctx.font = '600 16px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('BIRTHDAY MAGIC · KEEPSAKE STUDIO', 360, 92);
+
+  ctx.fillStyle = '#f4eee8';
+  ctx.font = 'italic 54px "Newsreader", Georgia, serif';
+  ctx.fillText(state.recipientName || 'Happy Birthday', 360, 250);
+
+  ctx.fillStyle = '#df5d86';
+  ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
+  ctx.fillText(new Date().toLocaleDateString(LOCALE_MAP[state.currentLang] || 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }), 360, 305);
+
+  ctx.fillStyle = 'rgba(244, 238, 232, 0.65)';
+  ctx.font = '500 14px "Be Vietnam Pro", sans-serif';
+  ctx.fillText('OFFLINE STUDIO ARTWORK · UPLOAD YOUR OWN PHOTO ANYTIME', 360, 466);
+
+  imgEl.src = cv.toDataURL('image/png');
+}
+
+function attachStickerDrag(sticker, frameInner) {
+  let dragging = false;
+  let pointerId = null;
+
+  sticker.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.sticker-remove-x')) return;
+    dragging = true;
+    pointerId = e.pointerId;
+    sticker.setPointerCapture?.(e.pointerId);
+    e.stopPropagation();
+  });
+
+  sticker.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== pointerId) return;
+    const rect = frameInner.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const pctX = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+    const pctY = Math.max(10, Math.min(90, ((e.clientY - rect.top) / rect.height) * 100));
+    sticker.style.left = `${pctX.toFixed(1)}%`;
+    sticker.style.top = `${pctY.toFixed(1)}%`;
+  });
+
+  const end = (e) => {
+    if (e.pointerId === pointerId) {
+      dragging = false;
+      pointerId = null;
+    }
+  };
+  sticker.addEventListener('pointerup', end);
+  sticker.addEventListener('pointercancel', end);
+}
+
 function setupPhotoBooth() {
   const photoInput = document.getElementById('photo-file-input');
   const photoPreview = document.getElementById('user-photo-preview');
   const photoFrame = document.getElementById('photo-frame');
+  const frameInner = document.getElementById('frame-inner');
   const frameBtns = document.querySelectorAll('.frame-btn');
   const stickerBtns = document.querySelectorAll('.sticker-btn');
   const stickersLayer = document.getElementById('stickers-layer');
   const clearStickersBtn = document.getElementById('clear-stickers-btn');
   const savePhotoBtn = document.getElementById('save-photo-btn');
 
-  // Photo Upload
+  generateDefaultBoothArtwork();
+
   if (photoInput && photoPreview) {
     photoInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files?.[0];
       if (file && file.type.startsWith('image/')) {
         const reader = new FileReader();
         reader.onload = (evt) => {
-          photoPreview.src = evt.target.result;
+          userHasCustomPhoto = true;
+          photoPreview.src = String(evt.target?.result || '');
           playSfx('pop');
         };
         reader.readAsDataURL(file);
@@ -1248,56 +1262,54 @@ function setupPhotoBooth() {
     });
   }
 
-  // Frame Styles
   frameBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       frameBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-
       const styleClass = btn.getAttribute('data-frame');
-      if (photoFrame) {
-        photoFrame.className = `photo-frame ${styleClass}`;
-      }
+      if (photoFrame && styleClass) photoFrame.className = `photo-frame ${styleClass}`;
       playSfx('pop');
     });
   });
 
-  // Stickers Palette
   stickerBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      const emoji = btn.getAttribute('data-sticker');
-      if (stickersLayer && emoji) {
-        const sticker = document.createElement('div');
-        sticker.className = 'placed-sticker';
-        sticker.textContent = emoji;
-        sticker.style.left = `${Math.random() * 65 + 15}%`;
-        sticker.style.top = `${Math.random() * 65 + 15}%`;
+      const type = btn.getAttribute('data-sticker') || 'star';
+      const meta = STICKER_META[type] || STICKER_META.star;
+      if (!stickersLayer || !frameInner) return;
 
-        // Click on placed sticker to remove
-        sticker.addEventListener('click', () => {
-          sticker.remove();
-          playSfx('pop');
-        });
+      const sticker = document.createElement('div');
+      sticker.className = 'placed-sticker';
+      sticker.setAttribute('data-sticker-type', type);
+      sticker.style.left = `${(Math.random() * 60 + 20).toFixed(1)}%`;
+      sticker.style.top = `${(Math.random() * 56 + 22).toFixed(1)}%`;
 
-        stickersLayer.appendChild(sticker);
+      const txt = document.createElement('span');
+      txt.textContent = `${meta.symbol} ${meta.label}`;
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'sticker-remove-x';
+      rm.setAttribute('aria-label', `Remove ${meta.label}`);
+      rm.textContent = '×';
+      rm.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sticker.remove();
         playSfx('pop');
-      }
+      });
+
+      sticker.append(txt, rm);
+      attachStickerDrag(sticker, frameInner);
+      stickersLayer.appendChild(sticker);
+      playSfx('pop');
     });
   });
 
-  if (clearStickersBtn && stickersLayer) {
-    clearStickersBtn.addEventListener('click', () => {
-      stickersLayer.innerHTML = '';
-      playSfx('pop');
-    });
-  }
+  clearStickersBtn?.addEventListener('click', () => {
+    stickersLayer?.replaceChildren();
+    playSfx('pop');
+  });
 
-  // Save Keepsake Photo (Canvas Render)
-  if (savePhotoBtn && photoPreview) {
-    savePhotoBtn.addEventListener('click', () => {
-      exportPhotoKeepsake();
-    });
-  }
+  savePhotoBtn?.addEventListener('click', exportPhotoKeepsake);
 }
 
 function exportPhotoKeepsake() {
@@ -1306,300 +1318,154 @@ function exportPhotoKeepsake() {
   canvas.height = 760;
   const ctx = canvas.getContext('2d');
 
-  // Determine active frame style
   const photoFrame = document.getElementById('photo-frame');
   const frameClass = photoFrame ? photoFrame.className : '';
   const isGold = frameClass.includes('gold-style');
   const isNeon = frameClass.includes('neon-style');
   const isVintage = frameClass.includes('vintage-style');
 
-  // Background and frame styling
   if (isGold) {
     const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    grad.addColorStop(0, '#ffd700');
-    grad.addColorStop(0.5, '#fff1a8');
-    grad.addColorStop(1, '#d4af37');
+    grad.addColorStop(0, '#d4a85e');
+    grad.addColorStop(0.5, '#f1cf88');
+    grad.addColorStop(1, '#a77b34');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#faf6f0';
     ctx.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
-
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
   } else if (isNeon) {
-    ctx.fillStyle = '#0b091a';
+    ctx.fillStyle = '#100e18';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.strokeStyle = '#00f0ff';
+    ctx.strokeStyle = '#58b89c';
     ctx.lineWidth = 4;
     ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
-
-    ctx.strokeStyle = '#ff6b9d';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
   } else if (isVintage) {
-    ctx.fillStyle = '#f8f2e4';
+    ctx.fillStyle = '#f5efe4';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     ctx.strokeStyle = '#8b5a2b';
     ctx.lineWidth = 4;
     ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
-
-    ctx.strokeStyle = '#c49a6c';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
   } else {
-    // Polaroid default
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#faf6f0';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = '#f7f7fa';
-    ctx.fillRect(16, 16, canvas.width - 32, canvas.height - 32);
-
-    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeStyle = '#d7cfc2';
     ctx.lineWidth = 2;
     ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
   }
 
-  // Photo rect bounds
-  const imgX = 45;
-  const imgY = 45;
-  const imgW = 710;
-  const imgH = 550;
-
+  const imgX = 45, imgY = 45, imgW = 710, imgH = 550;
   const img = document.getElementById('user-photo-preview');
-  if (img && img.complete) {
-    try {
-      ctx.drawImage(img, imgX, imgY, imgW, imgH);
-    } catch (e) {
-      ctx.fillStyle = isNeon ? '#1a103c' : '#ffd166';
-      ctx.fillRect(imgX, imgY, imgW, imgH);
-    }
-  } else {
-    ctx.fillStyle = isNeon ? '#1a103c' : '#ffd166';
-    ctx.fillRect(imgX, imgY, imgW, imgH);
+  if (img && img.complete && img.naturalWidth > 0) {
+    try { ctx.drawImage(img, imgX, imgY, imgW, imgH); } catch {}
   }
 
-  // Draw placed stickers on canvas
-  const placedStickers = document.querySelectorAll('.placed-sticker');
-  if (placedStickers.length > 0) {
-    ctx.font = '48px sans-serif';
+  // Draw placed vector badges onto exported PNG
+  document.querySelectorAll('.placed-sticker').forEach(stk => {
+    const type = stk.getAttribute('data-sticker-type') || 'star';
+    const meta = STICKER_META[type] || STICKER_META.star;
+    const leftPct = parseFloat(stk.style.left) || 50;
+    const topPct = parseFloat(stk.style.top) || 50;
+    const sx = imgX + imgW * (leftPct / 100);
+    const sy = imgY + imgH * (topPct / 100);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(17, 15, 20, 0.88)';
+    ctx.strokeStyle = meta.color;
+    ctx.lineWidth = 2;
+    ctx.fillRect(sx - 56, sy - 18, 112, 36);
+    ctx.strokeRect(sx - 56, sy - 18, 112, 36);
+    ctx.fillStyle = meta.color;
+    ctx.font = 'bold 18px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.fillText(`${meta.symbol} ${meta.label}`, sx, sy + 1);
+    ctx.restore();
+  });
 
-    placedStickers.forEach(stk => {
-      const leftPercent = parseFloat(stk.style.left) || 50;
-      const topPercent = parseFloat(stk.style.top) || 50;
-
-      const sx = imgX + (imgW * (leftPercent / 100));
-      const sy = imgY + (imgH * (topPercent / 100));
-
-      ctx.fillText(stk.textContent.trim(), sx, sy);
-    });
-  }
-
-  // Draw Caption at bottom
   const name = state.recipientName || 'Best Friend';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = isNeon ? '#58b89c' : (isGold ? '#8c5e25' : (isVintage ? '#5c3a21' : '#19161d'));
+  ctx.font = 'italic 34px "Newsreader", Georgia, serif';
+  ctx.fillText(`Happy Birthday, ${name}`, canvas.width / 2, 665);
 
-  if (isNeon) {
-    ctx.fillStyle = '#00f0ff';
-    ctx.font = 'bold 36px "Dancing Script", cursive, sans-serif';
-    ctx.fillText(`✨ Happy Birthday ${name}! ✨`, canvas.width / 2, 670);
+  ctx.fillStyle = isNeon ? '#d4a85e' : '#6b6258';
+  ctx.font = '600 14px "JetBrains Mono", monospace';
+  ctx.fillText('BIRTHDAY MAGIC · OFFLINE KEEPSAKE STUDIO', canvas.width / 2, 708);
 
-    ctx.fillStyle = '#a29bfe';
-    ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Neon Party Keepsake Edition', canvas.width / 2, 715);
-  } else if (isGold) {
-    ctx.fillStyle = '#aa771c';
-    ctx.font = 'bold 36px "Dancing Script", cursive, sans-serif';
-    ctx.fillText(`👑 Royal Birthday • ${name} 👑`, canvas.width / 2, 670);
-
-    ctx.fillStyle = '#6b4f1d';
-    ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Celebration Keepsake Collection', canvas.width / 2, 715);
-  } else if (isVintage) {
-    ctx.fillStyle = '#5c3a21';
-    ctx.font = 'bold 36px "Dancing Script", cursive, sans-serif';
-    ctx.fillText(`Memories of ${name} • Happy Birthday`, canvas.width / 2, 670);
-
-    ctx.fillStyle = '#8b5a2b';
-    ctx.font = 'italic 18px "Great Vibes", cursive, sans-serif';
-    ctx.fillText('Timeless Keepsake', canvas.width / 2, 715);
-  } else {
-    ctx.fillStyle = '#1a102f';
-    ctx.font = 'bold 36px "Dancing Script", cursive, sans-serif';
-    ctx.fillText(`Happy Birthday ${name}! 🎉`, canvas.width / 2, 670);
-
-    ctx.fillStyle = '#718096';
-    ctx.font = '500 16px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Special Birthday Polaroid Keepsake', canvas.width / 2, 715);
-  }
-
-  // Download
   try {
     const link = document.createElement('a');
     link.download = `Birthday-Keepsake-${name.replace(/\s+/g, '-')}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
     showToast(translations[state.currentLang].toastPhotoSaved, 'success');
-  } catch (err) {
-    showToast('Snapshot ready! Long-press image to save.', 'info');
+  } catch {
+    showToast('Snapshot ready!', 'info');
   }
 }
 
 // ============================================================================
-// 8. Birthday Wishes Wall / Guestbook Engine
+// 8. Birthday Wishes Wall / Guestbook (Safe DOM + Toggle Like + Delete Own)
 // ============================================================================
-const GUESTBOOK_STORAGE_KEY = 'birthday_guestbook_wishes_v2';
+const GUESTBOOK_STORAGE_KEY = 'birthday_guestbook_wishes_v3';
 
 const defaultWishes = {
   vi: [
-    { id: 1, author: 'Bảo Trâm', emoji: '🎂', text: 'Chúc mừng sinh nhật bạn hiền! Tuổi mới luôn rạng ngời, may mắn ngập tràn và thành công rực rỡ nha!', theme: 'rose', likes: 12 },
-    { id: 2, author: 'Hoàng Long', emoji: '🌟', text: 'Thêm tuổi mới thêm nhiều kỷ niệm đẹp và những chuyến đi thú vị nhé! Luôn kiên cường tỏa sáng!', theme: 'violet', likes: 9 },
-    { id: 3, author: 'Tuấn Anh', emoji: '🚀', text: 'Chúc bạn tuổi mới bứt phá mọi mục tiêu, tiền tài danh vọng đều thăng hoa rực rỡ!', theme: 'sunset', likes: 15 }
+    { id: 1, author: 'Bảo Trâm', emoji: '✦', text: 'Chúc mừng sinh nhật bạn hiền! Tuổi mới luôn rạng ngời, may mắn ngập tràn và thành công rực rỡ nha!', theme: 'rose', likes: 12 },
+    { id: 2, author: 'Hoàng Long', emoji: '◈', text: 'Thêm tuổi mới thêm nhiều kỷ niệm đẹp và những chuyến đi thú vị nhé! Luôn kiên cường tỏa sáng!', theme: 'violet', likes: 9 },
+    { id: 3, author: 'Tuấn Anh', emoji: '★', text: 'Chúc bạn tuổi mới bứt phá mọi mục tiêu, công việc và cuộc sống đều thăng hoa rực rỡ!', theme: 'sunset', likes: 15 }
   ],
   en: [
-    { id: 1, author: 'Emma Watson', emoji: '🎂', text: 'Happiest birthday to one of the most wonderful souls! May your year ahead be pure magic!', theme: 'rose', likes: 14 },
-    { id: 2, author: 'Lucas Miller', emoji: '🌟', text: 'Wishing you health, endless laughter, and boundless adventures in this new chapter!', theme: 'violet', likes: 8 },
-    { id: 3, author: 'Sophia Chen', emoji: '💖', text: 'Keep inspiring everyone with your beautiful energy. Happy Birthday!', theme: 'emerald', likes: 19 }
+    { id: 1, author: 'Emma Watson', emoji: '✦', text: 'Happiest birthday to one of the most wonderful souls! May your year ahead be pure magic!', theme: 'rose', likes: 14 },
+    { id: 2, author: 'Lucas Miller', emoji: '◈', text: 'Wishing you health, endless laughter, and boundless adventures in this new chapter!', theme: 'violet', likes: 8 },
+    { id: 3, author: 'Sophia Chen', emoji: '★', text: 'Keep inspiring everyone with your beautiful energy. Happy Birthday!', theme: 'emerald', likes: 19 }
   ],
   th: [
-    { id: 1, author: 'พิมพ์มาดา', emoji: '🎂', text: 'สุขสันต์วันเกิดนะเพื่อนรัก! ขอให้ปีนี้เต็มไปด้วยรอยยิ้ม ความสุข และความสำเร็จในทุกเรื่อง!', theme: 'rose', likes: 11 },
-    { id: 2, author: 'ธนภพ', emoji: '🌟', text: 'ขอให้มีความสุขมากๆ สุขภาพแข็งแรง และได้ทำตามความฝันให้สำเร็จทุกประการ!', theme: 'violet', likes: 7 },
-    { id: 3, author: 'กานต์', emoji: '🚀', text: 'เติบโตขึ้นอีกปีอย่างงดงาม ขอให้มีแต่สิ่งดีๆ เข้ามาในชีวิตนะ!', theme: 'sunset', likes: 16 }
+    { id: 1, author: 'พิมพ์มาดา', emoji: '✦', text: 'สุขสันต์วันเกิดนะเพื่อนรัก! ขอให้ปีนี้เต็มไปด้วยรอยยิ้ม ความสุข และความสำเร็จในทุกเรื่อง!', theme: 'rose', likes: 11 },
+    { id: 2, author: 'ธนภพ', emoji: '◈', text: 'ขอให้มีความสุขมากๆ สุขภาพแข็งแรง และได้ทำตามความฝันให้สำเร็จทุกประการ!', theme: 'violet', likes: 7 },
+    { id: 3, author: 'กานต์', emoji: '★', text: 'เติบโตขึ้นอีกปีอย่างงดงาม ขอให้มีแต่สิ่งดีๆ เข้ามาในชีวิตนะ!', theme: 'sunset', likes: 16 }
   ],
   zh: [
-    { id: 1, author: '佳慧', emoji: '🎂', text: '生日快乐！愿你的每一岁都奔走在自己的热爱里，平安喜乐，万事顺意！', theme: 'rose', likes: 15 },
-    { id: 2, author: '宇轩', emoji: '🌟', text: '新的一岁，愿你被满满的爱与好运包围，勇敢追光，前程似锦！', theme: 'violet', likes: 10 },
-    { id: 3, author: '子墨', emoji: '🚀', text: '祝你岁岁年年皆胜意，愿所有的美好期许都在这一年如愿发生！', theme: 'sunset', likes: 18 }
+    { id: 1, author: '佳慧', emoji: '✦', text: '生日快乐！愿你的每一岁都奔走在自己的热爱里，平安喜乐，万事顺意！', theme: 'rose', likes: 15 },
+    { id: 2, author: '宇轩', emoji: '◈', text: '新的一岁，愿你被满满的爱与好运包围，勇敢追光，前程似锦！', theme: 'violet', likes: 10 },
+    { id: 3, author: '子墨', emoji: '★', text: '祝你岁岁年年皆胜意，愿所有的美好期许都在这一年如愿发生！', theme: 'sunset', likes: 18 }
   ],
   ja: [
-    { id: 1, author: '結衣', emoji: '🎂', text: 'お誕生日おめでとう！笑顔と幸せに満ちた最高の1年になりますように！', theme: 'rose', likes: 13 },
-    { id: 2, author: '蓮', emoji: '🌟', text: '新しい年齢のスタート、思い描くすべての夢が実を結ぶ素晴らしい日々を応援しています！', theme: 'violet', likes: 9 },
-    { id: 3, author: 'さくら', emoji: '💖', text: 'いつも温かい元気をありがとう！健やかで心豊かな素晴らしい一年を！', theme: 'emerald', likes: 17 }
+    { id: 1, author: '結衣', emoji: '✦', text: 'お誕生日おめでとう！笑顔と幸せに満ちた最高の1年になりますように！', theme: 'rose', likes: 13 },
+    { id: 2, author: '蓮', emoji: '◈', text: '新しい年齢のスタート、思い描くすべての夢が実を結ぶ素晴らしい日々を応援しています！', theme: 'violet', likes: 9 },
+    { id: 3, author: 'さくら', emoji: '★', text: 'いつも温かい元気をありがとう！健やかで心豊かな素晴らしい一年を！', theme: 'emerald', likes: 17 }
   ],
   es: [
-    { id: 1, author: 'Camila', emoji: '🎂', text: '¡Feliz cumpleaños querido amigo! ¡Que este nuevo año de vida te traiga bendiciones, sonrisas y éxitos!', theme: 'rose', likes: 14 },
-    { id: 2, author: 'Mateo', emoji: '🌟', text: '¡Que todos tus anhelos se hagan realidad y sigas brillando con esa energía contagiosa!', theme: 'violet', likes: 11 },
-    { id: 3, author: 'Valentina', emoji: '🚀', text: '¡A celebrar por todo lo alto! Deseándote salud, amor y un año repleto de aventuras increíbles.', theme: 'sunset', likes: 20 }
+    { id: 1, author: 'Camila', emoji: '✦', text: '¡Feliz cumpleaños querido amigo! ¡Que este nuevo año de vida te traiga bendiciones, sonrisas y éxitos!', theme: 'rose', likes: 14 },
+    { id: 2, author: 'Mateo', emoji: '◈', text: '¡Que todos tus anhelos se hagan realidad y sigas brillando con esa energía contagiosa!', theme: 'violet', likes: 11 },
+    { id: 3, author: 'Valentina', emoji: '★', text: '¡A celebrar por todo lo alto! Deseándote salud, amor y un año repleto de aventuras increíbles.', theme: 'sunset', likes: 20 }
   ]
 };
-
-// --- Backend REST API Integration with Offline Graceful Fallback ---
-async function fetchServerWishes() {
-  try {
-    const res = await fetch('/api/wishes');
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        const mapped = data.map(w => ({
-          id: w.id,
-          author: w.author_name,
-          emoji: w.author_emoji || '🎂',
-          text: w.message_text,
-          theme: w.theme_color || 'rose',
-          likes: w.like_count || 0
-        }));
-        saveWishes(mapped);
-        renderGuestbook();
-      }
-    }
-  } catch (e) {
-    // Graceful offline fallback: localStorage remains active
-  }
-}
-
-async function postServerWish(wishData) {
-  try {
-    const res = await fetch('/api/wishes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        author_name: wishData.author,
-        author_emoji: wishData.emoji,
-        message_text: wishData.text,
-        theme_color: wishData.theme
-      })
-    });
-    if (res.ok) {
-      const saved = await res.json();
-      if (saved && saved.id) {
-        wishData.id = saved.id;
-        const wishes = getStoredWishes();
-        const idx = wishes.findIndex(w => w.text === wishData.text && w.author === wishData.author);
-        if (idx !== -1) {
-          wishes[idx].id = saved.id;
-          saveWishes(wishes);
-        }
-      }
-    }
-  } catch (e) {
-    // Offline mode: wish is safely preserved in localStorage
-  }
-}
-
-async function likeServerWish(wishId) {
-  try {
-    await fetch(`/api/wishes/${wishId}/like`, { method: 'POST' });
-  } catch (e) {
-    // Offline mode: likes are preserved in localStorage
-  }
-}
-
-async function saveServerCard(cardData) {
-  try {
-    const res = await fetch('/api/cards', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        recipient_name: cardData.recipient,
-        sender_name: cardData.sender || 'Friend',
-        age: cardData.age,
-        wish_message: cardData.message,
-        theme_color: 'rose'
-      })
-    });
-    if (res.ok) {
-      const card = await res.json();
-      return card.card_id;
-    }
-  } catch (e) {
-    return null;
-  }
-}
-
-async function fetchServerCard(cardId) {
-  try {
-    const res = await fetch(`/api/cards/${cardId}`);
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch (e) {
-    return null;
-  }
-}
 
 function getStoredWishes() {
   try {
     const raw = localStorage.getItem(GUESTBOOK_STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {
-    console.warn('LocalStorage notice:', e);
-  }
-  const langKey = state.currentLang;
-  return defaultWishes[langKey] || defaultWishes.en;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {}
+  return [...(defaultWishes[state.currentLang] || defaultWishes.en)];
 }
 
 function saveWishes(wishes) {
+  try { localStorage.setItem(GUESTBOOK_STORAGE_KEY, JSON.stringify(wishes.slice(0, 40))); } catch {}
+}
+
+function getLikedIds() {
   try {
-    localStorage.setItem(GUESTBOOK_STORAGE_KEY, JSON.stringify(wishes));
-  } catch (e) {
-    console.warn('Storage save failed:', e);
-  }
+    const raw = JSON.parse(localStorage.getItem(LIKED_WISHES_KEY) || '[]');
+    return new Set(Array.isArray(raw) ? raw.map(String) : []);
+  } catch { return new Set(); }
+}
+
+function saveLikedIds(set) {
+  try { localStorage.setItem(LIKED_WISHES_KEY, JSON.stringify([...set])); } catch {}
 }
 
 function renderGuestbook() {
@@ -1607,48 +1473,82 @@ function renderGuestbook() {
   if (!grid) return;
 
   const wishes = getStoredWishes();
-  grid.innerHTML = '';
-  const t = translations[state.currentLang];
+  const likedSet = getLikedIds();
+  const t = translations[state.currentLang] || translations.vi;
+  grid.replaceChildren();
 
   wishes.forEach(item => {
-    const tile = document.createElement('div');
-    tile.className = `wish-tile theme-${item.theme || 'rose'}`;
-    tile.innerHTML = `
-      <div class="tile-header">
-        <div class="tile-avatar">${item.emoji || '🎂'}</div>
-        <div class="tile-meta">
-          <div class="tile-author">${escapeHtml(item.author)}</div>
-          <div class="tile-time">${t.guestTileSubtitle}</div>
-        </div>
-      </div>
-      <div class="tile-body">${escapeHtml(item.text)}</div>
-      <div class="tile-footer">
-        <button class="like-btn" data-id="${item.id}" aria-label="Like wish">
-          <span class="heart-icon">💖</span>
-          <span class="like-count">${item.likes || 0}</span>
-        </button>
-      </div>
-    `;
+    const safeTheme = String(item.theme || 'rose').replace(/[^a-z0-9_-]/gi, '') || 'rose';
+    const tile = document.createElement('article');
+    tile.className = `wish-tile theme-${safeTheme}`;
 
-    const likeBtn = tile.querySelector('.like-btn');
-    if (likeBtn) {
-      likeBtn.addEventListener('click', () => {
-        item.likes = (item.likes || 0) + 1;
-        likeBtn.classList.add('liked');
-        likeBtn.querySelector('.like-count').textContent = item.likes;
-        saveWishes(wishes);
-        likeServerWish(item.id);
-        playSfx('pop');
+    const header = document.createElement('div');
+    header.className = 'tile-header';
+    const avatar = document.createElement('div');
+    avatar.className = 'tile-avatar';
+    avatar.textContent = item.emoji || '✦';
+    const meta = document.createElement('div');
+    meta.className = 'tile-meta';
+    const author = document.createElement('div');
+    author.className = 'tile-author';
+    author.textContent = item.author || 'Friend';
+    const sub = document.createElement('div');
+    sub.className = 'tile-time';
+    sub.textContent = t.guestTileSubtitle;
+    meta.append(author, sub);
+    header.append(avatar, meta);
+
+    const body = document.createElement('div');
+    body.className = 'tile-body';
+    body.textContent = item.text || '';
+
+    const footer = document.createElement('div');
+    footer.className = 'tile-footer';
+
+    const wishId = String(item.id || '');
+    const isLiked = likedSet.has(wishId);
+    const likeBtn = document.createElement('button');
+    likeBtn.type = 'button';
+    likeBtn.className = 'like-btn' + (isLiked ? ' liked' : '');
+    likeBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+    likeBtn.textContent = `♥ ${Number(item.likes) || 0}`;
+    likeBtn.addEventListener('click', () => {
+      const currentLiked = getLikedIds();
+      if (currentLiked.has(wishId)) {
+        currentLiked.delete(wishId);
+        item.likes = Math.max(0, (Number(item.likes) || 1) - 1);
+      } else {
+        currentLiked.add(wishId);
+        item.likes = (Number(item.likes) || 0) + 1;
+      }
+      saveLikedIds(currentLiked);
+      saveWishes(wishes);
+      renderGuestbook();
+      playSfx('pop');
+    });
+    footer.appendChild(likeBtn);
+
+    if (item.isUserPost) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'delete-wish-btn';
+      delBtn.textContent = '×';
+      delBtn.setAttribute('aria-label', 'Delete wish');
+      delBtn.addEventListener('click', () => {
+        const nextWishes = wishes.filter(w => String(w.id) !== wishId);
+        saveWishes(nextWishes);
+        renderGuestbook();
       });
+      footer.appendChild(delBtn);
     }
 
+    tile.append(header, body, footer);
     grid.appendChild(tile);
   });
 }
 
 function setupGuestbook() {
   renderGuestbook();
-  fetchServerWishes();
 
   const form = document.getElementById('new-wish-form');
   const msgInput = document.getElementById('guest-msg');
@@ -1656,20 +1556,18 @@ function setupGuestbook() {
   const emojiBtns = document.querySelectorAll('.avatar-emoji-btn');
   const colorDots = document.querySelectorAll('.color-dot');
 
-  let selectedEmoji = '🎂';
+  let selectedEmoji = '✦';
   let selectedTheme = 'rose';
 
-  if (msgInput && charDisplay) {
-    msgInput.addEventListener('input', () => {
-      charDisplay.textContent = msgInput.value.length;
-    });
-  }
+  msgInput?.addEventListener('input', () => {
+    if (charDisplay) charDisplay.textContent = String(msgInput.value.length);
+  });
 
   emojiBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       emojiBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      selectedEmoji = btn.getAttribute('data-emoji') || '🎂';
+      selectedEmoji = btn.getAttribute('data-emoji') || '✦';
       playSfx('pop');
     });
   });
@@ -1683,80 +1581,55 @@ function setupGuestbook() {
     });
   });
 
-  if (form) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const author = document.getElementById('guest-name')?.value.trim();
-      const text = msgInput?.value.trim();
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const author = document.getElementById('guest-name')?.value.trim();
+    const text = msgInput?.value.trim();
+    if (!author || !text) return;
 
-      if (!author || !text) return;
-
-      const wishes = getStoredWishes();
-      const newWish = {
-        id: Date.now(),
-        author: author.slice(0, 40),
-        emoji: selectedEmoji,
-        text: text.slice(0, 300),
-        theme: selectedTheme,
-        likes: 1
-      };
-
-      wishes.unshift(newWish);
-      saveWishes(wishes);
-      renderGuestbook();
-      postServerWish(newWish);
-
-      form.reset();
-      if (charDisplay) charDisplay.textContent = '0';
-
-      burstConfetti(80);
-      playSfx('chimes');
-      showToast(translations[state.currentLang].toastWishSent, 'success');
+    const wishes = getStoredWishes();
+    wishes.unshift({
+      id: Date.now(),
+      author: author.slice(0, 40),
+      emoji: selectedEmoji,
+      text: text.slice(0, 300),
+      theme: selectedTheme,
+      likes: 1,
+      isUserPost: true
     });
-  }
+    saveWishes(wishes);
+    renderGuestbook();
+    form.reset();
+    if (charDisplay) charDisplay.textContent = '0';
+
+    if (!state.motionPaused) burstConfetti(70);
+    playSfx('chimes');
+    showToast(translations[state.currentLang].toastWishSent, 'success');
+  });
 }
 
 // ============================================================================
-// 9. Polyphonic Web Audio Synthesizer & Soundboard Engine (Zero Dependencies)
+// 9. Polyphonic Web Audio Synthesizer & Soundboard Engine
 // ============================================================================
 let audioCtx = null;
 let currentOscillators = [];
 let musicStopTimeout = null;
 
-// Melodies Frequencies & Timings (Hz, Duration in seconds)
 const MELODIES = {
-  // 1. Classic Happy Birthday
   classic: [
-    { freq: 261.63, dur: 0.35, chord: 130.81 }, // C4
-    { freq: 261.63, dur: 0.2, chord: 130.81 },
-    { freq: 293.66, dur: 0.55, chord: 146.83 }, // D4
-    { freq: 261.63, dur: 0.55, chord: 130.81 }, // C4
-    { freq: 349.23, dur: 0.55, chord: 174.61 }, // F4
-    { freq: 329.63, dur: 0.95, chord: 164.81 }, // E4
-
     { freq: 261.63, dur: 0.35, chord: 130.81 },
     { freq: 261.63, dur: 0.2, chord: 130.81 },
     { freq: 293.66, dur: 0.55, chord: 146.83 },
     { freq: 261.63, dur: 0.55, chord: 130.81 },
-    { freq: 392.00, dur: 0.55, chord: 196.00 }, // G4
-    { freq: 349.23, dur: 0.95, chord: 174.61 }, // F4
-
+    { freq: 349.23, dur: 0.55, chord: 174.61 },
+    { freq: 329.63, dur: 0.95, chord: 164.81 },
     { freq: 261.63, dur: 0.35, chord: 130.81 },
     { freq: 261.63, dur: 0.2, chord: 130.81 },
-    { freq: 523.25, dur: 0.55, chord: 261.63 }, // C5
-    { freq: 440.00, dur: 0.55, chord: 220.00 }, // A4
-    { freq: 349.23, dur: 0.55, chord: 174.61 }, // F4
-    { freq: 329.63, dur: 0.55, chord: 164.81 }, // E4
-    { freq: 293.66, dur: 0.75, chord: 146.83 }, // D4
-
-    { freq: 466.16, dur: 0.35, chord: 233.08 }, // Bb4
-    { freq: 466.16, dur: 0.2, chord: 233.08 },
-    { freq: 440.00, dur: 0.55, chord: 220.00 }, // A4
-    { freq: 349.23, dur: 0.55, chord: 174.61 }, // F4
-    { freq: 392.00, dur: 0.55, chord: 196.00 }, // G4
-    { freq: 349.23, dur: 1.15, chord: 174.61 }  // F4
+    { freq: 293.66, dur: 0.55, chord: 146.83 },
+    { freq: 261.63, dur: 0.55, chord: 130.81 },
+    { freq: 392.00, dur: 0.55, chord: 196.00 },
+    { freq: 349.23, dur: 0.95, chord: 174.61 }
   ],
-  // 2. Upbeat Ragtime / Jazz Celebration
   jazz: [
     { freq: 392.00, dur: 0.25, chord: 196.00 },
     { freq: 440.00, dur: 0.25, chord: 220.00 },
@@ -1765,73 +1638,58 @@ const MELODIES = {
     { freq: 392.00, dur: 0.25, chord: 196.00 },
     { freq: 523.25, dur: 0.45, chord: 261.63 },
     { freq: 587.33, dur: 0.35, chord: 293.66 },
-    { freq: 523.25, dur: 0.35, chord: 261.63 },
-    { freq: 493.88, dur: 0.35, chord: 246.94 },
-    { freq: 440.00, dur: 0.55, chord: 220.00 },
-    { freq: 523.25, dur: 0.75, chord: 261.63 }
+    { freq: 523.25, dur: 0.55, chord: 261.63 }
   ],
-  // 3. Royal Celebration Fanfare
   fanfare: [
     { freq: 261.63, dur: 0.2, chord: 130.81 },
     { freq: 329.63, dur: 0.2, chord: 164.81 },
     { freq: 392.00, dur: 0.45, chord: 196.00 },
-    { freq: 392.00, dur: 0.2, chord: 196.00 },
     { freq: 523.25, dur: 0.8, chord: 261.63 },
     { freq: 392.00, dur: 0.25, chord: 196.00 },
-    { freq: 523.25, dur: 1.1, chord: 261.63 }
+    { freq: 523.25, dur: 1.0, chord: 261.63 }
   ]
 };
 
 function getAudioContext() {
   if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    audioCtx = new AudioCtx();
   }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
 
 function playPolyNote(ctx, freq, chordFreq, startTime, duration) {
-  // Main Lead Melody Oscillator
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   const filter = ctx.createBiquadFilter();
-
   filter.type = 'lowpass';
   filter.frequency.setValueAtTime(1400, startTime);
 
   osc.type = 'triangle';
   osc.frequency.setValueAtTime(freq, startTime);
-
-  // ADSR Envelope
   gain.gain.setValueAtTime(0, startTime);
-  gain.gain.linearRampToValueAtTime(0.28, startTime + 0.04);
+  gain.gain.linearRampToValueAtTime(0.25, startTime + 0.04);
   gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration - 0.02);
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(ctx.destination);
-
   osc.start(startTime);
   osc.stop(startTime + duration);
   currentOscillators.push(osc);
 
-  // Harmonizing Sub-chord Oscillator
   if (chordFreq) {
     const chordOsc = ctx.createOscillator();
     const chordGain = ctx.createGain();
-
     chordOsc.type = 'sine';
     chordOsc.frequency.setValueAtTime(chordFreq, startTime);
-
     chordGain.gain.setValueAtTime(0, startTime);
-    chordGain.gain.linearRampToValueAtTime(0.12, startTime + 0.05);
+    chordGain.gain.linearRampToValueAtTime(0.11, startTime + 0.05);
     chordGain.gain.exponentialRampToValueAtTime(0.005, startTime + duration - 0.02);
-
     chordOsc.connect(chordGain);
     chordGain.connect(ctx.destination);
-
     chordOsc.start(startTime);
     chordOsc.stop(startTime + duration);
     currentOscillators.push(chordOsc);
@@ -1840,9 +1698,9 @@ function playPolyNote(ctx, freq, chordFreq, startTime, duration) {
 
 function playMelody() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const trackKey = state.currentTrack || 'classic';
   const notes = MELODIES[trackKey] || MELODIES.classic;
-
   stopMelody();
 
   state.isMusicPlaying = true;
@@ -1850,33 +1708,22 @@ function playMelody() {
 
   let currentTime = ctx.currentTime + 0.1;
   const loopCount = trackKey === 'classic' ? 2 : 3;
-
   for (let r = 0; r < loopCount; r++) {
     notes.forEach(n => {
       playPolyNote(ctx, n.freq, n.chord, currentTime, n.dur);
       currentTime += n.dur + 0.04;
     });
-    currentTime += 0.4;
+    currentTime += 0.35;
   }
 
-  const totalSeconds = currentTime - ctx.currentTime;
-  musicStopTimeout = setTimeout(() => {
-    stopMelody();
-  }, totalSeconds * 1000);
+  musicStopTimeout = setTimeout(stopMelody, (currentTime - ctx.currentTime) * 1000);
 }
 
 function stopMelody() {
   state.isMusicPlaying = false;
   updateMusicUi(false);
-
-  if (musicStopTimeout) {
-    clearTimeout(musicStopTimeout);
-    musicStopTimeout = null;
-  }
-
-  currentOscillators.forEach(osc => {
-    try { osc.stop(); } catch (e) { /* ignore already stopped */ }
-  });
+  if (musicStopTimeout) { clearTimeout(musicStopTimeout); musicStopTimeout = null; }
+  currentOscillators.forEach(osc => { try { osc.stop(); } catch {} });
   currentOscillators = [];
 }
 
@@ -1884,124 +1731,84 @@ function updateMusicUi(isPlaying) {
   const musicVisualizer = document.getElementById('musicVisualizer');
   const navMusicBtn = document.getElementById('nav-music-btn');
   const musicBtnText = document.getElementById('music-btn-text');
-  const playIcon = document.getElementById('music-play-icon');
+  const t = translations[state.currentLang] || translations.vi;
 
-  if (isPlaying) {
-    if (musicVisualizer) musicVisualizer.classList.add('playing');
-    if (navMusicBtn) navMusicBtn.classList.add('playing');
-    if (playIcon) playIcon.textContent = '⏸️';
-    if (musicBtnText) musicBtnText.textContent = translations[state.currentLang].btnMusicStop;
-  } else {
-    if (musicVisualizer) musicVisualizer.classList.remove('playing');
-    if (navMusicBtn) navMusicBtn.classList.remove('playing');
-    if (playIcon) playIcon.textContent = '▶️';
-    if (musicBtnText) musicBtnText.textContent = translations[state.currentLang].btnMusicPlay;
-  }
+  musicVisualizer?.classList.toggle('playing', isPlaying);
+  navMusicBtn?.classList.toggle('playing', isPlaying);
+  if (musicBtnText) musicBtnText.textContent = isPlaying ? t.btnMusicStop : t.btnMusicPlay;
 }
 
-/**
- * Procedural Party SFX Soundboard
- */
 function playSfx(type) {
   if (!state.soundFxEnabled) return;
   const ctx = getAudioContext();
+  if (!ctx) return;
   const now = ctx.currentTime;
 
   switch (type) {
     case 'blow': {
-      // Filtered white noise breath puff
-      const bufferSize = ctx.sampleRate * 0.4;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.35);
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
       const noise = ctx.createBufferSource();
       noise.buffer = buffer;
-
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
       filter.frequency.setValueAtTime(450, now);
-      filter.Q.setValueAtTime(2.5, now);
-
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.34);
+      noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
       noise.start(now);
       break;
     }
     case 'horn': {
-      // Party Horn Pitch Sweep
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(460, now);
-      osc.frequency.exponentialRampToValueAtTime(280, now + 0.35);
-
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.35);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.32);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.32);
       break;
     }
     case 'pop': {
-      // Balloon Pop
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(50, now + 0.12);
-
-      gain.gain.setValueAtTime(0.35, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+      gain.gain.setValueAtTime(0.28, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.12);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.12);
       break;
     }
     case 'cheers': {
-      // Crowd Cheer simulation with noise burst + chord
       [523.25, 659.25, 783.99].forEach((f, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(f, now + i * 0.05);
-
-        gain.gain.setValueAtTime(0.15, now + i * 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + i * 0.05);
-        osc.stop(now + 0.65);
+        gain.gain.setValueAtTime(0.14, now + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + i * 0.05); osc.stop(now + 0.6);
       });
       break;
     }
     case 'chimes': {
-      // Magic sparkle pentatonic chime arpeggio
-      const chimes = [523.25, 659.25, 783.99, 1046.50];
-      chimes.forEach((f, i) => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(f, now + i * 0.08);
-
-        gain.gain.setValueAtTime(0.2, now + i * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.08 + 0.5);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + i * 0.08);
-        osc.stop(now + i * 0.08 + 0.55);
+        gain.gain.setValueAtTime(0.18, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.08 + 0.45);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.5);
       });
       break;
     }
@@ -2009,51 +1816,25 @@ function playSfx(type) {
 }
 
 function setupAudioEngine() {
-  const musicBtn = document.getElementById('musicBtn');
-  const navMusicBtn = document.getElementById('nav-music-btn');
-  const trackSelect = document.getElementById('track-select');
+  const toggleMusic = () => (state.isMusicPlaying ? stopMelody() : playMelody());
+  document.getElementById('musicBtn')?.addEventListener('click', toggleMusic);
+  document.getElementById('nav-music-btn')?.addEventListener('click', toggleMusic);
+
+  document.getElementById('track-select')?.addEventListener('change', (e) => {
+    state.currentTrack = e.target.value;
+    if (state.isMusicPlaying) playMelody();
+  });
+
   const sfxToggle = document.getElementById('sfx-toggle');
+  sfxToggle?.addEventListener('click', () => {
+    state.soundFxEnabled = !state.soundFxEnabled;
+    sfxToggle.setAttribute('aria-pressed', state.soundFxEnabled ? 'true' : 'false');
+    const t = translations[state.currentLang] || translations.vi;
+    const lbl = document.getElementById('sfx-label');
+    if (lbl) lbl.textContent = state.soundFxEnabled ? t.navSfxOn : t.navSfxOff;
+    showToast(state.soundFxEnabled ? t.toastSoundOn : t.toastSoundOff, 'info');
+  });
 
-  if (musicBtn) {
-    musicBtn.addEventListener('click', () => {
-      if (state.isMusicPlaying) {
-        stopMelody();
-      } else {
-        playMelody();
-      }
-    });
-  }
-
-  if (navMusicBtn) {
-    navMusicBtn.addEventListener('click', () => {
-      if (state.isMusicPlaying) {
-        stopMelody();
-      } else {
-        playMelody();
-      }
-    });
-  }
-
-  if (trackSelect) {
-    trackSelect.addEventListener('change', (e) => {
-      state.currentTrack = e.target.value;
-      if (state.isMusicPlaying) {
-        playMelody(); // Restart with new track
-      }
-    });
-  }
-
-  if (sfxToggle) {
-    sfxToggle.addEventListener('click', () => {
-      state.soundFxEnabled = !state.soundFxEnabled;
-      const icon = document.getElementById('sfx-icon');
-      if (icon) icon.textContent = state.soundFxEnabled ? '🔊' : '🔇';
-      const t = translations[state.currentLang];
-      showToast(state.soundFxEnabled ? t.toastSoundOn : t.toastSoundOff, 'info');
-    });
-  }
-
-  // SFX Pad Buttons
   document.getElementById('sfx-btn-horn')?.addEventListener('click', () => playSfx('horn'));
   document.getElementById('sfx-btn-pop')?.addEventListener('click', () => playSfx('pop'));
   document.getElementById('sfx-btn-cheers')?.addEventListener('click', () => playSfx('cheers'));
@@ -2061,37 +1842,41 @@ function setupAudioEngine() {
 }
 
 // ============================================================================
-// 10. Visual FX Engines: Canvas Confetti & Grand Fireworks
+// 10. Delta-Time 60-120FPS Canvas Engine + Offscreen Sprites + True RAF Sleep
 // ============================================================================
+let currentFps = 60;
+let fpsFrameCount = 0;
+let fpsLastSample = 0;
+let perfEcoMode = false;
 
-// --- Confetti Engine ---
 const confettiCanvas = document.getElementById('confetti-canvas');
 const confettiCtx = confettiCanvas?.getContext('2d');
-const confettiColors = ['#ff6b9d', '#ffd166', '#a29bfe', '#00f0ff', '#06d6a0', '#ff758c', '#ffffff'];
+const confettiColors = ['#df5d86', '#d4a85e', '#9d94e8', '#58b89c', '#f4eee8'];
+
+let confettiW = 0, confettiH = 0;
+let confettiPieces = [];
+let burstPieces = [];
+let confettiRafId = 0;
+let confettiPrevTs = 0;
 
 class ConfettiPiece {
-  constructor(w, h) {
-    this.w = w;
-    this.h = h;
-    this.reset();
-  }
-  reset() {
-    this.x = Math.random() * this.w;
-    this.y = -20;
-    this.size = Math.random() * 8 + 5;
-    this.speedY = Math.random() * 2.2 + 1.2;
-    this.speedX = Math.random() * 2 - 1;
+  constructor() { this.reset(true); }
+  reset(initial = false) {
+    this.x = Math.random() * confettiW;
+    this.y = initial ? Math.random() * confettiH : -16;
+    this.size = Math.random() * 7 + 4;
+    this.speedY = Math.random() * 1.4 + 0.7;
+    this.speedX = (Math.random() - 0.5) * 0.8;
     this.rotation = Math.random() * 360;
-    this.rotationSpeed = Math.random() * 5 - 2.5;
+    this.rotationSpeed = (Math.random() - 0.5) * 3.5;
     this.color = confettiColors[Math.floor(Math.random() * confettiColors.length)];
-    this.shape = Math.random() > 0.4 ? 'rect' : 'circle';
-    this.opacity = Math.random() * 0.6 + 0.4;
+    this.opacity = Math.random() * 0.45 + 0.25;
   }
-  update() {
-    this.y += this.speedY;
-    this.x += this.speedX + Math.sin(this.y * 0.015) * 0.4;
-    this.rotation += this.rotationSpeed;
-    if (this.y > this.h + 20) this.reset();
+  update(dt) {
+    this.y += this.speedY * dt;
+    this.x += (this.speedX + Math.sin(this.y * 0.015) * 0.3) * dt;
+    this.rotation += this.rotationSpeed * dt;
+    if (this.y > confettiH + 20) this.reset(false);
   }
   draw(ctx) {
     ctx.save();
@@ -2099,232 +1884,244 @@ class ConfettiPiece {
     ctx.rotate((this.rotation * Math.PI) / 180);
     ctx.globalAlpha = this.opacity;
     ctx.fillStyle = this.color;
-    if (this.shape === 'rect') {
-      ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
-    } else {
-      ctx.beginPath();
-      ctx.arc(0, 0, this.size / 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.fillRect(-this.size * 0.5, -this.size * 0.25, this.size, this.size * 0.5);
     ctx.restore();
   }
 }
 
-let confettiPieces = [];
-let burstPieces = [];
+function sizeCanvas(canvas, ctx) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w, h };
+}
+
+function confettiTick(now) {
+  if (document.hidden || state.motionPaused) {
+    confettiRafId = 0;
+    return;
+  }
+  const dt = confettiPrevTs ? Math.min((now - confettiPrevTs) / 16.6667, 2.5) : 1;
+  confettiPrevTs = now;
+
+  fpsFrameCount++;
+  if (!fpsLastSample) fpsLastSample = now;
+  const elapsed = now - fpsLastSample;
+  if (elapsed >= 1000) {
+    currentFps = Math.min(120, Math.max(1, Math.round((fpsFrameCount * 1000) / elapsed)));
+    const avgMs = (elapsed / fpsFrameCount).toFixed(1);
+    fpsFrameCount = 0;
+    fpsLastSample = now;
+    const fpsEl = document.getElementById('fps-value-display');
+    if (fpsEl) fpsEl.textContent = `${currentFps} FPS · ${avgMs}ms`;
+  }
+
+  confettiCtx.clearRect(0, 0, confettiW, confettiH);
+
+  const budget = (perfEcoMode || currentFps < 48) ? Math.min(confettiPieces.length, 18) : confettiPieces.length;
+  for (let i = 0; i < budget; i++) {
+    confettiPieces[i].update(dt);
+    confettiPieces[i].draw(confettiCtx);
+  }
+
+  for (let i = burstPieces.length - 1; i >= 0; i--) {
+    const b = burstPieces[i];
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.vy += 0.14 * dt;
+    b.opacity -= 0.012 * dt;
+    b.rotation += b.rotSpeed * dt;
+    if (b.opacity <= 0) { burstPieces.splice(i, 1); continue; }
+
+    confettiCtx.save();
+    confettiCtx.translate(b.x, b.y);
+    confettiCtx.rotate((b.rotation * Math.PI) / 180);
+    confettiCtx.globalAlpha = Math.max(0, b.opacity);
+    confettiCtx.fillStyle = b.color;
+    confettiCtx.fillRect(-b.size * 0.5, -b.size * 0.25, b.size, b.size * 0.5);
+    confettiCtx.restore();
+  }
+
+  confettiRafId = requestAnimationFrame(confettiTick);
+}
+
+function startConfettiLoop() {
+  if (!confettiCanvas || !confettiCtx || confettiRafId || document.hidden || state.motionPaused) return;
+  confettiPrevTs = 0;
+  fpsLastSample = 0;
+  fpsFrameCount = 0;
+  confettiRafId = requestAnimationFrame(confettiTick);
+}
+
+function stopConfettiLoop() {
+  if (confettiRafId) { cancelAnimationFrame(confettiRafId); confettiRafId = 0; }
+  if (confettiCtx) confettiCtx.clearRect(0, 0, confettiW, confettiH);
+}
 
 function initConfetti() {
   if (!confettiCanvas || !confettiCtx) return;
-  function resize() {
-    confettiCanvas.width = window.innerWidth;
-    confettiCanvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize);
+  const dims = sizeCanvas(confettiCanvas, confettiCtx);
+  confettiW = dims.w; confettiH = dims.h;
+  confettiPieces = Array.from({ length: 34 }, () => new ConfettiPiece());
 
-  confettiPieces = [];
-  for (let i = 0; i < 50; i++) {
-    const piece = new ConfettiPiece(confettiCanvas.width, confettiCanvas.height);
-    piece.y = Math.random() * confettiCanvas.height;
-    confettiPieces.push(piece);
-  }
-
-  function loop() {
-    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-
-    confettiPieces.forEach(p => {
-      p.update();
-      p.draw(confettiCtx);
-    });
-
-    for (let i = burstPieces.length - 1; i >= 0; i--) {
-      const b = burstPieces[i];
-      b.x += b.vx;
-      b.y += b.vy;
-      b.vy += 0.15; // gravity
-      b.opacity -= 0.012;
-      b.rotation += b.rotSpeed;
-
-      if (b.opacity <= 0) {
-        burstPieces.splice(i, 1);
-        continue;
-      }
-
-      confettiCtx.save();
-      confettiCtx.translate(b.x, b.y);
-      confettiCtx.rotate((b.rotation * Math.PI) / 180);
-      confettiCtx.globalAlpha = Math.max(0, b.opacity);
-      confettiCtx.fillStyle = b.color;
-      confettiCtx.fillRect(-b.size / 2, -b.size / 4, b.size, b.size / 2);
-      confettiCtx.restore();
-    }
-
-    requestAnimationFrame(loop);
-  }
-  loop();
+  window.addEventListener('resize', () => {
+    const d = sizeCanvas(confettiCanvas, confettiCtx);
+    confettiW = d.w; confettiH = d.h;
+  });
+  startConfettiLoop();
 }
 
-function burstConfetti(count = 90) {
-  if (!confettiCanvas) return;
-  const centerX = confettiCanvas.width / 2;
-  const centerY = confettiCanvas.height * 0.45;
-
-  for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count;
-    const velocity = Math.random() * 9 + 4;
+function burstConfetti(count = 80) {
+  if (!confettiCanvas || state.motionPaused) return;
+  const cx = confettiW / 2;
+  const cy = confettiH * 0.45;
+  const effectiveCount = (perfEcoMode || currentFps < 48) ? Math.min(count, 40) : count;
+  for (let i = 0; i < effectiveCount; i++) {
+    const angle = (Math.PI * 2 * i) / effectiveCount;
+    const velocity = Math.random() * 8 + 3.5;
     burstPieces.push({
-      x: centerX,
-      y: centerY,
+      x: cx, y: cy,
       vx: Math.cos(angle) * velocity + (Math.random() * 2 - 1),
-      vy: Math.sin(angle) * velocity - 4,
-      size: Math.random() * 11 + 6,
+      vy: Math.sin(angle) * velocity - 3.5,
+      size: Math.random() * 10 + 5,
       color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
       rotation: Math.random() * 360,
-      rotSpeed: Math.random() * 12 - 6,
+      rotSpeed: Math.random() * 10 - 5,
       opacity: 1
     });
   }
 }
 
-// --- Multi-burst Fireworks Physics Engine ---
+// --- Offscreen-Sprite Fireworks Engine ---
 const fireworksCanvas = document.getElementById('fireworks-canvas');
 const fireworksCtx = fireworksCanvas?.getContext('2d');
+let fwW = 0, fwH = 0;
 let fireworksParticles = [];
+let fireworksRafId = 0;
+let fwPrevTs = 0;
+const fireworkSprites = new Map();
+
+function getFireworkSprite(color) {
+  if (fireworkSprites.has(color)) return fireworkSprites.get(color);
+  const sc = document.createElement('canvas');
+  sc.width = 32; sc.height = 32;
+  const sctx = sc.getContext('2d');
+  const g = sctx.createRadialGradient(16, 16, 0, 16, 16, 14);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.28, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  sctx.fillStyle = g;
+  sctx.fillRect(0, 0, 32, 32);
+  fireworkSprites.set(color, sc);
+  return sc;
+}
 
 class FireworkParticle {
   constructor(x, y, color) {
-    this.x = x;
-    this.y = y;
-    this.color = color;
+    this.x = x; this.y = y; this.color = color;
+    this.sprite = getFireworkSprite(color);
     const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 6 + 2;
+    const speed = Math.random() * 5.5 + 2;
     this.vx = Math.cos(angle) * speed;
     this.vy = Math.sin(angle) * speed;
     this.alpha = 1;
-    this.decay = Math.random() * 0.02 + 0.015;
+    this.decay = Math.random() * 0.018 + 0.014;
     this.gravity = 0.08;
-    this.trail = [];
   }
-  update() {
-    this.trail.push({ x: this.x, y: this.y, a: this.alpha });
-    if (this.trail.length > 4) this.trail.shift();
-
-    this.vx *= 0.96;
-    this.vy *= 0.96;
-    this.vy += this.gravity;
-    this.x += this.vx;
-    this.y += this.vy;
-    this.alpha -= this.decay;
+  update(dt) {
+    const drag = Math.pow(0.96, dt);
+    this.vx *= drag;
+    this.vy = this.vy * drag + this.gravity * dt;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.alpha -= this.decay * dt;
   }
   draw(ctx) {
-    // Draw trail
-    this.trail.forEach(t => {
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = this.color;
-      ctx.globalAlpha = t.a * 0.4;
-      ctx.fill();
-    });
-
-    // Draw particle head
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = this.color;
     ctx.globalAlpha = Math.max(0, this.alpha);
-    ctx.shadowBlur = 8;
-    ctx.shadowColor = this.color;
-    ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.drawImage(this.sprite, this.x - 10, this.y - 10, 20, 20);
   }
+}
+
+function fireworksTick(now) {
+  if (document.hidden || state.motionPaused || fireworksParticles.length === 0) {
+    fireworksRafId = 0;
+    if (fireworksParticles.length === 0 && fireworksCtx) fireworksCtx.clearRect(0, 0, fwW, fwH);
+    return;
+  }
+  const dt = fwPrevTs ? Math.min((now - fwPrevTs) / 16.6667, 2.5) : 1;
+  fwPrevTs = now;
+
+  fireworksCtx.clearRect(0, 0, fwW, fwH);
+  for (let i = fireworksParticles.length - 1; i >= 0; i--) {
+    const p = fireworksParticles[i];
+    p.update(dt);
+    if (p.alpha <= 0) { fireworksParticles.splice(i, 1); continue; }
+    p.draw(fireworksCtx);
+  }
+  fireworksCtx.globalAlpha = 1;
+  fireworksRafId = requestAnimationFrame(fireworksTick);
+}
+
+function startFireworksLoop() {
+  if (!fireworksCanvas || !fireworksCtx || fireworksRafId || document.hidden || state.motionPaused) return;
+  fwPrevTs = 0;
+  fireworksRafId = requestAnimationFrame(fireworksTick);
+}
+
+function stopFireworksLoop() {
+  if (fireworksRafId) { cancelAnimationFrame(fireworksRafId); fireworksRafId = 0; }
+  if (fireworksCtx) fireworksCtx.clearRect(0, 0, fwW, fwH);
 }
 
 function initFireworks() {
   if (!fireworksCanvas || !fireworksCtx) return;
-  function resize() {
-    fireworksCanvas.width = window.innerWidth;
-    fireworksCanvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  function loop() {
-    fireworksCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
-
-    for (let i = fireworksParticles.length - 1; i >= 0; i--) {
-      const p = fireworksParticles[i];
-      p.update();
-      p.draw(fireworksCtx);
-      if (p.alpha <= 0) {
-        fireworksParticles.splice(i, 1);
-      }
-    }
-
-    requestAnimationFrame(loop);
-  }
-  loop();
+  const dims = sizeCanvas(fireworksCanvas, fireworksCtx);
+  fwW = dims.w; fwH = dims.h;
+  window.addEventListener('resize', () => {
+    const d = sizeCanvas(fireworksCanvas, fireworksCtx);
+    fwW = d.w; fwH = d.h;
+  });
 }
 
 function launchFireworks(bursts = 3) {
-  if (!fireworksCanvas) return;
-  const colors = ['#ff6b9d', '#ffd166', '#00f0ff', '#06d6a0', '#a29bfe', '#ff477e'];
-
+  if (!fireworksCanvas || state.motionPaused) return;
+  const colors = ['#df5d86', '#d4a85e', '#58b89c', '#9d94e8', '#f4eee8'];
+  const particlePerBurst = (perfEcoMode || currentFps < 48) ? 34 : 54;
   for (let b = 0; b < bursts; b++) {
     setTimeout(() => {
-      const x = Math.random() * (fireworksCanvas.width * 0.8) + (fireworksCanvas.width * 0.1);
-      const y = Math.random() * (fireworksCanvas.height * 0.5) + (fireworksCanvas.height * 0.1);
+      if (state.motionPaused) return;
+      const x = Math.random() * (fwW * 0.78) + fwW * 0.11;
+      const y = Math.random() * (fwH * 0.48) + fwH * 0.12;
       const color = colors[Math.floor(Math.random() * colors.length)];
-
-      for (let i = 0; i < 65; i++) {
-        fireworksParticles.push(new FireworkParticle(x, y, color));
-      }
+      for (let i = 0; i < particlePerBurst; i++) fireworksParticles.push(new FireworkParticle(x, y, color));
       playSfx('pop');
-    }, b * 320);
+      startFireworksLoop();
+    }, b * 280);
   }
-}
-
-// --- Floating Balloon Emojis Generator ---
-const balloonEmojis = ['🎈', '🎈', '🎈', '🎀', '⭐', '💫', '🌟', '💖', '🎉'];
-
-function createFloatingBalloon() {
-  const container = document.getElementById('balloons');
-  if (!container) return;
-
-  const b = document.createElement('div');
-  b.className = 'balloon';
-  b.textContent = balloonEmojis[Math.floor(Math.random() * balloonEmojis.length)];
-  b.style.left = `${Math.random() * 95}%`;
-  b.style.animationDuration = `${Math.random() * 5 + 9}s`;
-  b.style.fontSize = `${Math.random() * 1.5 + 2.2}rem`;
-  container.appendChild(b);
-
-  setTimeout(() => b.remove(), 15000);
-}
-
-function initBalloons() {
-  for (let i = 0; i < 4; i++) {
-    setTimeout(createFloatingBalloon, i * 1800);
-  }
-  setInterval(createFloatingBalloon, 4000);
 }
 
 // ============================================================================
-// 11. Scroll Animations & Intersection Observer
+// 11. Scroll Reveal Observer
 // ============================================================================
 function initScrollObserver() {
   const targets = document.querySelectorAll('[data-animate]');
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('visible'));
+    return;
+  }
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
+      if (entry.isIntersecting) entry.target.classList.add('visible');
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
+  }, { threshold: 0.08 });
   targets.forEach(el => observer.observe(el));
 }
 
 // ============================================================================
-// 12. Modal & Event Listeners Initialization
+// 12. Native <dialog> Personalizer & Controls
 // ============================================================================
 function setupModal() {
   const modal = document.getElementById('personalizer-modal');
@@ -2334,29 +2131,32 @@ function setupModal() {
   const copyShareBtn = document.getElementById('copy-and-share-btn');
   const copyLinkBtn = document.getElementById('copy-link-btn');
 
-  if (openBtn && modal) {
-    openBtn.addEventListener('click', () => {
-      updateGeneratedLink();
-      modal.style.display = 'flex';
-      playSfx('pop');
-    });
-  }
-
-  if (closeBtn && modal) {
-    closeBtn.addEventListener('click', () => {
-      modal.style.display = 'none';
-    });
-  }
-
-  // Close on outside click
   if (modal) {
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.style.display = 'none';
-    });
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = modal.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      modal.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      modal.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e)) modal.close();
+        pressedOutside = false;
+      });
+    }
+    modal.addEventListener('close', () => { modal.returnValue = ''; });
   }
 
-  // Preset Buttons
-  const presetPills = document.querySelectorAll('.preset-pill');
+  openBtn?.addEventListener('click', () => {
+    updateGeneratedLink();
+    if (modal && typeof modal.showModal === 'function') modal.showModal();
+    playSfx('pop');
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    if (modal && typeof modal.close === 'function') modal.close();
+  });
+
   const customWishMsg = document.getElementById('custom-wish-message');
   const presetsMap = {
     warm: {
@@ -2385,7 +2185,7 @@ function setupModal() {
     },
     romantic: {
       vi: "Cảm ơn vì đã xuất hiện và làm thế giới này trở nên dịu dàng, rực rỡ hơn. Chúc mừng sinh nhật người đặc biệt!",
-      en: "Thank you for existing and making this world a infinitely brighter, softer place. Happy birthday, special one!",
+      en: "Thank you for existing and making this world an infinitely brighter, softer place. Happy birthday, special one!",
       th: "ขอบคุณที่เข้ามาทำให้โลกนี้น่าอยู่และสดใสขึ้น สุขสันต์วันเกิดคนพิเศษ!",
       zh: "感谢你的出现，让世界变得更加温柔而明媚。亲爱的，生日快乐！",
       ja: "あなたがいてくれるだけで世界はこんなにも優しい。特別なお誕生日おめでとう！",
@@ -2393,86 +2193,132 @@ function setupModal() {
     }
   };
 
-  presetPills.forEach(pill => {
+  document.querySelectorAll('.preset-pill').forEach(pill => {
     pill.addEventListener('click', () => {
       const type = pill.getAttribute('data-preset');
-      const lang = state.currentLang;
       if (customWishMsg && presetsMap[type]) {
-        customWishMsg.value = presetsMap[type][lang] || presetsMap[type].en;
+        customWishMsg.value = presetsMap[type][state.currentLang] || presetsMap[type].en;
         updateGeneratedLink();
         playSfx('pop');
       }
     });
   });
 
-  // Modal input listeners for real-time link update
   ['custom-recipient-name', 'custom-age', 'custom-sender-name', 'custom-wish-message'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', updateGeneratedLink);
   });
 
-  if (previewBtn) {
-    previewBtn.addEventListener('click', applyPersonalization);
-  }
+  previewBtn?.addEventListener('click', applyPersonalization);
 
   function copyShareLink() {
     const input = document.getElementById('generated-share-link');
-    if (input) {
-      input.select();
-      navigator.clipboard.writeText(input.value).then(() => {
-        showToast(translations[state.currentLang].toastLinkCopied, 'success');
-        playSfx('chimes');
-      }).catch(() => {
-        showToast('Link ready! Please copy manually.', 'info');
-      });
-    }
-  }
-
-  if (copyLinkBtn) copyLinkBtn.addEventListener('click', copyShareLink);
-  if (copyShareBtn) {
-    copyShareBtn.addEventListener('click', () => {
-      applyPersonalization();
-      copyShareLink();
+    if (!input) return;
+    input.select();
+    navigator.clipboard?.writeText(input.value).then(() => {
+      showToast(translations[state.currentLang].toastLinkCopied, 'success');
+      playSfx('chimes');
+    }).catch(() => {
+      showToast('Link ready! Please copy manually.', 'info');
     });
   }
 
-  // Footer Fireworks button
-  document.getElementById('celebrate-footer-btn')?.addEventListener('click', () => {
-    launchFireworks(6);
-    burstConfetti(140);
+  copyLinkBtn?.addEventListener('click', copyShareLink);
+  copyShareBtn?.addEventListener('click', () => {
+    applyPersonalization();
+    copyShareLink();
   });
+
+  document.getElementById('celebrate-footer-btn')?.addEventListener('click', () => {
+    launchFireworks(5);
+    burstConfetti(120);
+  });
+}
+
+// ============================================================================
+// 12b. Offline Service Worker, Motion Sync & Network Telemetry
+// ============================================================================
+function setupOfflineAndMotionEngine() {
+  const fpsPill = document.getElementById('fps-status-pill');
+  const netStatusEl = document.getElementById('net-status-text');
+
+  fpsPill?.addEventListener('click', () => {
+    perfEcoMode = !perfEcoMode;
+    showToast(perfEcoMode ? 'Eco 60FPS Stabilizer Enabled' : 'High Visual FX Mode Enabled', 'info');
+  });
+
+  function updateNetworkIndicator() {
+    const online = navigator.onLine !== false;
+    if (netStatusEl) netStatusEl.textContent = online ? 'ONLINE' : 'OFFLINE READY';
+    fpsPill?.classList.toggle('offline', !online);
+  }
+  window.addEventListener('online', updateNetworkIndicator);
+  window.addEventListener('offline', updateNetworkIndicator);
+  updateNetworkIndicator();
+
+  document.getElementById('motion-toggle-btn')?.addEventListener('click', () => {
+    setMotionPaused(!state.motionPaused, true);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopConfettiLoop();
+      stopFireworksLoop();
+    } else if (!state.motionPaused) {
+      startConfettiLoop();
+      if (fireworksParticles.length > 0) startFireworksLoop();
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === MOTION_KEY) setMotionPaused(e.newValue === 'paused', false);
+  });
+
+  window.addEventListener('message', (e) => {
+    if (e.origin !== window.location.origin) return;
+    if (e.data && e.data.type === 'AUG_MOTION_SYNC') {
+      setMotionPaused(Boolean(e.data.paused), false);
+    }
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 }
 
 // ============================================================================
 // 13. DOM Ready Initialization
 // ============================================================================
 window.addEventListener('DOMContentLoaded', () => {
-  // 1. Language selector setup
+  try {
+    const initialPaused = localStorage.getItem(MOTION_KEY) === 'paused' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    state.motionPaused = initialPaused;
+    if (initialPaused) document.documentElement.setAttribute('data-motion', 'paused');
+  } catch {}
+
   const langSelect = document.getElementById('lang-select');
   if (langSelect) {
     langSelect.addEventListener('change', (e) => {
       updateLanguage(e.target.value);
-      try { localStorage.setItem('birthday_lang_pref', e.target.value); } catch (_) {}
+      try { localStorage.setItem('birthday_lang_pref', e.target.value); } catch {}
     });
-
     const savedLang = localStorage.getItem('birthday_lang_pref') || 'vi';
     langSelect.value = savedLang;
     state.currentLang = savedLang;
   }
 
-  // 2. Initialize visual FX
   initConfetti();
   initFireworks();
-  initBalloons();
   initScrollObserver();
 
-  // 3. Setup core interactive components
   setupCakeAndCandles();
   setupGiftBox();
   setupPhotoBooth();
   setupGuestbook();
   setupAudioEngine();
   setupModal();
+  setupOfflineAndMotionEngine();
 
-  // 4. Parse URL params and apply localization
   loadUrlPersonalization();
+  setMotionPaused(state.motionPaused, false);
 });

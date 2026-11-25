@@ -6,7 +6,6 @@
     'use strict';
 
     const CACHE_KEY = 'daynight_quote';
-    const API_BASE = 'http://localhost:8000/api';
     const textEl = document.getElementById('quoteText');
     const authorEl = document.getElementById('quoteAuthor');
 
@@ -50,30 +49,15 @@
         } catch(e) {}
     }
 
-    async function fetchFromBackend() {
-        try {
-            const res = await fetch(`${API_BASE}/quote`, { signal: AbortSignal.timeout(1500) });
-            if (res.ok) {
-                const data = await res.json();
-                if (data.text) return data;
-            }
-        } catch(e) {}
-        return null;
-    }
-
-    async function loadQuote() {
+    function loadQuote() {
         const cached = getCached();
         if (cached) {
             displayQuote(cached.text, cached.author);
             return;
         }
 
-        let quote = await fetchFromBackend();
-
-        if (!quote) {
-            const idx = Math.floor(Math.random() * FALLBACK_QUOTES.length);
-            quote = FALLBACK_QUOTES[idx];
-        }
+        const idx = Math.floor(Math.random() * FALLBACK_QUOTES.length);
+        const quote = FALLBACK_QUOTES[idx];
 
         displayQuote(quote.text, quote.author);
         cacheQuote(quote.text, quote.author);

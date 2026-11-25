@@ -1,0 +1,91 @@
+/* ============================================================================
+   ClockTime33 (Day Night Website) — Offline-First Service Worker (sw.js)
+   Pure static Netlify caching + Open-Meteo weather fallback
+   ============================================================================ */
+
+const CACHE_NAME = 'clocktime33-offline-v4.0';
+const STATIC_ASSETS = [
+    './',
+    './index.html',
+    './style.css',
+    './css/widgets.css',
+    './script.js',
+    './js/focus.js',
+    './js/draggable.js',
+    './js/pomodoro.js',
+    './js/todo.js',
+    './js/lofi.js',
+    './manifest.json'
+];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => {
+            return cache.addAll(STATIC_ASSETS).catch(() => {});
+        })
+    );
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(
+                keys.map((key) => {
+                    if (key !== CACHE_NAME) {
+                        return caches.delete(key);
+                    }
+                })
+            )
+        )
+    );
+    self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+    const req = event.request;
+    if (req.method !== 'GET') return;
+
+    const url = new URL(req.url);
+
+    // Handle Open-Meteo weather requests with Network-First + Offline Fallback
+    if (url.hostname.includes('open-meteo.com')) {
+        event.respondWith(
+            fetch(req)
+                .then((res) => {
+                    const clone = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+                    return res;
+                })
+                .catch(async () => {
+                    const cached = await caches.match(req);
+                    if (cached) return cached;
+                    return new Response(
+                        JSON.stringify({
+                            current: { temperature_2m: 26, weather_code: 0, is_day: 0 },
+                            offline_fallback: true
+                        }),
+                        { headers: { 'Content-Type': 'application/json' } }
+                    );
+                })
+        );
+        return;
+    }
+
+    // Static assets: Cache-First with background update
+    event.respondWith(
+        caches.match(req).then((cachedResponse) => {
+            const fetchPromise = fetch(req)
+                .then((networkResponse) => {
+                    if (networkResponse && networkResponse.status === 200) {
+                        const clone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+                    }
+                    return networkResponse;
+                })
+                .catch(() => cachedResponse);
+
+            return cachedResponse || fetchPromise;
+        })
+    );
+});

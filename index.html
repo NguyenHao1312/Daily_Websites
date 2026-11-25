@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Daily_Websites — Frontend Art &amp; Kinetic Museum</title>
+    <meta name="description" content="Pure static Frontend Art & Kinetic Museum for Daily_Websites — framed single-column pedestal exhibits, 2.2x scaled live previews, 60FPS scroll choreography, and Netlify deployment.">
+    <meta name="theme-color" content="#121110">
+
+    <link rel="icon" type="image/jpeg" href="./assets/aug-logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="exhibition.css">
+    <link rel="manifest" href="manifest.json">
+    <script src="security-guard.js" defer></script>
+    <script src="exhibition.js" defer></script>
+</head>
+<body>
+    <a href="#exhibition-hall" class="skip-link" data-i18n="skip_link">Skip to main Exhibition Hall</a>
+
+    <!-- Floating Architectural Background Blocks -->
+    <div class="museum-float-stage" aria-hidden="true">
+        <span class="float-block fb-1"></span>
+        <span class="float-block fb-2"></span>
+        <span class="float-block fb-3"></span>
+        <span class="float-block fb-4"></span>
+        <span class="float-block fb-5"></span>
+        <span class="float-block fb-6"></span>
+        <span class="float-block fb-7"></span>
+    </div>
+
+    <div id="museum-progress" class="museum-progress" aria-hidden="true"></div>
+
+    <!-- ==================== ARCHITECTURAL HEADER ==================== -->
+    <header class="museum-header" id="museum-header">
+        <div class="header-inner">
+            <a href="./index.html" class="museum-brand">
+                <span class="brand-emblem">
+                    <img src="./assets/aug-logo.jpg" alt="AUG Emblem">
+                </span>
+                <span class="brand-titles">
+                    <span class="brand-main">DAILY_WEBSITES</span>
+                    <span class="brand-sub" data-i18n="brand_sub">AUG · FRONTEND ART MUSEUM</span>
+                </span>
+            </a>
+
+            <nav class="museum-nav" aria-label="Museum Wings">
+                <a href="./index.html#exhibition-hall" class="nav-link is-active" data-i18n="nav_hall">Exhibition Hall</a>
+                <a href="./Day%20Night%20Website/index.html" class="nav-link" data-i18n="nav_daynight">Day Night</a>
+                <a href="./Happy%20Birthday%20Website/index.html" class="nav-link" data-i18n="nav_birthday">Happy Birthday</a>
+                <a href="./game-2048.html" class="nav-link" data-i18n="nav_game">2048 Live</a>
+                <a href="./credits.html" class="nav-link" data-i18n="nav_credits">Credits</a>
+            </nav>
+
+            <div class="header-controls">
+                <div class="telemetry-pill" data-i18n-title="fps_title" title="Live Compositor Frame Rate">
+                    <span class="telemetry-dot" id="fps-dot" aria-hidden="true"></span>
+                    <span id="fps-readout" class="tabular-nums">60 FPS · 16.7ms</span>
+                </div>
+
+                <button type="button" class="ctrl-btn" id="motion-toggle-btn">
+                    <span class="ctrl-indicator" aria-hidden="true"></span>
+                    <span id="motion-toggle-label" data-i18n="btn_pause_motion">Pause motion</span>
+                </button>
+
+                <button type="button" class="ctrl-btn ctrl-btn-accent" id="open-register-btn">
+                    <span data-i18n="btn_add_exhibit">+ Curate Work</span>
+                </button>
+
+                <button type="button" class="icon-ctrl-btn" id="theme-toggle-btn" data-i18n-title="theme_title" title="Toggle Nocturne / Daylight lighting" aria-label="Toggle gallery lighting">
+                    <svg class="ui-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="ui-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================== WING I: ARCHITECTURAL HERO ==================== -->
+        <section class="hero-wing" id="hero">
+            <div class="hero-ambient-wash" aria-hidden="true"></div>
+            <div class="container hero-grid">
+                <div class="hero-editorial scroll-sync">
+                    <div class="hero-kicker">
+                        <span class="kicker-rule" aria-hidden="true"></span>
+                        <span data-i18n="hero_kicker">PERMANENT COLLECTION · FRONTEND ART MUSEUM</span>
+                    </div>
+
+                    <h1 class="hero-title">
+                        Visual Architecture &amp; Kinetic Craft for <em>Daily_Websites</em>
+                    </h1>
+
+                    <p class="hero-lead" data-i18n="hero_lead">
+                        An editorial exhibition space where each interactive website rests on a double-framed museum table and single-column architectural pedestal. Honoring mathematical typography, honest materials, and 60FPS compositor motion on Netlify.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="#exhibition-hall" class="btn-primary">
+                            <span data-i18n="hero_cta_hall">Enter Exhibition Hall</span>
+                            <span class="btn-arrow" aria-hidden="true">→</span>
+                        </a>
+                        <a href="./game-2048.html" class="btn-ghost" data-i18n="hero_cta_game">
+                            Play 2048 Premium
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Museum Index Plate (Elevatable on hover/click + Spotlight) -->
+                <aside class="hero-index-plate elevatable-card spotlight-table scroll-sync" aria-label="Museum Exhibition Index">
+                    <div class="plate-header">
+                        <span class="plate-label" data-i18n="plate_label">GALLERY CURATORIAL INDEX</span>
+                        <span class="plate-edition tabular-nums">AUG · VOL. 03</span>
+                    </div>
+
+                    <dl class="plate-metrics">
+                        <div class="plate-metric-row">
+                            <dt data-i18n="metric_exhibits">Exhibited Works</dt>
+                            <dd id="metric-exhibit-count" class="tabular-nums">02</dd>
+                        </div>
+                        <div class="plate-metric-row">
+                            <dt data-i18n="metric_compositor">Frame Budget</dt>
+                            <dd class="tabular-nums">16.6ms · 60–120 FPS</dd>
+                        </div>
+                        <div class="plate-metric-row">
+                            <dt data-i18n="metric_deploy">Deployment Model</dt>
+                            <dd data-i18n="metric_deploy_val">Static HTML · CSS · JS (Netlify)</dd>
+                        </div>
+                    </dl>
+
+                    <div class="plate-quick-links">
+                        <span class="plate-sublabel" data-i18n="plate_direct">DIRECT GALLERY LINKS</span>
+                        <a href="./Day%20Night%20Website/index.html" class="quick-exhibit-link">
+                            <span class="quick-no tabular-nums">01</span>
+                            <span class="quick-name">Day Night Website — ClockTime33</span>
+                            <span class="quick-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <a href="./Happy%20Birthday%20Website/index.html" class="quick-exhibit-link">
+                            <span class="quick-no tabular-nums">02</span>
+                            <span class="quick-name">Happy Birthday Website — Birthday Magic</span>
+                            <span class="quick-arrow" aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ==================== WING II: FRAMED SINGLE-COLUMN PEDESTAL HALL ==================== -->
+        <section class="wing-section hall-section" id="exhibition-hall">
+            <div class="container">
+                <header class="wing-header scroll-sync">
+                    <div class="wing-heading-group">
+                        <span class="wing-eyebrow" data-i18n="hall_eyebrow">WING II · SINGLE-COLUMN PEDESTAL HALL</span>
+                        <h2 class="wing-title">Exhibited Works Inside <em>Daily_Websites</em></h2>
+                        <p class="wing-desc" data-i18n="hall_desc">
+                            Each website rests on a double-framed exhibition tabletop supported by a centered single-column architectural pedestal. Toggle Live Preview and switch Scale Frames (Desktop 1440 · Tablet 820 · Phone 390) inside the vitrine.
+                        </p>
+                    </div>
+
+                    <div class="hall-toolbar">
+                        <div class="search-field">
+                            <span class="search-prefix" aria-hidden="true">Filter</span>
+                            <input type="search" id="exhibit-search" data-i18n-placeholder="search_placeholder" placeholder="Search works, techniques..." aria-label="Search works">
+                        </div>
+
+                        <div class="filter-group" id="category-filter-group" role="tablist" aria-label="Exhibit categories">
+                            <button type="button" class="filter-btn active" data-filter="all" data-i18n="filter_all">All Works</button>
+                            <button type="button" class="filter-btn" data-filter="atmosphere" data-i18n="filter_atmo">Atmosphere &amp; Space</button>
+                            <button type="button" class="filter-btn" data-filter="celebration" data-i18n="filter_celeb">3D &amp; Celebration</button>
+                            <button type="button" class="filter-btn" data-filter="custom" data-i18n="filter_custom">Curated Additions</button>
+                        </div>
+
+                        <button type="button" class="btn-reset-custom" id="reset-custom-btn" hidden>
+                            <span data-i18n="btn_reset_custom">Reset Defaults</span>
+                        </button>
+                    </div>
+                </header>
+            </div>
+
+            <div class="gallery-hall-stage">
+                <div class="container">
+                    <div class="pedestal-grid" id="exhibit-grid" aria-live="polite"></div>
+                </div>
+                <div class="gallery-floor-horizon" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <!-- ==================== WING III: KINETIC & MOTION ATELIER ==================== -->
+        <section class="wing-section atelier-section" id="motion-atelier">
+            <div class="container">
+                <header class="wing-header scroll-sync">
+                    <div class="wing-heading-group">
+                        <span class="wing-eyebrow" data-i18n="atelier_eyebrow">WING III · KINETIC &amp; MOTION ATELIER</span>
+                        <h2 class="wing-title">Choreographed <em>60FPS</em> Motion &amp; Architectural Scale</h2>
+                        <p class="wing-desc" data-i18n="atelier_desc">
+                            Motion earns its place by conveying physical weight and spatial relationships. Audition four compositor-safe easing curves alongside the 1.250 Major Third typographic scale.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="atelier-grid">
+                    <div class="atelier-panel elevatable-card spotlight-table scroll-sync">
+                        <div class="atelier-panel-head">
+                            <div>
+                                <span class="panel-tag" data-i18n="lab_tag">KINETIC CHOREOGRAPHY LAB</span>
+                                <h3 class="panel-title" data-i18n="lab_title">Physical Easing Audition</h3>
+                            </div>
+                            <button type="button" class="btn-replay-motion" id="replay-all-easings-btn">
+                                <span data-i18n="lab_replay">Replay All</span>
+                            </button>
+                        </div>
+
+                        <div class="easing-tracks" id="easing-tracks">
+                            <button type="button" class="easing-track-btn" data-easing="cubic-bezier(0.22, 1, 0.36, 1)" data-duration="760">
+                                <div class="track-meta">
+                                    <strong>Architectural Out</strong>
+                                    <code class="tabular-nums">cubic-bezier(0.22, 1, 0.36, 1)</code>
+                                </div>
+                                <div class="track-rail">
+                                    <svg class="curve-thumb" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+                                        <path d="M2 22 C10 2, 16 2, 38 2" stroke="currentColor" stroke-width="1.5"></path>
+                                    </svg>
+                                    <span class="rail-line"><span class="rail-carriage"></span></span>
+                                </div>
+                            </button>
+
+                            <button type="button" class="easing-track-btn" data-easing="cubic-bezier(0.16, 1, 0.3, 1)" data-duration="820">
+                                <div class="track-meta">
+                                    <strong>Museum Expo</strong>
+                                    <code class="tabular-nums">cubic-bezier(0.16, 1, 0.3, 1)</code>
+                                </div>
+                                <div class="track-rail">
+                                    <svg class="curve-thumb" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+                                        <path d="M2 22 C8 2, 14 2, 38 2" stroke="currentColor" stroke-width="1.5"></path>
+                                    </svg>
+                                    <span class="rail-line"><span class="rail-carriage"></span></span>
+                                </div>
+                            </button>
+
+                            <button type="button" class="easing-track-btn" data-easing="cubic-bezier(0.34, 1.56, 0.64, 1)" data-duration="860">
+                                <div class="track-meta">
+                                    <strong>Tactile Overshoot</strong>
+                                    <code class="tabular-nums">cubic-bezier(0.34, 1.56, 0.64, 1)</code>
+                                </div>
+                                <div class="track-rail">
+                                    <svg class="curve-thumb" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+                                        <path d="M2 22 C14 -4, 24 0, 38 2" stroke="currentColor" stroke-width="1.5"></path>
+                                    </svg>
+                                    <span class="rail-line"><span class="rail-carriage"></span></span>
+                                </div>
+                            </button>
+
+                            <button type="button" class="easing-track-btn" data-easing="linear" data-duration="760">
+                                <div class="track-meta">
+                                    <strong>Editorial Linear</strong>
+                                    <code class="tabular-nums">linear (reference)</code>
+                                </div>
+                                <div class="track-rail">
+                                    <svg class="curve-thumb" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+                                        <path d="M2 22 L38 2" stroke="currentColor" stroke-width="1.5"></path>
+                                    </svg>
+                                    <span class="rail-line"><span class="rail-carriage"></span></span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="atelier-panel elevatable-card spotlight-table scroll-sync">
+                        <div class="atelier-panel-head">
+                            <div>
+                                <span class="panel-tag" data-i18n="spec_tag">MATERIAL &amp; TYPOGRAPHIC SCALE</span>
+                                <h3 class="panel-title" data-i18n="spec_title">1.250 Type Scale &amp; OKLCH Materials</h3>
+                            </div>
+                        </div>
+
+                        <div class="type-specimen-list">
+                            <div class="specimen-row">
+                                <span class="specimen-scale tabular-nums">2.44rem</span>
+                                <span class="specimen-sample sample-serif" data-i18n="spec_row1">Newsreader — Exhibition Display</span>
+                            </div>
+                            <div class="specimen-row">
+                                <span class="specimen-scale tabular-nums">1.25rem</span>
+                                <span class="specimen-sample sample-sans-lg" data-i18n="spec_row2">Be Vietnam Pro — Curatorial Plaque</span>
+                            </div>
+                            <div class="specimen-row">
+                                <span class="specimen-scale tabular-nums">1.00rem</span>
+                                <span class="specimen-sample sample-sans-body" data-i18n="spec_row3">8px Baseline Rhythm · 52–68ch Measure</span>
+                            </div>
+                        </div>
+
+                        <div class="material-swatches">
+                            <div class="material-chip">
+                                <span class="chip-swatch swatch-bg"></span>
+                                <div>
+                                    <strong>Vault / Travertine</strong>
+                                    <small class="tabular-nums">Canvas Surface</small>
+                                </div>
+                            </div>
+                            <div class="material-chip">
+                                <span class="chip-swatch swatch-surface"></span>
+                                <div>
+                                    <strong>Plinth Stone</strong>
+                                    <small class="tabular-nums">Pedestal Body</small>
+                                </div>
+                            </div>
+                            <div class="material-chip">
+                                <span class="chip-swatch swatch-accent"></span>
+                                <div>
+                                    <strong>Architectural Brass</strong>
+                                    <small class="tabular-nums">Single Accent</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== WING IV: CURATORIAL MANIFESTO ==================== -->
+        <section class="wing-section manifesto-section" id="curatorial-manifesto">
+            <div class="container">
+                <header class="wing-header scroll-sync">
+                    <div class="wing-heading-group">
+                        <span class="wing-eyebrow" data-i18n="mani_eyebrow">STATIC DEPLOYMENT ARCHITECTURE</span>
+                        <h2 class="wing-title">Museum Standards Ready for <em>Netlify</em></h2>
+                    </div>
+                </header>
+
+                <div class="manifesto-pillars">
+                    <article class="pillar-card elevatable-card scroll-sync">
+                        <span class="pillar-index tabular-nums">01</span>
+                        <h3 data-i18n="pillar1_title">Pure Static HTML · CSS · JS on Netlify</h3>
+                        <p data-i18n="pillar1_desc">
+                            Zero runtime backend required for core exhibits, backed by a lightweight Netlify Blobs endpoint for cross-user 2048 leaderboard sync and offline Service Worker caching.
+                        </p>
+                    </article>
+
+                    <article class="pillar-card elevatable-card scroll-sync">
+                        <span class="pillar-index tabular-nums">02</span>
+                        <h3 data-i18n="pillar2_title">Compositor Motion &amp; WCAG Accessibility</h3>
+                        <p data-i18n="pillar2_desc">
+                            Bidirectional scroll-driven reveals and floating architectural blocks stay strictly on transform and opacity, sleep when hidden, and honor WCAG 2.2.2 pause controls.
+                        </p>
+                    </article>
+
+                    <article class="pillar-card elevatable-card scroll-sync">
+                        <span class="pillar-index tabular-nums">03</span>
+                        <h3 data-i18n="pillar3_title">Anti-DDoS &amp; Tamper Hygiene</h3>
+                        <p data-i18n="pillar3_desc">
+                            Enforces strict CSP headers, rate-limited serverless records with storage caps, safe DOM construction via textContent, and automatic session lockdown on script or link tampering.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== NATIVE DIALOG 1: CURATORIAL DOSSIER ==================== -->
+    <dialog class="museum-dialog" id="dossier-dialog" closedby="any" aria-labelledby="dossier-title">
+        <div class="dialog-frame">
+            <div class="dialog-header">
+                <div>
+                    <span class="dialog-kicker" id="dossier-kicker">CURATORIAL DOSSIER</span>
+                    <h1 class="dialog-title" id="dossier-title" data-i18n="dossier_heading">Curatorial Dossier</h1>
+                </div>
+                <button type="button" class="dialog-close-btn" data-close-dialog="dossier-dialog" aria-label="Close dialog">×</button>
+            </div>
+            <div class="dialog-body" id="dossier-body"></div>
+            <div class="dialog-footer">
+                <button type="button" class="btn-ghost" data-close-dialog="dossier-dialog" data-i18n="btn_close">Close</button>
+                <a href="./Day%20Night%20Website/index.html" class="btn-primary" id="dossier-launch-link">
+                    <span data-i18n="btn_open_work">Open Full Exhibit</span>
+                    <span class="btn-arrow" aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- ==================== NATIVE DIALOG 2: REGISTER NEW EXHIBIT ==================== -->
+    <dialog class="museum-dialog" id="register-dialog" closedby="any" aria-labelledby="register-title">
+        <form class="dialog-frame" id="register-form" method="dialog">
+            <div class="dialog-header">
+                <div>
+                    <span class="dialog-kicker" data-i18n="reg_kicker">CURATE NEW PEDESTAL</span>
+                    <h1 class="dialog-title" id="register-title" data-i18n="reg_title">Mount New Website onto Pedestal</h1>
+                </div>
+                <button type="button" class="dialog-close-btn" data-close-dialog="register-dialog" aria-label="Close dialog">×</button>
+            </div>
+
+            <div class="dialog-body">
+                <p class="dialog-hint" data-i18n="reg_hint">
+                    Add a website inside Daily_Websites to the Exhibition Hall. Saved locally in your browser and mounted onto a double-framed single-column pedestal.
+                </p>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="reg-title" data-i18n="lbl_title">Exhibit Title *</label>
+                        <input type="text" id="reg-title" required maxlength="120" autofocus data-i18n-placeholder="ph_title" placeholder="e.g., Botanical Archive — Quiet Space">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="reg-category" data-i18n="lbl_cat">Gallery Category *</label>
+                        <select id="reg-category">
+                            <option value="custom" data-i18n="cat_custom">Curated Addition (Custom)</option>
+                            <option value="atmosphere" data-i18n="cat_atmo">Atmosphere &amp; Space</option>
+                            <option value="celebration" data-i18n="cat_celeb">3D &amp; Celebration</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="reg-folder" data-i18n="lbl_folder">Folder inside Daily_Websites *</label>
+                        <input type="text" id="reg-folder" required maxlength="160" data-i18n-placeholder="ph_folder" placeholder="e.g., Botanical Archive Website">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="reg-url" data-i18n="lbl_url">Entry URL *</label>
+                        <input type="text" id="reg-url" required maxlength="240" data-i18n-placeholder="ph_url" placeholder="e.g., ./Botanical Archive Website/index.html">
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="reg-summary" data-i18n="lbl_summary">Artistic &amp; Frontend Description *</label>
+                    <textarea id="reg-summary" rows="3" required maxlength="420" data-i18n-placeholder="ph_summary" placeholder="Describe the design concept, 60FPS motion, and interactive craft..."></textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="reg-tags" data-i18n="lbl_tags">Craft Tags (comma-separated)</label>
+                        <input type="text" id="reg-tags" maxlength="160" value="Editorial Grid, 60FPS, Static Netlify">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="reg-accent" data-i18n="lbl_accent">Vitrine Frame Tone</label>
+                        <select id="reg-accent">
+                            <option value="brass" data-i18n="acc_brass">Architectural Brass</option>
+                            <option value="celestial" data-i18n="acc_celestial">Celestial Slate</option>
+                            <option value="jade" data-i18n="acc_jade">Patina Jade</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-footer">
+                <button type="button" class="btn-ghost" data-close-dialog="register-dialog" data-i18n="btn_cancel">Cancel</button>
+                <button type="submit" class="btn-primary" id="submit-register-btn" data-i18n="btn_save_exhibit">Mount Pedestal</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="museum-toast-container" id="museum-toast-container" aria-live="polite"></div>
+
+    <!-- Footer -->
+    <footer class="museum-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="./assets/aug-logo.jpg" alt="AUG Emblem" class="footer-logo">
+                <div class="footer-col">
+                    <strong>DAILY_WEBSITES — AUG Frontend Art &amp; Kinetic Museum</strong>
+                    <p data-i18n="footer_note">Pure static HTML · CSS · JS exhibition curated by Henry · Nocturne &amp; Daylight lighting modes.</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="./Day%20Night%20Website/index.html">Day Night Website</a>
+                <a href="./Happy%20Birthday%20Website/index.html">Happy Birthday Website</a>
+                <a href="./game-2048.html" data-i18n="nav_game">2048 Live</a>
+                <a href="./credits.html" data-i18n="nav_credits">Credits</a>
+                <a href="#hero" data-i18n="footer_top">Back to top</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -3,200 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>🎂 Chúc Mừng Sinh Nhật! 🎂</title>
-    <meta name="description" content="Trang web chúc mừng sinh nhật tương tác hiện đại với bánh kem 3D thổi nến, hộp quà bất ngờ, pháo hoa, nhạc giao hưởng Web Audio và thiệp cá nhân hóa.">
-    <meta name="keywords" content="happy birthday, chuc mung sinh nhat, thoi nen, hop qua, phao hoa, loi chuc sinh nhat">
-    
-    <!-- Open Graph / Social Sharing -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="🎂 Chúc Mừng Sinh Nhật Đặc Biệt! ✨">
-    <meta property="og:description" content="Một món quà sinh nhật diệu kỳ với bánh kem thổi nến, nhạc và những lời chúc ý nghĩa nhất!">
-    <meta property="og:image" content="https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1200&auto=format&fit=crop&q=80">
-    <meta name="theme-color" content="#0a0a2e">
+    <title>Birthday Magic — Chúc Mừng Sinh Nhật</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23121015'/%3E%3Cpolygon points='8,2.5 13,8 8,13.5 3,8' fill='none' stroke='%23d4a85e' stroke-width='1.5'/%3E%3C/svg%3E">
+    <meta name="description" content="Trang web chúc mừng sinh nhật kiến trúc tương tác với bánh kem 3D thổi nến, hộp quà bất ngờ, pháo hoa 60-120FPS, khung ảnh xuất PNG offline và studio nhạc WebAudio.">
+    <meta name="theme-color" content="#121015">
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-    
-    <!-- Main Stylesheet -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
 </head>
 <body>
-    <!-- Accessibility Skip Link -->
     <a href="#hero" class="skip-to-content">Chuyển đến nội dung chính</a>
 
-    <!-- Top Navigation Bar -->
-    <header class="navbar glass-nav" id="top-navbar">
+    <!-- Architectural Navbar -->
+    <header class="navbar" id="top-navbar">
         <div class="nav-container">
-            <a href="#hero" class="nav-brand">
-                <span class="brand-icon">🎂</span>
-                <span class="brand-text">Birthday Magic</span>
-            </a>
+            <div class="nav-left-group">
+                <a href="../index.html" class="nav-museum-link" id="exhibition-hub-link" aria-label="Return to Daily_Websites Museum">
+                    <span aria-hidden="true">←</span>
+                    <span id="nav-museum-label">Museum</span>
+                </a>
+                <a href="#hero" class="nav-brand">
+                    <span class="brand-edition tabular-nums">02</span>
+                    <span class="brand-text">Birthday Magic</span>
+                </a>
+            </div>
 
             <div class="nav-actions">
-                <!-- Sound SFX Toggle -->
-                <button class="nav-icon-btn" id="sfx-toggle" title="Bật/Tắt hiệu ứng âm thanh" aria-label="Toggle Sound Effects">
-                    <span id="sfx-icon">🔊</span>
+                <div class="fps-status-pill" id="fps-status-pill" title="Live Compositor Frame Rate &amp; Offline Telemetry">
+                    <span class="fps-dot" id="fps-status-dot" aria-hidden="true"></span>
+                    <span id="fps-value-display" class="tabular-nums">60 FPS</span>
+                    <span class="fps-sep" aria-hidden="true">·</span>
+                    <span id="net-status-text">ONLINE</span>
+                </div>
+
+                <button type="button" class="nav-ctrl-btn" id="motion-toggle-btn" aria-label="Pause or resume celebration animations">
+                    <span class="ctrl-indicator" aria-hidden="true"></span>
+                    <span id="motion-toggle-label">Dừng motion</span>
                 </button>
 
-                <!-- Mini Music Pill -->
-                <button class="nav-music-pill" id="nav-music-btn" title="Phát nhạc sinh nhật" aria-label="Play Birthday Music">
-                    <span class="music-disc-icon">🎵</span>
+                <button type="button" class="nav-ctrl-btn" id="sfx-toggle" aria-pressed="true" aria-label="Toggle Sound Effects">
+                    <span id="sfx-label">SFX: Bật</span>
+                </button>
+
+                <button type="button" class="nav-music-pill" id="nav-music-btn" aria-label="Play Birthday Music">
+                    <span class="music-disc-dot" aria-hidden="true"></span>
                     <span class="nav-music-label">Nhạc</span>
                 </button>
 
-                <!-- Personalize CTA -->
-                <button class="nav-cta-btn" id="open-personalizer-btn" aria-label="Tạo thiệp riêng">
-                    <span>✨</span>
+                <button type="button" class="nav-cta-btn" id="open-personalizer-btn" aria-label="Tạo thiệp riêng">
                     <span class="nav-cta-text">Tạo thiệp riêng</span>
                 </button>
 
-                <!-- Language Selector -->
                 <div class="lang-selector-wrapper">
                     <label for="lang-select" class="sr-only">Chọn ngôn ngữ</label>
                     <select id="lang-select" aria-label="Chọn ngôn ngữ">
-                        <option value="vi">🇻🇳 Tiếng Việt</option>
-                        <option value="en">🇬🇧 English</option>
-                        <option value="th">🇹🇭 ไทย</option>
-                        <option value="zh">🇨🇳 中文</option>
-                        <option value="ja">🇯🇵 日本語</option>
-                        <option value="es">🇪🇸 Español</option>
+                        <option value="vi">VI · Tiếng Việt</option>
+                        <option value="en">EN · English</option>
+                        <option value="th">TH · ไทย</option>
+                        <option value="zh">ZH · 中文</option>
+                        <option value="ja">JA · 日本語</option>
+                        <option value="es">ES · Español</option>
                     </select>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Canvas Animation Layers -->
+    <!-- Unified Canvas FX Layers -->
     <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
-    <div class="balloons-container" id="balloons" aria-hidden="true"></div>
 
-    <!-- Main Content -->
     <main>
-        <!-- Hero Section -->
+        <!-- Hero & 3D Cake Stage -->
         <section class="hero" id="hero">
-            <!-- Background glow orbs -->
-            <div class="hero-glow hero-glow-1"></div>
-            <div class="hero-glow hero-glow-2"></div>
-
             <div class="hero-content">
-                <!-- Recipient Personalized Pill -->
                 <div class="recipient-badge-wrapper" id="recipient-wrapper">
-                    <div class="recipient-pill glass-card" id="recipient-badge">
-                        <span class="badge-sparkle">✨</span>
+                    <div class="recipient-pill" id="recipient-badge">
+                        <span class="pill-rule" aria-hidden="true"></span>
                         <span id="recipient-name-display">Ngày đặc biệt của bạn</span>
-                        <span class="badge-sparkle">✨</span>
+                        <span class="pill-rule" aria-hidden="true"></span>
                     </div>
                 </div>
 
-                <div class="sparkle-wrapper">
-                    <span class="sparkle">✨</span>
-                    <h1 class="hero-title" id="main-hero-title">Happy Birthday!</h1>
-                    <span class="sparkle">✨</span>
-                </div>
-
+                <h1 class="hero-title" id="main-hero-title">Happy Birthday!</h1>
                 <p class="hero-subtitle" id="main-hero-subtitle">Chúc mừng sinh nhật bạn thân yêu!</p>
 
-                <!-- 3D Interactive Celebration Cake -->
-                <div class="cake-showcase-container" id="cake-showcase">
-                    <!-- Age Badge on Cake -->
-                    <div class="cake-age-pill" id="cake-age-pill" title="Tuổi mừng sinh nhật">
-                        <span class="age-icon">🎈</span>
-                        <span id="cake-age-display">Special Day</span>
+                <div class="cake-showcase-container arch-frame" id="cake-showcase">
+                    <span class="corner-mark cm-tl" aria-hidden="true"></span>
+                    <span class="corner-mark cm-tr" aria-hidden="true"></span>
+                    <span class="corner-mark cm-bl" aria-hidden="true"></span>
+                    <span class="corner-mark cm-br" aria-hidden="true"></span>
+
+                    <div class="cake-age-pill" id="cake-age-pill">
+                        <span class="age-tag tabular-nums">AGE</span>
+                        <span id="cake-age-display">Tuổi mới rực rỡ</span>
                     </div>
 
-                    <!-- Interactive Tiered Cake -->
+                    <!-- Sculpted CSS 3D Celebration Cake -->
                     <div class="cake-3d" id="celebration-cake">
-                        <!-- Candles Row -->
-                        <div class="candles-rack" id="candles-rack">
-                            <div class="candle" data-index="1" style="--h: 65px; --c: #ff6b9d;">
-                                <div class="flame" id="flame-1">🔥</div>
-                                <div class="wick"></div>
-                                <div class="smoke"></div>
-                            </div>
-                            <div class="candle" data-index="2" style="--h: 80px; --c: #ffd166;">
-                                <div class="flame" id="flame-2">🔥</div>
-                                <div class="wick"></div>
-                                <div class="smoke"></div>
-                            </div>
-                            <div class="candle" data-index="3" style="--h: 70px; --c: #06d6a0;">
-                                <div class="flame" id="flame-3">🔥</div>
-                                <div class="wick"></div>
-                                <div class="smoke"></div>
-                            </div>
-                            <div class="candle" data-index="4" style="--h: 85px; --c: #a29bfe;">
-                                <div class="flame" id="flame-4">🔥</div>
-                                <div class="wick"></div>
-                                <div class="smoke"></div>
-                            </div>
-                            <div class="candle" data-index="5" style="--h: 68px; --c: #ff758c;">
-                                <div class="flame" id="flame-5">🔥</div>
-                                <div class="wick"></div>
-                                <div class="smoke"></div>
-                            </div>
+                        <div class="candles-rack" id="candles-rack" role="group" aria-label="Birthday candles">
+                            <button type="button" class="candle" data-index="1" style="--h: 62px; --c: #df5d86;" aria-label="Blow candle 1">
+                                <span class="flame" id="flame-1" aria-hidden="true"></span>
+                                <span class="wick" aria-hidden="true"></span>
+                                <span class="smoke" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="candle" data-index="2" style="--h: 76px; --c: #d4a85e;" aria-label="Blow candle 2">
+                                <span class="flame" id="flame-2" aria-hidden="true"></span>
+                                <span class="wick" aria-hidden="true"></span>
+                                <span class="smoke" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="candle" data-index="3" style="--h: 68px; --c: #58b89c;" aria-label="Blow candle 3">
+                                <span class="flame" id="flame-3" aria-hidden="true"></span>
+                                <span class="wick" aria-hidden="true"></span>
+                                <span class="smoke" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="candle" data-index="4" style="--h: 82px; --c: #9d94e8;" aria-label="Blow candle 4">
+                                <span class="flame" id="flame-4" aria-hidden="true"></span>
+                                <span class="wick" aria-hidden="true"></span>
+                                <span class="smoke" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="candle" data-index="5" style="--h: 66px; --c: #e57968;" aria-label="Blow candle 5">
+                                <span class="flame" id="flame-5" aria-hidden="true"></span>
+                                <span class="wick" aria-hidden="true"></span>
+                                <span class="smoke" aria-hidden="true"></span>
+                            </button>
                         </div>
 
-                        <!-- Top Tier -->
                         <div class="cake-tier cake-tier-top">
-                            <div class="cake-toppings">
-                                <span>🍓</span><span>⭐</span><span>🍒</span><span>⭐</span><span>🍓</span>
+                            <div class="cake-toppings" aria-hidden="true">
+                                <span class="cake-gem gem-rose"></span>
+                                <span class="cake-gem gem-gold"></span>
+                                <span class="cake-gem gem-rose"></span>
+                                <span class="cake-gem gem-gold"></span>
+                                <span class="cake-gem gem-rose"></span>
                             </div>
-                            <div class="frosting-drips"></div>
+                            <div class="frosting-drips" aria-hidden="true"></div>
                         </div>
 
-                        <!-- Bottom Tier -->
                         <div class="cake-tier cake-tier-bottom">
-                            <div class="cake-decorations">
+                            <div class="cake-decorations" aria-hidden="true">
                                 <span class="pearl"></span><span class="pearl"></span><span class="pearl"></span><span class="pearl"></span><span class="pearl"></span>
                             </div>
                         </div>
 
-                        <!-- Cake Golden Platter -->
-                        <div class="cake-plate"></div>
+                        <div class="cake-plate" aria-hidden="true"></div>
                     </div>
 
-                    <!-- Candle Status and Control Toolbar -->
                     <p class="candle-instruction" id="candle-instruction">
-                        Chạm vào từng ngọn nến để thổi tắt! 🌬️
+                        Chạm vào từng ngọn nến để thổi tắt!
                     </p>
 
                     <div class="cake-actions-bar">
-                        <button class="action-btn action-primary" id="blow-all-candles-btn">
-                            <span>🌬️</span>
+                        <button type="button" class="action-btn action-primary" id="blow-all-candles-btn">
                             <span class="btn-text">Thổi tất cả nến</span>
                         </button>
-                        <button class="action-btn action-secondary" id="relight-candles-btn">
-                            <span>✨</span>
+                        <button type="button" class="action-btn action-secondary" id="relight-candles-btn">
                             <span class="btn-text">Thắp lại nến</span>
                         </button>
-                        <button class="action-btn action-accent" id="mic-blow-btn" title="Thổi nến bằng micro thiết bị">
-                            <span>🎤</span>
+                        <button type="button" class="action-btn action-accent" id="mic-blow-btn" title="Thổi nến bằng micro thiết bị">
                             <span class="btn-text">Thổi bằng Mic</span>
                         </button>
                     </div>
 
-                    <!-- Secret Birthday Wish Card Reveal (Shown when candles blown) -->
-                    <div class="wish-reveal-popup glass-card" id="wish-reveal-popup" style="display: none;">
+                    <div class="wish-reveal-popup arch-frame" id="wish-reveal-popup" style="display: none;">
                         <div class="reveal-header">
-                            <span class="reveal-icon">🎉</span>
+                            <span class="reveal-kicker">WISH GRANTED</span>
                             <h3 id="reveal-title">Điều ước đã được gửi đến vũ trụ!</h3>
                         </div>
                         <p id="reveal-text">
-                            Chúc cho mọi ước mơ tươi đẹp nhất của bạn trong tuổi mới đều biến thành hiện thực rực rỡ! 🌟
+                            Chúc cho mọi ước mơ tươi đẹp nhất của bạn trong tuổi mới đều biến thành hiện thực rực rỡ!
                         </p>
-                        <div class="reveal-sparkles">💖 ✨ 🎂 ✨ 💖</div>
                     </div>
                 </div>
 
-                <!-- Navigation Scroll Indicator -->
                 <div class="hero-scroll-cue">
-                    <button class="scroll-down-btn" id="scroll-to-gift-btn" onclick="document.getElementById('surprise-gift').scrollIntoView({behavior:'smooth'})" aria-label="Cuộn xuống xem quà">
+                    <button type="button" class="scroll-down-btn" id="scroll-to-gift-btn" aria-label="Cuộn xuống xem quà">
                         <span id="hero-scroll-label">Mở hộp quà sinh nhật</span>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <path d="M12 5v14M5 12l7 7 7-7"/>
-                        </svg>
+                        <span aria-hidden="true">↓</span>
                     </button>
                 </div>
             </div>
@@ -206,7 +193,7 @@
         <section class="gift-section" id="surprise-gift">
             <div class="container">
                 <div class="section-badge">
-                    <span>🎁</span>
+                    <span class="badge-index tabular-nums">01</span>
                     <span id="gift-badge-title">Món quà bất ngờ</span>
                 </div>
                 <h2 class="section-title" id="gift-section-title">Hộp Quà Kỳ Diệu Dành Cho Bạn</h2>
@@ -214,54 +201,46 @@
                     Một điều đặc biệt được gói ghém riêng cho ngày sinh nhật của bạn. Hãy chạm vào hộp quà để mở nhé!
                 </p>
 
-                <!-- Interactive 3D Gift Box Component -->
                 <div class="gift-stage">
                     <div class="gift-box-wrapper" id="gift-box" role="button" tabindex="0" aria-label="Chạm để mở hộp quà">
-                        <!-- Gift Box Lid with Ribbon Bow -->
                         <div class="gift-lid-wrapper" id="gift-lid">
-                            <div class="gift-ribbon-bow">
-                                <div class="bow-loop bow-left"></div>
-                                <div class="bow-knot">🎀</div>
-                                <div class="bow-loop bow-right"></div>
+                            <div class="gift-ribbon-bow" aria-hidden="true">
+                                <span class="bow-loop bow-left"></span>
+                                <span class="bow-knot"></span>
+                                <span class="bow-loop bow-right"></span>
                             </div>
                             <div class="gift-lid-cap"></div>
                         </div>
 
-                        <!-- Gift Box Base -->
                         <div class="gift-box-body">
                             <div class="ribbon-v"></div>
                             <div class="ribbon-h"></div>
-                            <div class="box-glow"></div>
                         </div>
 
-                        <!-- Floating Tap Indicator -->
                         <div class="gift-tap-hint" id="gift-hint">
-                            <span>👆</span>
                             <span id="gift-hint-text">Chạm vào đây để mở quà!</span>
                         </div>
                     </div>
 
-                    <!-- Revealed Gift Surprise Card -->
-                    <div class="gift-revealed-card glass-card" id="gift-revealed-card" style="display: none;">
+                    <div class="gift-revealed-card arch-frame" id="gift-revealed-card" style="display: none;">
                         <div class="card-polaroid-frame">
                             <div class="polaroid-header">
-                                <span class="polaroid-stamp">🎂 VIP BIRTHDAY</span>
-                                <span class="polaroid-date" id="polaroid-date-display">Today</span>
+                                <span class="polaroid-stamp">BIRTHDAY EDITION</span>
+                                <span class="polaroid-date tabular-nums" id="polaroid-date-display"></span>
                             </div>
                             <div class="polaroid-art">
-                                <div class="floating-celebration-art">🎉 💖 🥳 🌟</div>
+                                <div class="polaroid-monogram" aria-hidden="true">A · U · G</div>
                                 <h3 id="polaroid-congrats-title">Chúc Bạn Tuổi Mới Đại Cát!</h3>
                                 <p id="polaroid-congrats-body">
                                     Thêm một tuổi mới là thêm vô vàn cơ hội rực rỡ, niềm vui bất tận và những chuyến hành trình phi thường. Luôn tỏa sáng nhé!
                                 </p>
                             </div>
                             <div class="polaroid-footer">
-                                <span class="polaroid-signature" id="polaroid-from-display">💝 Gửi trọn yêu thương</span>
+                                <span class="polaroid-signature" id="polaroid-from-display">Gửi trọn yêu thương</span>
                             </div>
                         </div>
                         <div class="gift-close-action">
-                            <button class="action-btn action-secondary" id="rewrap-gift-btn">
-                                <span>🎁</span>
+                            <button type="button" class="action-btn action-secondary" id="rewrap-gift-btn">
                                 <span id="rewrap-gift-label">Gói quà lại</span>
                             </button>
                         </div>
@@ -273,11 +252,19 @@
         <!-- Wish Message Section -->
         <section class="wish-section" id="wish">
             <div class="container">
-                <div class="wish-card glass-card" data-animate>
-                    <div class="wish-icon">💝</div>
+                <div class="wish-card arch-frame" data-animate>
+                    <span class="corner-mark cm-tl" aria-hidden="true"></span>
+                    <span class="corner-mark cm-tr" aria-hidden="true"></span>
+                    <span class="corner-mark cm-bl" aria-hidden="true"></span>
+                    <span class="corner-mark cm-br" aria-hidden="true"></span>
+
+                    <div class="section-badge">
+                        <span class="badge-index tabular-nums">02</span>
+                        <span>TRIBUTE LETTER</span>
+                    </div>
                     <h2 class="wish-title" id="wish-card-title">Lời Chúc Sinh Nhật Trọn Vẹn</h2>
-                    <div class="divider">
-                        <span>🌟</span>
+                    <div class="divider" aria-hidden="true">
+                        <span>✦</span>
                     </div>
                     <p class="wish-text" id="wish-body-text-1">
                         Chúc bạn có một ngày sinh nhật thật rực rỡ, ấm áp và ngập tràn nụ cười hạnh phúc! Hy vọng mọi dự định ấp ủ, mọi ước mơ của bạn trong tuổi mới đều sẽ đơm hoa kết trái ngọt ngào.
@@ -297,107 +284,104 @@
         <section class="memory-section" id="memories">
             <div class="container">
                 <div class="section-badge">
-                    <span>⭐</span>
-                    <span id="memory-badge-label">Phẩm chất & Kỷ niệm</span>
+                    <span class="badge-index tabular-nums">03</span>
+                    <span id="memory-badge-label">Phẩm chất &amp; Kỷ niệm</span>
                 </div>
                 <h2 class="section-title" id="memory-section-title">Những Phẩm Chất Tuyệt Vời Của Bạn</h2>
 
-                <!-- 6 Personality Cards Grid -->
+                <!-- 6 Architectural Virtue Cards -->
                 <div class="cards-grid">
-                    <div class="memory-card glass-card" data-animate>
-                        <div class="card-icon">😊</div>
+                    <article class="memory-card arch-frame" data-animate>
+                        <span class="card-index tabular-nums">01</span>
                         <h3 id="mem1-title">Luôn Vui Vẻ</h3>
                         <p id="mem1-text">Nụ cười rạng rỡ của bạn xua tan mọi mệt mỏi và làm bừng sáng mọi khoảnh khắc.</p>
-                    </div>
-                    <div class="memory-card glass-card" data-animate>
-                        <div class="card-icon">💪</div>
-                        <h3 id="mem2-title">Bản Lĩnh & Kiên Cường</h3>
+                    </article>
+                    <article class="memory-card arch-frame" data-animate>
+                        <span class="card-index tabular-nums">02</span>
+                        <h3 id="mem2-title">Bản Lĩnh &amp; Kiên Cường</h3>
                         <p id="mem2-text">Bạn luôn vững vàng, dũng cảm vượt qua mọi thử thách trên bước đường cuộc sống.</p>
-                    </div>
-                    <div class="memory-card glass-card" data-animate>
-                        <div class="card-icon">🌈</div>
+                    </article>
+                    <article class="memory-card arch-frame" data-animate>
+                        <span class="card-index tabular-nums">03</span>
                         <h3 id="mem3-title">Trái Tim Ấm Áp</h3>
                         <p id="mem3-text">Sự chân thành và lòng tốt của bạn luôn sưởi ấm, lan tỏa tình yêu thương đến mọi người.</p>
-                    </div>
-                    <div class="memory-card glass-card" data-animate>
-                        <div class="card-icon">⭐</div>
-                        <h3 id="mem4-title">Tài Năng & Sáng Tạo</h3>
+                    </article>
+                    <article class="memory-card arch-frame" data-animate>
+                        <span class="card-index tabular-nums">04</span>
+                        <h3 id="mem4-title">Tài Năng &amp; Sáng Tạo</h3>
                         <p id="mem4-text">Bạn thông minh, tài hoa và có tiềm năng to lớn hơn cả những gì bạn nghĩ.</p>
-                    </div>
-                    <div class="memory-card glass-card" data-animate>
-                        <div class="card-icon">🤝</div>
+                    </article>
+                    <article class="memory-card arch-frame" data-animate>
+                        <span class="card-index tabular-nums">05</span>
                         <h3 id="mem5-title">Đáng Tin Cậy</h3>
                         <p id="mem5-text">Một người bạn chân thành, luôn kề vai sát cánh và sẵn sàng chia sẻ khi cần.</p>
-                    </div>
-                    <div class="memory-card glass-card" data-animate>
-                        <div class="card-icon">🎯</div>
-                        <h3 id="mem6-title">Quyết Tâm & Đam Mê</h3>
+                    </article>
+                    <article class="memory-card arch-frame" data-animate>
+                        <span class="card-index tabular-nums">06</span>
+                        <h3 id="mem6-title">Quyết Tâm &amp; Đam Mê</h3>
                         <p id="mem6-text">Ngọn lửa nhiệt huyết luôn dẫn đường để bạn chinh phục những đỉnh cao mới.</p>
-                    </div>
+                    </article>
                 </div>
 
-                <!-- Interactive Photo Memory Booth -->
-                <div class="photo-booth-wrapper glass-card" data-animate id="photo-booth">
+                <!-- Interactive Offline Photo Keepsake Booth -->
+                <div class="photo-booth-wrapper arch-frame" data-animate id="photo-booth">
+                    <span class="corner-mark cm-tl" aria-hidden="true"></span>
+                    <span class="corner-mark cm-tr" aria-hidden="true"></span>
+                    <span class="corner-mark cm-bl" aria-hidden="true"></span>
+                    <span class="corner-mark cm-br" aria-hidden="true"></span>
+
                     <div class="photo-booth-header">
-                        <span class="booth-icon">📸</span>
+                        <span class="booth-kicker">OFFLINE PNG STUDIO</span>
                         <h3 id="booth-title">Khung Ảnh Kỷ Niệm Sinh Nhật</h3>
                         <p id="booth-desc">Tải ảnh của bạn hoặc người thương để tạo khung kỷ niệm lung linh!</p>
                     </div>
 
                     <div class="booth-canvas-area">
-                        <!-- Frame Display Area -->
                         <div class="photo-frame polaroid-style" id="photo-frame">
                             <div class="frame-inner" id="frame-inner">
-                                <img id="user-photo-preview" crossorigin="anonymous" src="https://images.unsplash.com/photo-1513151233558-d860c5398176?w=600&auto=format&fit=crop&q=80" alt="Ảnh sinh nhật kỷ niệm">
+                                <img id="user-photo-preview" src="" alt="Ảnh sinh nhật kỷ niệm">
                                 <div class="stickers-layer" id="stickers-layer"></div>
                             </div>
                             <div class="frame-caption">
-                                <span class="caption-text" id="frame-caption-text">Happy Birthday! Best Day Ever 🎉</span>
+                                <span class="caption-text" id="frame-caption-text">Happy Birthday · Keepsake Edition</span>
                             </div>
                         </div>
 
-                        <!-- Booth Controls Toolbar -->
                         <div class="booth-controls">
-                            <!-- File Upload Input -->
                             <div class="booth-control-group">
                                 <label for="photo-file-input" class="upload-label-btn">
-                                    <span>📷</span>
                                     <span id="choose-photo-btn-text">Chọn ảnh kỷ niệm</span>
                                 </label>
                                 <input type="file" id="photo-file-input" accept="image/*" class="sr-only">
                             </div>
 
-                            <!-- Frame Style Selector -->
                             <div class="booth-control-group">
                                 <label class="control-label" id="frame-style-label">Chọn kiểu khung:</label>
                                 <div class="frame-pills" id="frame-selector">
-                                    <button class="frame-btn active" data-frame="polaroid-style" id="frame-opt-polaroid">Polaroid</button>
-                                    <button class="frame-btn" data-frame="gold-style" id="frame-opt-gold">Hoàng Gia</button>
-                                    <button class="frame-btn" data-frame="neon-style" id="frame-opt-neon">Neon Party</button>
-                                    <button class="frame-btn" data-frame="vintage-style" id="frame-opt-vintage">Cổ Điển</button>
+                                    <button type="button" class="frame-btn active" data-frame="polaroid-style" id="frame-opt-polaroid">Polaroid</button>
+                                    <button type="button" class="frame-btn" data-frame="gold-style" id="frame-opt-gold">Hoàng Gia</button>
+                                    <button type="button" class="frame-btn" data-frame="neon-style" id="frame-opt-neon">Neon Party</button>
+                                    <button type="button" class="frame-btn" data-frame="vintage-style" id="frame-opt-vintage">Cổ Điển</button>
                                 </div>
                             </div>
 
-                            <!-- Sticker Palette -->
                             <div class="booth-control-group">
-                                <label class="control-label" id="sticker-palette-label">Dán nhãn vui nhộn (chạm để dán):</label>
+                                <label class="control-label" id="sticker-palette-label">Dán huy hiệu (chạm để thêm, kéo để di chuyển):</label>
                                 <div class="stickers-palette">
-                                    <button class="sticker-btn" data-sticker="🎂" title="Bánh kem">🎂</button>
-                                    <button class="sticker-btn" data-sticker="👑" title="Vương miện">👑</button>
-                                    <button class="sticker-btn" data-sticker="🕶️" title="Kính râm">🕶️</button>
-                                    <button class="sticker-btn" data-sticker="🎈" title="Bóng bay">🎈</button>
-                                    <button class="sticker-btn" data-sticker="🎉" title="Pháo giấy">🎉</button>
-                                    <button class="sticker-btn" data-sticker="💖" title="Trái tim">💖</button>
+                                    <button type="button" class="sticker-btn" data-sticker="star" data-symbol="★">★ Star</button>
+                                    <button type="button" class="sticker-btn" data-sticker="crown" data-symbol="♛">♛ Crown</button>
+                                    <button type="button" class="sticker-btn" data-sticker="spark" data-symbol="✦">✦ Spark</button>
+                                    <button type="button" class="sticker-btn" data-sticker="heart" data-symbol="♥">♥ Heart</button>
+                                    <button type="button" class="sticker-btn" data-sticker="ribbon" data-symbol="❖">❖ Crest</button>
+                                    <button type="button" class="sticker-btn" data-sticker="seal" data-symbol="◉">◉ Seal</button>
                                 </div>
                             </div>
 
                             <div class="booth-action-row">
-                                <button class="action-btn action-secondary" id="clear-stickers-btn">
-                                    <span>🧹</span>
+                                <button type="button" class="action-btn action-secondary" id="clear-stickers-btn">
                                     <span id="clear-stickers-text">Xóa nhãn</span>
                                 </button>
-                                <button class="action-btn action-primary" id="save-photo-btn">
-                                    <span>💾</span>
+                                <button type="button" class="action-btn action-primary" id="save-photo-btn">
                                     <span id="save-photo-text">Tải ảnh về máy</span>
                                 </button>
                             </div>
@@ -411,7 +395,7 @@
         <section class="guestbook-section" id="guestbook">
             <div class="container">
                 <div class="section-badge">
-                    <span>💌</span>
+                    <span class="badge-index tabular-nums">04</span>
                     <span id="guestbook-badge-label">Sổ lưu bút online</span>
                 </div>
                 <h2 class="section-title" id="guestbook-title">Bức Tường Lời Chúc Sinh Nhật</h2>
@@ -419,8 +403,7 @@
                     Hãy gửi tặng một lời chúc ngọt ngào để cùng lưu lại dấu ấn cho ngày đặc biệt này nhé!
                 </p>
 
-                <!-- New Wish Input Form -->
-                <div class="guestbook-form-card glass-card" data-animate>
+                <div class="guestbook-form-card arch-frame" data-animate>
                     <form id="new-wish-form">
                         <div class="form-grid">
                             <div class="form-group">
@@ -428,14 +411,14 @@
                                 <input type="text" id="guest-name" placeholder="VD: Bảo Trâm, Hoàng Long..." required maxlength="40">
                             </div>
                             <div class="form-group">
-                                <label id="form-emoji-label">Biểu tượng cảm xúc:</label>
+                                <label id="form-emoji-label">Dấu ấn thiệp:</label>
                                 <div class="emoji-picker-row" id="guest-emoji-picker">
-                                    <button type="button" class="avatar-emoji-btn active" data-emoji="🎂">🎂</button>
-                                    <button type="button" class="avatar-emoji-btn" data-emoji="🎉">🎉</button>
-                                    <button type="button" class="avatar-emoji-btn" data-emoji="🌟">🌟</button>
-                                    <button type="button" class="avatar-emoji-btn" data-emoji="💖">💖</button>
-                                    <button type="button" class="avatar-emoji-btn" data-emoji="🥳">🥳</button>
-                                    <button type="button" class="avatar-emoji-btn" data-emoji="🎁">🎁</button>
+                                    <button type="button" class="avatar-emoji-btn active" data-emoji="✦">✦</button>
+                                    <button type="button" class="avatar-emoji-btn" data-emoji="◈">◈</button>
+                                    <button type="button" class="avatar-emoji-btn" data-emoji="❖">❖</button>
+                                    <button type="button" class="avatar-emoji-btn" data-emoji="★">★</button>
+                                    <button type="button" class="avatar-emoji-btn" data-emoji="♥">♥</button>
+                                    <button type="button" class="avatar-emoji-btn" data-emoji="◉">◉</button>
                                 </div>
                             </div>
                         </div>
@@ -443,47 +426,47 @@
                         <div class="form-group">
                             <label for="guest-msg" id="form-msg-label">Lời chúc sinh nhật:</label>
                             <textarea id="guest-msg" rows="3" placeholder="Viết những lời chúc chân thành, vui nhộn hoặc ấm áp nhất tại đây..." required maxlength="300"></textarea>
-                            <div class="char-count"><span id="current-char">0</span>/300</div>
+                            <div class="char-count tabular-nums"><span id="current-char">0</span>/300</div>
                         </div>
 
                         <div class="form-footer-row">
                             <div class="theme-color-select">
                                 <span class="theme-label" id="theme-color-label">Màu thiệp:</span>
                                 <div class="color-options" id="wish-color-options">
-                                    <button type="button" class="color-dot color-rose active" data-color="rose" title="Hồng Rose"></button>
-                                    <button type="button" class="color-dot color-violet" data-color="violet" title="Tím Galaxy"></button>
-                                    <button type="button" class="color-dot color-sunset" data-color="sunset" title="Cam Hoàng Hôn"></button>
-                                    <button type="button" class="color-dot color-ocean" data-color="ocean" title="Xanh Đại Dương"></button>
-                                    <button type="button" class="color-dot color-emerald" data-color="emerald" title="Xanh Ngọc"></button>
+                                    <button type="button" class="color-dot color-rose active" data-color="rose" title="Rose"></button>
+                                    <button type="button" class="color-dot color-violet" data-color="violet" title="Violet"></button>
+                                    <button type="button" class="color-dot color-sunset" data-color="sunset" title="Sunset"></button>
+                                    <button type="button" class="color-dot color-ocean" data-color="ocean" title="Ocean"></button>
+                                    <button type="button" class="color-dot color-emerald" data-color="emerald" title="Emerald"></button>
                                 </div>
                             </div>
 
                             <button type="submit" class="action-btn action-primary" id="submit-wish-btn">
-                                <span>🚀</span>
                                 <span id="submit-wish-text">Gửi lời chúc ngay</span>
                             </button>
                         </div>
                     </form>
                 </div>
 
-                <!-- Wishes Wall Grid Container -->
-                <div class="wishes-wall-grid" id="wishes-wall-grid">
-                    <!-- Populated dynamically via JS with localStorage persistence -->
-                </div>
+                <div class="wishes-wall-grid" id="wishes-wall-grid"></div>
             </div>
         </section>
 
         <!-- Interactive Celebration Music & Sound Studio -->
         <section class="music-section" id="music">
             <div class="container">
-                <div class="music-card glass-card" data-animate>
+                <div class="music-card arch-frame" data-animate>
+                    <span class="corner-mark cm-tl" aria-hidden="true"></span>
+                    <span class="corner-mark cm-tr" aria-hidden="true"></span>
+                    <span class="corner-mark cm-bl" aria-hidden="true"></span>
+                    <span class="corner-mark cm-br" aria-hidden="true"></span>
+
                     <div class="section-badge">
-                        <span>🎶</span>
+                        <span class="badge-index tabular-nums">05</span>
                         <span id="music-badge-label">Giai điệu sinh nhật</span>
                     </div>
-                    <h2 class="section-title" id="music-title">Studio Âm Nhạc & Tiệc Tùng</h2>
+                    <h2 class="section-title" id="music-title">Studio Âm Nhạc &amp; Tiệc Tùng</h2>
 
-                    <!-- 18-bar Animated Rhythm Equalizer Visualizer -->
                     <div class="music-visualizer" id="musicVisualizer" aria-hidden="true">
                         <div class="bar" style="--i:1"></div>
                         <div class="bar" style="--i:2"></div>
@@ -505,42 +488,38 @@
                         <div class="bar" style="--i:18"></div>
                     </div>
 
-                    <!-- Track Selection Dropdown / Buttons -->
                     <div class="track-selector-wrapper">
                         <label for="track-select" id="track-select-label">Giai điệu biểu diễn:</label>
                         <select id="track-select" class="track-dropdown">
-                            <option value="classic">🎵 1. Hộp Nhạc & Tiếng Chuông (Classic Music Box)</option>
-                            <option value="jazz">🎷 2. Giai Điệu Vui Nhộn Ragtime (Lively Jazz)</option>
-                            <option value="fanfare">🎺 3. Khúc Hoan Ca Hoàng Gia (Royal Fanfare)</option>
+                            <option value="classic">01 · Classic Music Box &amp; Chimes</option>
+                            <option value="jazz">02 · Lively Celebration Ragtime (Jazz)</option>
+                            <option value="fanfare">03 · Royal Celebration Fanfare</option>
                         </select>
                     </div>
 
-                    <!-- Play / Pause Main Controller -->
                     <div class="music-controls-row">
-                        <button class="music-btn" id="musicBtn" aria-label="Phát hoặc dừng nhạc">
-                            <span class="music-icon" id="music-play-icon">▶️</span>
+                        <button type="button" class="music-btn" id="musicBtn" aria-label="Phát hoặc dừng nhạc">
                             <span id="music-btn-text">Phát nhạc mừng sinh nhật</span>
                         </button>
                     </div>
 
-                    <!-- SFX Soundboard Pad -->
                     <div class="sfx-board-wrapper">
                         <h4 class="sfx-board-heading" id="sfx-board-heading">Bàn Phím Tiếng Động Tiệc Tùng:</h4>
                         <div class="sfx-buttons-grid">
-                            <button class="sfx-pad-btn" id="sfx-btn-horn">
-                                <span class="sfx-icon">🎺</span>
+                            <button type="button" class="sfx-pad-btn" id="sfx-btn-horn">
+                                <span class="sfx-code tabular-nums">01</span>
                                 <span class="sfx-label" id="sfx-label-horn">Kèn tiệc</span>
                             </button>
-                            <button class="sfx-pad-btn" id="sfx-btn-pop">
-                                <span class="sfx-icon">🎈</span>
+                            <button type="button" class="sfx-pad-btn" id="sfx-btn-pop">
+                                <span class="sfx-code tabular-nums">02</span>
                                 <span class="sfx-label" id="sfx-label-pop">Nổ bóng</span>
                             </button>
-                            <button class="sfx-pad-btn" id="sfx-btn-cheers">
-                                <span class="sfx-icon">👏</span>
-                                <span class="sfx-label" id="sfx-label-cheers">Vỗ tay & reo hò</span>
+                            <button type="button" class="sfx-pad-btn" id="sfx-btn-cheers">
+                                <span class="sfx-code tabular-nums">03</span>
+                                <span class="sfx-label" id="sfx-label-cheers">Vỗ tay &amp; reo hò</span>
                             </button>
-                            <button class="sfx-pad-btn" id="sfx-btn-chimes">
-                                <span class="sfx-icon">✨</span>
+                            <button type="button" class="sfx-pad-btn" id="sfx-btn-chimes">
+                                <span class="sfx-code tabular-nums">04</span>
                                 <span class="sfx-label" id="sfx-label-chimes">Chuông phép thuật</span>
                             </button>
                         </div>
@@ -553,33 +532,35 @@
         <footer class="footer">
             <div class="container">
                 <div class="footer-celebrate-strip">
-                    <button class="action-btn action-accent" id="celebrate-footer-btn">
-                        <span>🎆</span>
+                    <button type="button" class="action-btn action-accent" id="celebrate-footer-btn">
                         <span id="footer-fireworks-btn-label">Bắn pháo hoa rực rỡ!</span>
                     </button>
                 </div>
                 <p class="footer-text" id="footer-text">
-                    Tạo với trọn vẹn 💖 và niềm vui mừng sinh nhật
+                    Chế tác với niềm vui mừng sinh nhật và chuẩn mực Web hiện đại
                 </p>
-                <div class="footer-emojis" aria-hidden="true">
-                    🎂 🎈 🎉 🎁 🌟 💝 🎊 🥳 🍰 🎆
+                <div class="footer-links">
+                    <a href="../index.html">← Museum Hall</a>
+                    <a href="../Day%20Night%20Website/index.html">ClockTime33</a>
+                    <a href="../game-2048.html">2048 Live</a>
+                    <a href="../credits.html">Credits</a>
                 </div>
                 <p class="footer-subtext">
-                    Daily Websites Project © 2026. Made with Vanilla Modern Web & Web Audio API.
+                    Daily_Websites Project © 2026 · Vanilla HTML · CSS · WebAudio API
                 </p>
             </div>
         </footer>
     </main>
 
-    <!-- Personalize Modal Drawer -->
-    <div class="modal-overlay" id="personalizer-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-card glass-card">
+    <!-- Native Top-Layer Personalizer <dialog> -->
+    <dialog class="birthday-dialog" id="personalizer-modal" closedby="any" aria-labelledby="modal-title">
+        <div class="modal-card">
             <div class="modal-header">
                 <div class="modal-title-group">
-                    <span class="modal-icon">✨</span>
-                    <h3 id="modal-title">Tạo Thiệp Sinh Nhật Tặng Bạn Bè</h3>
+                    <span class="modal-kicker">CARD STUDIO</span>
+                    <h1 id="modal-title">Tạo Thiệp Sinh Nhật Tặng Bạn Bè</h1>
                 </div>
-                <button class="modal-close-btn" id="close-modal-btn" aria-label="Đóng cửa sổ">✕</button>
+                <button type="button" class="modal-close-btn" id="close-modal-btn" aria-label="Đóng cửa sổ">×</button>
             </div>
 
             <div class="modal-body">
@@ -589,7 +570,7 @@
 
                 <div class="modal-form-group">
                     <label for="custom-recipient-name" id="label-recipient-name">Tên người nhận:</label>
-                    <input type="text" id="custom-recipient-name" placeholder="VD: Thảo Vy, Minh Khang..." maxlength="40">
+                    <input type="text" id="custom-recipient-name" placeholder="VD: Thảo Vy, Minh Khang..." maxlength="40" autofocus>
                 </div>
 
                 <div class="modal-form-row">
@@ -606,10 +587,10 @@
                 <div class="modal-form-group">
                     <label id="label-presets">Chọn mẫu lời chúc nhanh:</label>
                     <div class="preset-wishes-pills" id="preset-wishes">
-                        <button type="button" class="preset-pill" data-preset="warm" id="preset-btn-warm">🥰 Ấm áp</button>
-                        <button type="button" class="preset-pill" data-preset="funny" id="preset-btn-funny">😂 Hài hước</button>
-                        <button type="button" class="preset-pill" data-preset="inspirational" id="preset-btn-inspire">🚀 Truyền cảm hứng</button>
-                        <button type="button" class="preset-pill" data-preset="romantic" id="preset-btn-romantic">💖 Lãng mạn</button>
+                        <button type="button" class="preset-pill" data-preset="warm" id="preset-btn-warm">Ấm áp</button>
+                        <button type="button" class="preset-pill" data-preset="funny" id="preset-btn-funny">Hài hước</button>
+                        <button type="button" class="preset-pill" data-preset="inspirational" id="preset-btn-inspire">Truyền cảm hứng</button>
+                        <button type="button" class="preset-pill" data-preset="romantic" id="preset-btn-romantic">Lãng mạn</button>
                     </div>
                 </div>
 
@@ -618,13 +599,11 @@
                     <textarea id="custom-wish-message" rows="3" placeholder="Nhập lời chúc riêng hoặc chọn mẫu phía trên..."></textarea>
                 </div>
 
-                <!-- Generated Link Output Box -->
                 <div class="share-link-box" id="share-link-box">
                     <label for="generated-share-link" id="label-share-link">Đường dẫn chia sẻ thiệp:</label>
                     <div class="link-input-group">
                         <input type="text" id="generated-share-link" readonly value="">
-                        <button class="copy-btn" id="copy-link-btn">
-                            <span id="copy-btn-icon">📋</span>
+                        <button type="button" class="copy-btn" id="copy-link-btn">
                             <span id="copy-btn-text">Sao chép</span>
                         </button>
                     </div>
@@ -632,22 +611,18 @@
             </div>
 
             <div class="modal-footer">
-                <button class="action-btn action-secondary" id="preview-card-btn">
-                    <span>👁️</span>
+                <button type="button" class="action-btn action-secondary" id="preview-card-btn">
                     <span id="preview-btn-text">Xem trước ngay</span>
                 </button>
-                <button class="action-btn action-primary" id="copy-and-share-btn">
-                    <span>🔗</span>
-                    <span id="copy-share-btn-text">Sao chép & Gửi tặng</span>
+                <button type="button" class="action-btn action-primary" id="copy-and-share-btn">
+                    <span id="copy-share-btn-text">Sao chép &amp; Gửi tặng</span>
                 </button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <!-- Floating Toast Notification System -->
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-    <!-- Main JavaScript Logic -->
     <script src="script.js"></script>
 </body>
 </html>

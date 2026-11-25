@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Credits &amp; AUG Identity — Daily_Websites</title>
+    <meta name="description" content="Creator Credits for Henry (@NguyenHao1312) and the AUG Emblem Philosophy (Athenia, Ultima, Genema) behind Daily_Websites.">
+    <meta name="theme-color" content="#121110">
+
+    <link rel="icon" type="image/jpeg" href="./assets/aug-logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="exhibition.css">
+    <link rel="manifest" href="manifest.json">
+    <script src="security-guard.js" defer></script>
+    <script src="exhibition.js" defer></script>
+</head>
+<body data-page="credits">
+    <a href="#credits-main" class="skip-link" data-i18n="skip_link">Skip to main Credits</a>
+
+    <div class="museum-float-stage" aria-hidden="true">
+        <span class="float-block fb-1"></span>
+        <span class="float-block fb-2"></span>
+        <span class="float-block fb-3"></span>
+        <span class="float-block fb-4"></span>
+        <span class="float-block fb-5"></span>
+        <span class="float-block fb-6"></span>
+        <span class="float-block fb-7"></span>
+    </div>
+
+    <div id="museum-progress" class="museum-progress" aria-hidden="true"></div>
+
+    <!-- ==================== ARCHITECTURAL HEADER ==================== -->
+    <header class="museum-header" id="museum-header">
+        <div class="header-inner">
+            <a href="./index.html" class="museum-brand">
+                <span class="brand-emblem">
+                    <img src="./assets/aug-logo.jpg" alt="AUG Emblem">
+                </span>
+                <span class="brand-titles">
+                    <span class="brand-main">DAILY_WEBSITES</span>
+                    <span class="brand-sub" data-i18n="brand_sub">AUG · FRONTEND ART MUSEUM</span>
+                </span>
+            </a>
+
+            <nav class="museum-nav" aria-label="Museum Wings">
+                <a href="./index.html#exhibition-hall" class="nav-link" data-i18n="nav_hall">Exhibition Hall</a>
+                <a href="./Day%20Night%20Website/index.html" class="nav-link" data-i18n="nav_daynight">Day Night</a>
+                <a href="./Happy%20Birthday%20Website/index.html" class="nav-link" data-i18n="nav_birthday">Happy Birthday</a>
+                <a href="./game-2048.html" class="nav-link" data-i18n="nav_game">2048 Live</a>
+                <a href="./credits.html" class="nav-link is-active" data-i18n="nav_credits">Credits</a>
+            </nav>
+
+            <div class="header-controls">
+                <div class="telemetry-pill" data-i18n-title="fps_title" title="Live Compositor Frame Rate">
+                    <span class="telemetry-dot" id="fps-dot" aria-hidden="true"></span>
+                    <span id="fps-readout" class="tabular-nums">60 FPS · 16.7ms</span>
+                </div>
+
+                <button type="button" class="ctrl-btn" id="motion-toggle-btn">
+                    <span class="ctrl-indicator" aria-hidden="true"></span>
+                    <span id="motion-toggle-label" data-i18n="btn_pause_motion">Pause motion</span>
+                </button>
+
+                <button type="button" class="icon-ctrl-btn" id="theme-toggle-btn" data-i18n-title="theme_title" title="Toggle Nocturne / Daylight lighting" aria-label="Toggle gallery lighting">
+                    <svg class="ui-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="ui-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="credits-main">
+        <!-- ==================== CREATOR SPOTLIGHT SHOWCASE ==================== -->
+        <section class="wing-section">
+            <div class="container">
+                <div class="spotlight-table scroll-sync">
+                    <div class="exhibit-spotlight" aria-hidden="true"></div>
+                    <div class="credits-hero-card spotlight-frame elevatable-card">
+                        <div class="aug-medallion">
+                            <img src="./assets/aug-logo.jpg" alt="AUG Personal Emblem">
+                        </div>
+                        <div>
+                            <span class="wing-eyebrow" data-i18n="credits_kicker">CREATOR &amp; IDENTITY · FINAL GALLERY</span>
+                            <h1 class="hero-title" id="credits-hero-title">Henry — Architect of <em>Daily_Websites</em></h1>
+                            <p class="hero-lead" data-i18n="credits_bio">
+                                Creator of the Daily_Websites collection and Frontend Art &amp; Kinetic Museum. Every project blends architectural discipline, tactile interaction, and resilient web craftsmanship under the AUG emblem.
+                            </p>
+                            <div class="hero-actions">
+                                <a href="https://github.com/NguyenHao1312" target="_blank" rel="noopener noreferrer" class="btn-primary">
+                                    <span data-i18n="credits_github_btn">Visit GitHub (@NguyenHao1312)</span>
+                                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M7 17 17 7"></path>
+                                        <path d="M7 7h10v10"></path>
+                                    </svg>
+                                </a>
+                                <a href="./game-2048.html" class="btn-ghost" data-i18n="credits_play_btn">Open 2048 Premium</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== THE AUG TRIAD PHILOSOPHY ==================== -->
+        <section class="wing-section">
+            <div class="container">
+                <header class="wing-header scroll-sync">
+                    <div class="wing-heading-group">
+                        <span class="wing-eyebrow" data-i18n="triad_eyebrow">PERSONAL EMBLEM PHILOSOPHY</span>
+                        <h2 class="wing-title" id="triad-heading">The <em>AUG</em> Triad — Compassion, Breakthrough &amp; Chaos</h2>
+                    </div>
+                </header>
+
+                <div class="philosophy-grid">
+                    <article class="philosophy-card elevatable-card scroll-sync" data-triad="athenia">
+                        <span class="philosophy-letter">A</span>
+                        <h3 data-i18n="triad_a_title">Athenia — Compassion &amp; Tolerance</h3>
+                        <p data-i18n="triad_a_desc">
+                            Warm champagne-gold protective arcs cradling the center. Represents empathy, calm clarity, accessible user care, and patient craftsmanship in every detail.
+                        </p>
+                    </article>
+
+                    <article class="philosophy-card elevatable-card scroll-sync" data-triad="ultima">
+                        <span class="philosophy-letter">U</span>
+                        <h3 data-i18n="triad_u_title">Ultima — Breakthrough &amp; Growth</h3>
+                        <p data-i18n="triad_u_desc">
+                            The ascending central spire and diagonal arrow breaking beyond the outer circle. Symbolizes continuous evolution, 60FPS technical mastery, and pushing boundaries.
+                        </p>
+                    </article>
+
+                    <article class="philosophy-card elevatable-card scroll-sync" data-triad="genema">
+                        <span class="philosophy-letter">G</span>
+                        <h3 data-i18n="triad_g_title">Genema — Ruthlessness &amp; Chaos</h3>
+                        <p data-i18n="triad_g_desc">
+                            Razor-sharp fractured crimson and obsidian shards on the right flank. Embodies decisive execution, fearless contrast, and strict defense against tampering or mediocrity.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== EXHIBITION COLOPHON TABLE ==================== -->
+        <section class="wing-section manifesto-section">
+            <div class="container">
+                <header class="wing-header scroll-sync">
+                    <div class="wing-heading-group">
+                        <span class="wing-eyebrow" data-i18n="credits_table_eyebrow">EXHIBITION COLOPHON &amp; CREDITS</span>
+                        <h2 class="wing-title" data-i18n="credits_table_title">Works, Creator &amp; Licensing</h2>
+                    </div>
+                </header>
+
+                <div class="spotlight-table scroll-sync">
+                    <div class="exhibit-spotlight" aria-hidden="true"></div>
+                    <div class="records-panel spotlight-frame" style="width:100%;">
+                        <div class="leaderboard-wrap">
+                            <table class="museum-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="col_work">Component / Work</th>
+                                        <th data-i18n="col_role">Role &amp; Craft</th>
+                                        <th data-i18n="col_tech">Stack &amp; Architecture</th>
+                                        <th data-i18n="col_license">Attribution</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>AUG Personal Emblem &amp; Direction</strong></td>
+                                        <td>Creator &amp; Art Director</td>
+                                        <td>Athenia · Ultima · Genema Monogram</td>
+                                        <td>Henry (@NguyenHao1312)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Frontend Art &amp; Kinetic Museum</strong></td>
+                                        <td>Exhibition Hall, Scroll Sync, Spotlights</td>
+                                        <td>HTML5 · OKLCH CSS · Scroll-Driven View() · Vanilla JS</td>
+                                        <td>MIT License · © 2026 Henry</td>
+                                    </tr>
+                                    <tr>
+                                        <td><a href="./Day%20Night%20Website/index.html" class="colophon-link"><strong>ClockTime33 — Day Night Website</strong></a></td>
+                                        <td>Celestial Workspace &amp; Lofi Synth</td>
+                                        <td>Offscreen Canvas Sprites · 1Hz Clock · WebAudio</td>
+                                        <td><a href="https://clock-time-33.netlify.app/" target="_blank" rel="noopener noreferrer" class="colophon-link">clock-time-33.netlify.app ↗</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td><a href="./Happy%20Birthday%20Website/index.html" class="colophon-link"><strong>Birthday Magic — Happy Birthday</strong></a></td>
+                                        <td>3D Stage, Mic Candles &amp; Photo Studio</td>
+                                        <td>3D CSS · Delta-Time Canvas · 6-Language i18n</td>
+                                        <td><a href="https://happy-birthday-1305.netlify.app/" target="_blank" rel="noopener noreferrer" class="colophon-link">happy-birthday-1305.netlify.app ↗</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>2048 Premium Live</strong></td>
+                                        <td>4-Theme Lounge &amp; Cross-User Sync</td>
+                                        <td>Vanilla JS · Netlify Functions · @netlify/blobs</td>
+                                        <td>Global Rate-Limited Sync</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="museum-toast-container" id="museum-toast-container" aria-live="polite"></div>
+
+    <footer class="museum-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="./assets/aug-logo.jpg" alt="AUG Emblem" class="footer-logo">
+                <div class="footer-col">
+                    <strong>DAILY_WEBSITES — Creator Credits (Henry)</strong>
+                    <p data-i18n="footer_note">Pure static HTML · CSS · JS exhibition curated by Henry · Nocturne &amp; Daylight lighting modes.</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="./index.html" data-i18n="nav_hall">Exhibition Hall</a>
+                <a href="./Day%20Night%20Website/index.html" data-i18n="nav_daynight">Day Night</a>
+                <a href="./Happy%20Birthday%20Website/index.html" data-i18n="nav_birthday">Happy Birthday</a>
+                <a href="./game-2048.html" data-i18n="nav_game">2048 Live</a>
+                <a href="https://github.com/NguyenHao1312" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="#credits-main" data-i18n="footer_top">Back to top</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
