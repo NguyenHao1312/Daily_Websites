@@ -91,6 +91,7 @@
       nav_atelier: 'Motion Atelier',
       nav_game: '2048 Live',
       nav_credits: 'Credits',
+      nav_tutorial: 'Tutorial',
       fps_title: 'Live Compositor Frame Rate',
       theme_title: 'Toggle Nocturne / Daylight lighting',
       btn_pause_motion: 'Pause motion',
@@ -300,13 +301,7 @@
 
   function buildDioramaScene(item) {
     const scene = document.createElement('div');
-    const isAtmo = item.category === 'atmosphere' || item.slug === 'day-night-website';
-    const isCeleb = item.category === 'celebration' || item.slug === 'happy-birthday-website';
-    scene.className = isAtmo
-      ? 'diorama-scene diorama-celestial'
-      : isCeleb
-        ? 'diorama-scene diorama-celebration'
-        : 'diorama-scene diorama-custom';
+    scene.className = 'diorama-scene diorama-mystery';
 
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 360 200');
@@ -314,61 +309,27 @@
     svg.setAttribute('aria-hidden', 'true');
     svg.classList.add('diorama-svg');
 
-    if (isAtmo) {
-      [
-        ['circle', { cx: '180', cy: '100', r: '72', stroke: 'currentColor', 'stroke-opacity': '0.22', 'stroke-width': '1' }],
-        ['circle', { cx: '180', cy: '100', r: '52', stroke: 'currentColor', 'stroke-opacity': '0.35', 'stroke-width': '1', 'stroke-dasharray': '3 4' }],
-        ['circle', { cx: '128', cy: '68', r: '14', stroke: 'currentColor', 'stroke-width': '1.5' }],
-        ['path', { d: 'M232 60a16 16 0 1 0 18 22 13 13 0 1 1-18-22z', stroke: 'currentColor', 'stroke-width': '1.5' }],
-        ['path', { d: 'M36 154 Q180 124 324 154', stroke: 'currentColor', 'stroke-opacity': '0.4', 'stroke-width': '1.2' }]
-      ].forEach(([tag, attrs]) => {
-        const el = document.createElementNS(SVG_NS, tag);
-        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-        svg.appendChild(el);
-      });
-      scene.appendChild(svg);
+    [
+      ['rect', { x: '76', y: '34', width: '208', height: '132', stroke: 'currentColor', 'stroke-opacity': '0.28', 'stroke-width': '1' }],
+      ['circle', { cx: '180', cy: '100', r: '62', stroke: 'currentColor', 'stroke-opacity': '0.35', 'stroke-width': '1', 'stroke-dasharray': '3 4' }],
+      ['circle', { cx: '180', cy: '100', r: '44', stroke: 'currentColor', 'stroke-opacity': '0.2', 'stroke-width': '1' }]
+    ].forEach(([tag, attrs]) => {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      svg.appendChild(el);
+    });
+    scene.appendChild(svg);
 
-      const clock = document.createElement('div');
-      clock.className = 'diorama-clock tabular-nums';
-      clock.setAttribute('data-live-clock', 'true');
-      clock.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
-      scene.appendChild(clock);
-    } else if (isCeleb) {
-      [
-        ['rect', { x: '112', y: '122', width: '136', height: '36', rx: '3', stroke: 'currentColor', 'stroke-width': '1.5' }],
-        ['rect', { x: '132', y: '92', width: '96', height: '30', rx: '3', stroke: 'currentColor', 'stroke-width': '1.5' }],
-        ['path', { d: 'M160 92V74M180 92V70M200 92V74', stroke: 'currentColor', 'stroke-width': '1.5' }],
-        ['path', { d: 'M160 68c2-5 4-5 0-10c-4 5-2 5 0 10zM180 64c2-5 4-5 0-10c-4 5-2 5 0 10zM200 68c2-5 4-5 0-10c-4 5-2 5 0 10z', stroke: 'currentColor', 'stroke-width': '1.3' }],
-        ['circle', { cx: '84', cy: '54', r: '18', stroke: 'currentColor', 'stroke-opacity': '0.3', 'stroke-dasharray': '2 4' }],
-        ['circle', { cx: '278', cy: '64', r: '22', stroke: 'currentColor', 'stroke-opacity': '0.3', 'stroke-dasharray': '2 4' }]
-      ].forEach(([tag, attrs]) => {
-        const el = document.createElementNS(SVG_NS, tag);
-        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-        svg.appendChild(el);
-      });
-      scene.appendChild(svg);
+    const qMark = document.createElement('span');
+    qMark.className = 'diorama-question-mark';
+    qMark.setAttribute('aria-hidden', 'true');
+    qMark.textContent = '?';
+    scene.appendChild(qMark);
 
-      const cap = document.createElement('div');
-      cap.className = 'diorama-caption';
-      cap.textContent = '3D SCULPTURAL CAKE · 6 LANG';
-      scene.appendChild(cap);
-    } else {
-      [
-        ['rect', { x: '78', y: '42', width: '204', height: '116', stroke: 'currentColor', 'stroke-width': '1.4' }],
-        ['rect', { x: '96', y: '58', width: '168', height: '84', stroke: 'currentColor', 'stroke-opacity': '0.42', 'stroke-dasharray': '4 4' }],
-        ['path', { d: 'M78 42L282 158M282 42L78 158', stroke: 'currentColor', 'stroke-opacity': '0.22' }]
-      ].forEach(([tag, attrs]) => {
-        const el = document.createElementNS(SVG_NS, tag);
-        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-        svg.appendChild(el);
-      });
-      scene.appendChild(svg);
-
-      const cap = document.createElement('div');
-      cap.className = 'diorama-caption';
-      cap.textContent = (item.folderPath || 'CUSTOM WORK').toUpperCase();
-      scene.appendChild(cap);
-    }
+    const cap = document.createElement('div');
+    cap.className = 'diorama-caption tabular-nums';
+    cap.textContent = `EXHIBIT NO. ${item.catalogNo} · MYSTERY PREVIEW`;
+    scene.appendChild(cap);
 
     return scene;
   }
@@ -1045,13 +1006,15 @@
     });
     startFps();
 
-    setInterval(() => {
+    const updateLiveClocks = () => {
       if (document.hidden) return;
       const clocks = document.querySelectorAll('[data-live-clock="true"]');
       if (clocks.length === 0) return;
       const nowStr = new Date().toLocaleTimeString('en-GB', { hour12: false });
       clocks.forEach((el) => { el.textContent = nowStr; });
-    }, 1000);
+    };
+    updateLiveClocks();
+    setInterval(updateLiveClocks, 1000);
   }
 
   function observeDynamicElements(root = document) {
@@ -1254,6 +1217,302 @@
     }
   });
 
+  /* --------------------------------------------------------------------------
+     6. 5-Step Cross-Page Interactive Tutorial (Interaction Lock & Phone Tap)
+     -------------------------------------------------------------------------- */
+  const TUTORIAL_DONE_KEY = 'aug_museum_tutorial_v1';
+  const TUTORIAL_STEP_KEY = 'aug_museum_tutorial_step';
+  const TUTORIAL_STEPS = [
+    {
+      step: 1,
+      page: 'index',
+      target: '#hero',
+      title: 'Step 1/5 · Welcome to Daily_Websites Museum',
+      body: 'Welcome to our Frontend Art & Kinetic Museum — an architectural showcase uniting visual craft, 60–120FPS motion, and interactive web projects.'
+    },
+    {
+      step: 2,
+      page: 'index',
+      target: '#exhibition-hall',
+      title: 'Step 2/5 · Exhibited Projects & Topics',
+      body: 'Explore the pedestal hall featuring Day Night Cycle (ClockTime33) and Happy Birthday (Birthday Magic). Open Live Preview inside any vitrine.'
+    },
+    {
+      step: 3,
+      page: 'index',
+      target: '#motion-atelier',
+      extraTarget: '#curatorial-manifesto',
+      title: 'Step 3/5 · Museum System Architecture (Wings 3 & 4)',
+      body: 'Discover the 60FPS Kinetic Choreography Lab (Wing 3) and our Netlify Static + Blobs & Security Guard foundation (Wing 4).'
+    },
+    {
+      step: 4,
+      page: 'game-2048',
+      target: '#game-cabinet',
+      title: 'Step 4/5 · 2048 Premium Live Pavilion',
+      body: 'Try 2048 Premium Live with 4 switchable themes, Undo history, WebAudio SFX, and cross-user leaderboard sync powered by Netlify Blobs.'
+    },
+    {
+      step: 5,
+      page: 'index',
+      target: '#hero',
+      title: 'Step 5/5 · Enjoy Your Museum Journey!',
+      body: 'Thank you for taking the tour! You can revisit this Tutorial anytime from the top horizontal bar. Have a wonderful visit!'
+    }
+  ];
+
+  function initMuseumTutorial() {
+    let activeStepIdx = -1;
+    let backdropEl = null;
+    let cardEl = null;
+    let skipBtnEl = null;
+    let guardAttached = false;
+
+    const currentPageType = () => {
+      const p = document.body.getAttribute('data-page');
+      if (p === 'game-2048') return 'game-2048';
+      if (p === 'credits') return 'credits';
+      return 'index';
+    };
+
+    const isPhoneContext = () => window.innerWidth <= 720 || window.matchMedia('(pointer: coarse)').matches;
+
+    function clearHighlights() {
+      document.querySelectorAll('.tutorial-spotlight-target').forEach((el) => {
+        el.classList.remove('tutorial-spotlight-target');
+      });
+    }
+
+    function teardownUiAndLocks() {
+      activeStepIdx = -1;
+      delete document.documentElement.dataset.tutorialActive;
+      clearHighlights();
+      if (backdropEl) backdropEl.hidden = true;
+      detachGuards();
+    }
+
+    function handleCapturePointerOrMouse(e) {
+      if (activeStepIdx < 0) return;
+      if (skipBtnEl && e.target.closest?.('#tutorial-skip-btn')) return;
+      if (isPhoneContext() || e.target.closest?.('#museum-tutorial-card')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+
+    function handleCaptureClick(e) {
+      if (activeStepIdx < 0) return;
+      if (e.target.closest?.('#tutorial-skip-btn')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        skipTutorial();
+        return;
+      }
+      if (isPhoneContext() || e.target.closest?.('#museum-tutorial-card')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        nextStep();
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+
+    function handleCaptureKeydown(e) {
+      if (activeStepIdx < 0) return;
+      if (e.key === 'e' || e.key === 'E') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        nextStep();
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        skipTutorial();
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+
+    function attachGuards() {
+      if (guardAttached) return;
+      guardAttached = true;
+      document.addEventListener('pointerdown', handleCapturePointerOrMouse, true);
+      document.addEventListener('mousedown', handleCapturePointerOrMouse, true);
+      document.addEventListener('touchstart', handleCapturePointerOrMouse, true);
+      document.addEventListener('click', handleCaptureClick, true);
+      document.addEventListener('keydown', handleCaptureKeydown, true);
+    }
+
+    function detachGuards() {
+      if (!guardAttached) return;
+      guardAttached = false;
+      document.removeEventListener('pointerdown', handleCapturePointerOrMouse, true);
+      document.removeEventListener('mousedown', handleCapturePointerOrMouse, true);
+      document.removeEventListener('touchstart', handleCapturePointerOrMouse, true);
+      document.removeEventListener('click', handleCaptureClick, true);
+      document.removeEventListener('keydown', handleCaptureKeydown, true);
+    }
+
+    function ensureOverlayDom() {
+      if (backdropEl) return;
+      backdropEl = document.createElement('div');
+      backdropEl.id = 'museum-tutorial-backdrop';
+      backdropEl.className = 'museum-tutorial-backdrop';
+      backdropEl.hidden = true;
+      backdropEl.setAttribute('role', 'dialog');
+      backdropEl.setAttribute('aria-modal', 'true');
+      backdropEl.setAttribute('aria-labelledby', 'tutorial-step-title');
+
+      cardEl = document.createElement('div');
+      cardEl.id = 'museum-tutorial-card';
+      cardEl.className = 'museum-tutorial-card';
+
+      const head = document.createElement('div');
+      head.className = 'tutorial-card-head';
+
+      const badge = document.createElement('span');
+      badge.id = 'tutorial-step-badge';
+      badge.className = 'tutorial-step-badge tabular-nums';
+
+      skipBtnEl = document.createElement('button');
+      skipBtnEl.type = 'button';
+      skipBtnEl.id = 'tutorial-skip-btn';
+      skipBtnEl.className = 'tutorial-skip-btn';
+      skipBtnEl.textContent = 'Skip Tutorial';
+
+      head.append(badge, skipBtnEl);
+
+      const title = document.createElement('h2');
+      title.id = 'tutorial-step-title';
+      title.className = 'tutorial-title';
+
+      const body = document.createElement('p');
+      body.id = 'tutorial-step-body';
+      body.className = 'tutorial-body';
+
+      const footer = document.createElement('div');
+      footer.className = 'tutorial-card-footer';
+
+      const hint = document.createElement('span');
+      hint.id = 'tutorial-next-hint';
+      hint.className = 'tutorial-next-hint';
+
+      footer.appendChild(hint);
+      cardEl.append(head, title, body, footer);
+      backdropEl.appendChild(cardEl);
+      document.body.appendChild(backdropEl);
+    }
+
+    function renderStep(idx) {
+      const def = TUTORIAL_STEPS[idx];
+      if (!def) {
+        finishTutorial();
+        return;
+      }
+
+      if (def.page !== currentPageType()) {
+        try { sessionStorage.setItem(TUTORIAL_STEP_KEY, String(def.step)); } catch {}
+        window.location.href = def.page === 'game-2048' ? './game-2048.html' : './index.html';
+        return;
+      }
+
+      ensureOverlayDom();
+      activeStepIdx = idx;
+      try { sessionStorage.setItem(TUTORIAL_STEP_KEY, String(def.step)); } catch {}
+      document.documentElement.dataset.tutorialActive = 'true';
+
+      clearHighlights();
+      const targetEl = document.querySelector(def.target);
+      if (targetEl) {
+        targetEl.classList.add('tutorial-spotlight-target');
+        const paused = document.documentElement.getAttribute('data-motion') === 'paused';
+        targetEl.scrollIntoView({ behavior: paused ? 'auto' : 'smooth', block: 'center' });
+      }
+      if (def.extraTarget) {
+        document.querySelector(def.extraTarget)?.classList.add('tutorial-spotlight-target');
+      }
+
+      document.getElementById('tutorial-step-badge').textContent = `TUTORIAL · STEP ${def.step} OF 5`;
+      document.getElementById('tutorial-step-title').textContent = def.title;
+      document.getElementById('tutorial-step-body').textContent = def.body;
+      document.getElementById('tutorial-next-hint').textContent = isPhoneContext()
+        ? (def.step === 5 ? 'Tap anywhere to finish' : 'Tap anywhere to continue →')
+        : (def.step === 5 ? 'Press E or click card to finish' : 'Press E or click card to continue →');
+
+      backdropEl.hidden = false;
+      attachGuards();
+    }
+
+    function startTutorial() {
+      try { sessionStorage.setItem(TUTORIAL_STEP_KEY, '1'); } catch {}
+      if (currentPageType() !== 'index') {
+        window.location.href = './index.html';
+        return;
+      }
+      renderStep(0);
+    }
+
+    function nextStep() {
+      if (activeStepIdx < 0) return;
+      const nextIdx = activeStepIdx + 1;
+      if (nextIdx >= TUTORIAL_STEPS.length) {
+        finishTutorial();
+      } else {
+        renderStep(nextIdx);
+      }
+    }
+
+    function finishTutorial() {
+      try {
+        localStorage.setItem(TUTORIAL_DONE_KEY, 'completed');
+        sessionStorage.removeItem(TUTORIAL_STEP_KEY);
+      } catch {}
+      teardownUiAndLocks();
+    }
+
+    function skipTutorial() {
+      try {
+        localStorage.setItem(TUTORIAL_DONE_KEY, 'skipped');
+        sessionStorage.removeItem(TUTORIAL_STEP_KEY);
+      } catch {}
+      teardownUiAndLocks();
+    }
+
+    document.getElementById('nav-tutorial-btn')?.addEventListener('click', () => {
+      startTutorial();
+    });
+
+    // Resume cross-page tutorial or auto-open once for first-time visitors on index.html
+    let pendingStep = null;
+    try { pendingStep = sessionStorage.getItem(TUTORIAL_STEP_KEY); } catch {}
+    if (pendingStep) {
+      const idx = TUTORIAL_STEPS.findIndex((s) => String(s.step) === pendingStep);
+      if (idx >= 0 && TUTORIAL_STEPS[idx].page === currentPageType()) {
+        renderStep(idx);
+      }
+    } else if (currentPageType() === 'index') {
+      let doneState = null;
+      try { doneState = localStorage.getItem(TUTORIAL_DONE_KEY); } catch {}
+      if (!doneState) {
+        renderStep(0);
+      }
+    }
+
+    window.__museumTutorial = {
+      start: startTutorial,
+      next: nextStep,
+      skip: skipTutorial,
+      getState: () => ({
+        active: activeStepIdx >= 0,
+        step: activeStepIdx >= 0 ? TUTORIAL_STEPS[activeStepIdx].step : null,
+        page: currentPageType(),
+        doneState: localStorage.getItem(TUTORIAL_DONE_KEY)
+      })
+    };
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('exhibit-grid')) {
       loadExhibitsFromStorage();
@@ -1265,5 +1524,6 @@
     initControlsAndLocalization();
     initFpsAndClockTelemetry();
     initServiceWorker();
+    initMuseumTutorial();
   });
 })();

@@ -4,12 +4,12 @@
 
 <h1 align="center">Daily Websites — AUG Frontend Art &amp; Kinetic Museum</h1>
 
-> A curated architectural showcase of standalone everyday web applications — unifying a framed **Frontend Art & Kinetic Museum Hub (v5.0)**, **ClockTime33 Day Night Cycle (v4.0)**, **Birthday Magic Celebration (v4.0)**, and **2048 Premium Live** under shared typography, compositor-first 60–120FPS motion rules, and multi-viewport Scale Frame precision.
+> A curated architectural showcase uniting **Frontend Art & Kinetic Museum (v5.2)**, **ClockTime33 Day Night Cycle (v4.3)**, **Birthday Magic Celebration (v4.3)**, and **2048 Premium Live** under unified design tokens, compositor-first 60–120FPS motion, hardened Netlify Functions + `@netlify/blobs`, and responsive Phone Portrait & Landscape adaptation.
 
 <p align="center">
-  <a href="https://museum-frontend-1305.netlify.app/"><img src="https://img.shields.io/badge/AUG_Museum-v5.0_Live-C99C5B?style=for-the-badge" alt="AUG Museum v5.0" /></a>
-  <a href="https://clock-time-1305.netlify.app/"><img src="https://img.shields.io/badge/ClockTime33-v4.0_Live-2B5B84?style=for-the-badge" alt="ClockTime33 v4.0" /></a>
-  <a href="https://birthday-magic-1305.netlify.app/"><img src="https://img.shields.io/badge/Birthday_Magic-v4.0_Live-B84A6F?style=for-the-badge" alt="Birthday Magic v4.0" /></a>
+  <a href="https://museum-frontend-1305.netlify.app/"><img src="https://img.shields.io/badge/AUG_Museum-v5.2_Live-C99C5B?style=for-the-badge" alt="AUG Museum v5.2" /></a>
+  <a href="https://clock-time-1305.netlify.app/"><img src="https://img.shields.io/badge/ClockTime33-v4.3_Live-2B5B84?style=for-the-badge" alt="ClockTime33 v4.3" /></a>
+  <a href="https://birthday-magic-1305.netlify.app/"><img src="https://img.shields.io/badge/Birthday_Magic-v4.3_Live-B84A6F?style=for-the-badge" alt="Birthday Magic v4.3" /></a>
   <a href="./netlify.toml"><img src="https://img.shields.io/badge/Deployed_with-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Netlify" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-A88948?style=for-the-badge" alt="MIT License" /></a>
   <a href="https://github.com/NguyenHao1312"><img src="https://img.shields.io/badge/Creator-Henry_@NguyenHao1312-181717?style=for-the-badge&logo=github&logoColor=white" alt="Creator" /></a>
@@ -46,6 +46,7 @@ flowchart LR
   Cred -->|"Clickable Colophon + Live URLs"| DN
   Cred -->|"Clickable Colophon + Live URLs"| HB
   G2048 -->|"POST/GET /api/records"| Fn["Netlify Function (records.mjs + @netlify/blobs)"]
+  HB -->|"POST/GET /api/cards (+ cakeConfig)"| FnCards["Netlify Function (cards.mjs + @netlify/blobs)"]
 ```
 
 ---
@@ -54,11 +55,11 @@ flowchart LR
 
 | # | Exhibit / Wing | Local Entry | Production URL | Core Capabilities | Edition |
 |---|---|---|---|---|---|
-| 00 | [Frontend Art & Kinetic Museum](./index.html) | [`./index.html`](./index.html) | [museum-frontend-1305.netlify.app](https://museum-frontend-1305.netlify.app/) | Scale Frame Live Preview (`Desktop`/`Tablet`/`Phone`), Direct Mode Dossier `<dialog>`, bidirectional scroll reveals, `FPS · ms` telemetry, Nocturne/Daylight themes, EN/VI sync | Live (v5.0) |
-| 01 | [Day Night Cycle — ClockTime33](./Day%20Night%20Website/index.html) | [`./Day%20Night%20Website/index.html`](./Day%20Night%20Website/index.html) | [clock-time-1305.netlify.app](https://clock-time-1305.netlify.app/) | 3-tier HUD frame, `dt`-based celestial & firefly offscreen sprites, Pomodoro (`localStorage`), WebAudio Lofi synth + MP3 radio, To-Do drawer, Focus mode, 50 poems (EN/VI/TH) | Live (v4.0) |
-| 02 | [Happy Birthday — Birthday Magic](./Happy%20Birthday%20Website/index.html) | [`./Happy%20Birthday%20Website/index.html`](./Happy%20Birthday%20Website/index.html) | [birthday-magic-1305.netlify.app](https://birthday-magic-1305.netlify.app/) | Minimal-icon architectural dark-gold-rose theme, CSS candle flames + mic blow, 3D gift box, native `<dialog>` personalizer, offline Canvas Photo Booth PNG studio, XSS-safe Guestbook, 6 languages | Live (v4.0) |
-| 03 | [2048 Premium Live](./game-2048.html) | [`./game-2048.html`](./game-2048.html) | [museum-frontend-1305.netlify.app/game-2048.html](https://museum-frontend-1305.netlify.app/game-2048.html) | 4×4 matrix with 4 themes, Undo stack, WebAudio SFX, mobile-safe grid (`minmax(0, 1fr)`), player aggregate sync via Netlify Functions + `@netlify/blobs` + `BroadcastChannel` | Live (v3.1) |
-| 04 | [Creator & AUG Credits](./credits.html) | [`./credits.html`](./credits.html) | [museum-frontend-1305.netlify.app/credits.html](https://museum-frontend-1305.netlify.app/credits.html) | AUG emblem breakdown, author identity (`Henry` / `@NguyenHao1312`), triad principles, and clickable Colophon links to local and live exhibits | Live (v3.1) |
+| 00 | [Frontend Art & Kinetic Museum](./index.html) | [`./index.html`](./index.html) | [museum-frontend-1305.netlify.app](https://museum-frontend-1305.netlify.app/) | `?` Mystery Diorama cards, Live Preview Vitrines (`Desktop`/`Tablet`/`Phone`), `.museum-nav` (`2048 Live`, live `Time`, `Tutorial`), 5-step cross-page Tutorial (interaction lock, `E`/Click/Phone tap anywhere, `Skip`) | Live (v5.2) |
+| 01 | [Day Night Cycle — ClockTime33](./Day%20Night%20Website/index.html) | [`./Day%20Night%20Website/index.html`](./Day%20Night%20Website/index.html) | [clock-time-1305.netlify.app](https://clock-time-1305.netlify.app/) | 7-phase Sun/Moon continuous cycle (`Dawn -> Day -> Noon -> Afternoon -> Dusk -> Night -> Late Night`), Pomodoro `05:00` default / free digits / silent `00` / chime, LOFI FFT visualizer + unclipped SVG icons, 4 seasonal leaves/snow + Eco/Auto latency throttling & Winter night snow | Live (v4.3) |
+| 02 | [Happy Birthday — Birthday Magic](./Happy%20Birthday%20Website/index.html) | [`./Happy%20Birthday%20Website/index.html`](./Happy%20Birthday%20Website/index.html) | [birthday-magic-1305.netlify.app](https://birthday-magic-1305.netlify.app/) | 5 AI Music prompts & 5 playable WebAudio tracks, multilingual Gift Opening Voice (`speechSynthesis` + captions), Dual Cake Designer (Basic 75 options + Special Christmas 15 & Tet 15), `/api/cards` card+cake sync & Receiver Arrival Overlay/SFX, 6 languages | Live (v4.3) |
+| 03 | [2048 Premium Live](./game-2048.html) | [`./game-2048.html`](./game-2048.html) | [museum-frontend-1305.netlify.app/game-2048.html](https://museum-frontend-1305.netlify.app/game-2048.html) | 4×4 matrix with 4 themes, Undo stack, WebAudio SFX, hardened `/api/records` + `@netlify/blobs` leaderboard sync | Live (v3.2) |
+| 04 | [Creator & AUG Credits](./credits.html) | [`./credits.html`](./credits.html) | [museum-frontend-1305.netlify.app/credits.html](https://museum-frontend-1305.netlify.app/credits.html) | AUG emblem breakdown, author identity (`Henry` / `@NguyenHao1312`), triad principles, live Time/Tutorial nav, Colophon links | Live (v3.2) |
 
 ---
 
@@ -85,18 +86,29 @@ flowchart LR
 
 ---
 
-## Multi-Viewport Scale Frame & Verified QA Matrix
+## Multi-Viewport Scale Frame & Automated QA Matrix
 
-All layouts enforce `100dvh`, `container-type: inline-size` where appropriate, `viewport-fit=cover` safe-area padding, and `44×44px` minimum touch targets under `@media (pointer: coarse)`. Verified in Headless Chrome CDP across all 5 pages (`index.html`, `Day Night Website/index.html`, `Happy Birthday Website/index.html`, `credits.html`, `game-2048.html`) after final edits:
+All layouts enforce `100dvh`, `container-type: inline-size` where appropriate, `viewport-fit=cover` safe-area padding, and `44×44px` minimum touch targets under `@media (pointer: coarse)`, adapting cleanly across Phone Portrait & Phone Landscape. Verified via backend unit/security tests + Headless Chrome CDP E2E suites:
 
 | Scale Frame | Dimensions | Input Profile | Verified Status |
 |---|---|---|---|
-| **Phone** | `375 × 812` | Mobile (`touch: true`, DPR `2`) | 5/5 pages pass (`scrollWidth <= innerWidth`, 0 errors) |
-| **iPad Portrait** | `768 × 1024` | Tablet (`touch: true`, DPR `2`) | 5/5 pages pass (`scrollWidth <= innerWidth`, 0 errors) |
-| **iPad Landscape** | `1024 × 768` | Tablet Landscape (`touch: true`) | 5/5 pages pass (`scrollWidth <= innerWidth`, 0 errors) |
-| **Desktop** | `1440 × 900` | Pointer Desktop + E2E Suites | 5/5 pages pass + all E2E flows verified, 0 unexpected 404s |
+| **Phone Portrait** | `390 × 844` | Mobile (`touch: true`, DPR `3`) | 5/5 pages pass (`scrollWidth <= innerWidth`, tap-anywhere Tutorial, 0 errors) |
+| **Phone Landscape** | `844 × 390` | Mobile Landscape (`touch: true`, DPR `3`) | 5/5 pages pass (`scrollWidth <= innerWidth`, unclipped icons, 0 errors) |
+| **Tablet** | `820 × 1180` | Tablet (`touch: true`, DPR `2`) | 5/5 pages pass (`scrollWidth <= innerWidth`, 0 errors) |
+| **Desktop** | `1440 × 900` | Pointer Desktop + E2E Suites | 5/5 pages pass + all E2E & backend security suites pass |
 
-*Note: Local static verification emulated Netlify's `/api/records` redirect returning `{ records: [] }` for `game-2048.html`; syntax checks (`node --check`) passed 13/13 JavaScript files.*
+### Automated Verification Commands
+
+```bash
+# Backend security, Blobs CRUD, TOML & Service Worker regression tests (26 tests)
+npm run test:backend
+
+# Chrome CDP harness self-test (6 tests)
+node tests/e2e/run-e2e.mjs --self-test
+
+# Full E2E suites (Day Night v4.3, Happy Birthday v4.3, Museum v5.2, Perf & 4-Viewport Responsive)
+node tests/e2e/run-e2e.mjs
+```
 
 ---
 
@@ -182,7 +194,8 @@ Daily_Websites/
 | **Mốc 3–4: Photo Booth & Multilingual System** | Offline PNG studio & symmetric i18n | Completed | Local Canvas artwork + vector stamps + PNG export; 6 languages (Birthday) & EN/VI/TH (Day Night) |
 | **Mốc 5–7: Museum Hub, Security Shield & 60FPS** | Gallery framing, CSP/Rate Limit & scroll physics | Completed | Double-framed pedestals, spotlight tracking, `security-guard.js`, offscreen canvas sprites |
 | **Mốc 8–9: 2048 Live & AUG Triad Credits** | 4-theme 2048 lounge & Creator recognition | Completed | Undo stack, `/api/records` + `@netlify/blobs`, `credits.html` AUG Colophon |
-| **Mốc 10: Architectural Framing, FPS & Scale Frames** | Unified v4.0/v5.0 Museum + Sub-sites + QA | Completed | `ResizeObserver` Desktop/Tablet/Phone vitrines, `AUG_MOTION_SYNC`, Pointer Events `translate3d`, native `<dialog>`, `minmax(0, 1fr)` mobile fix, verified 20/20 viewport matrix |
+| **Mốc 10: Architectural Framing, FPS & Scale Frames** | Unified v4.0/v5.0 Museum + Sub-sites + QA | Completed | `ResizeObserver` Desktop/Tablet/Phone vitrines, `AUG_MOTION_SYNC`, Pointer Events `translate3d`, native `<dialog>`, `minmax(0, 1fr)` mobile fix |
+| **Mốc 11: Full-Stack & Interactive Pro Upgrade** | Backend `/api/cards`, v4.3 Sub-sites, v5.2 Museum + E2E | Completed | 7-phase Sun/Moon & Pomodoro/LOFI/Seasons, 5 AI Music tracks & [`AI_MUSIC_PROMPTS.md`](./Happy%20Birthday%20Website/AI_MUSIC_PROMPTS.md), Dual Basic 75 + Special 30 Cake Designer, `?` cards & 5-step Tutorial, Phone Portrait/Landscape sync, full CDP & Blobs tests |
 
 ---
 

@@ -1,5 +1,5 @@
 /* =================================================
-   Lofi Radio — GPU ScaleY Visualizer, Synced Synth Volume & Persistence
+   Lofi Radio — WebAudio AnalyserNode GPU Visualizer (Expanded + Mini)
    ================================================= */
 (() => {
     'use strict';
@@ -23,21 +23,60 @@
     const miniBody = document.getElementById('lofiMiniBody');
     const miniSelect = document.getElementById('lofiMiniSelect');
     const miniPlayBtn = document.getElementById('lofiMiniPlayBtn');
-    const visualizerEl = document.getElementById('lofiMiniVisualizer');
+    const fullVisualizerEl = document.getElementById('lofiFullVisualizer');
+    const miniVisualizerEl = document.getElementById('lofiMiniVisualizer');
 
     if (!toggleBtn || !channelSelect) return;
 
     const audio = new Audio();
+    audio.crossOrigin = 'anonymous';
     let isPlaying = false;
     let isMinimized = false;
     let animFrame = 0;
 
     let synthCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let mediaSource = null;
     let synthNodes = [];
     let synthMasterGain = null;
     let usingOfflineSynth = false;
 
-    const rhythmBars = visualizerEl ? visualizerEl.querySelectorAll('.rhythm-bar') : [];
+    const fullBars = fullVisualizerEl ? [...fullVisualizerEl.querySelectorAll('.rhythm-bar')] : [];
+    const miniBars = miniVisualizerEl ? [...miniVisualizerEl.querySelectorAll('.rhythm-bar')] : [];
+
+    function syncButtonIcon(btn, activeFirst) {
+        if (!btn) return;
+        const first = btn.querySelector('.icon-play, .icon-min');
+        const second = btn.querySelector('.icon-pause, .icon-max');
+        if (first) first.style.display = activeFirst ? 'block' : 'none';
+        if (second) second.style.display = activeFirst ? 'none' : 'block';
+    }
+
+    function ensureAudioGraph() {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            if (!synthCtx) synthCtx = new AudioCtx();
+            if (synthCtx.state === 'suspended') synthCtx.resume();
+            if (!analyser) {
+                analyser = synthCtx.createAnalyser();
+                analyser.fftSize = 64;
+                analyser.smoothingTimeConstant = 0.78;
+                freqData = new Uint8Array(analyser.frequencyBinCount);
+            }
+            if (!mediaSource) {
+                try {
+                    mediaSource = synthCtx.createMediaElementSource(audio);
+                    mediaSource.connect(analyser);
+                    analyser.connect(synthCtx.destination);
+                } catch {}
+            }
+            return true;
+        } catch {
+            return false;
+        }
+    }
 
     function savePrefs() {
         try {
@@ -81,9 +120,9 @@
         widget?.classList.toggle('playing', playing);
         equalizerEl?.classList.toggle('playing', playing);
         if (playLabel) playLabel.textContent = playing ? 'Pause' : 'Play';
-        if (miniPlayBtn) miniPlayBtn.textContent = playing ? '❚❚' : '▶';
+        syncButtonIcon(miniPlayBtn, !playing);
 
-        if (playing && isMinimized && !isMotionPaused() && !document.hidden) {
+        if (playing && !isMotionPaused() && !document.hidden) {
             startSpectrumAnimation();
         } else {
             stopSpectrumAnimation();
@@ -91,18 +130,25 @@
     }
 
     function startSpectrumAnimation() {
-        if (animFrame || !isPlaying || !isMinimized || isMotionPaused() || document.hidden) return;
+        if (animFrame || !isPlaying || isMotionPaused() || document.hidden) return;
         function animate() {
-            if (!isPlaying || !isMinimized || isMotionPaused() || document.hidden) {
+            if (!isPlaying || isMotionPaused() || document.hidden) {
                 animFrame = 0;
                 return;
             }
             const t = performance.now() * 0.005;
-            rhythmBars.forEach((bar, i) => {
-                const wave1 = Math.sin(t * 1.8 + i * 0.45);
-                const wave2 = Math.cos(t * 2.6 - i * 0.3);
-                const beat = Math.pow(Math.abs(Math.sin(t * 0.9)), 3);
-                const scale = Math.max(0.14, Math.min(1, wave1 * 0.28 + wave2 * 0.2 + beat * 0.38 + 0.45));
+            if (analyser && freqData) {
+                analyser.getByteFrequencyData(freqData);
+            }
+            const activeBars = isMinimized ? miniBars : fullBars;
+            const volGain = Math.max(0.25, (parseInt(volumeSlider?.value || '65', 10) || 65) / 100);
+            activeBars.forEach((bar, i) => {
+                const fftEnergy = freqData ? (freqData[(i * 2) % freqData.length] / 255) : 0;
+                const wave1 = Math.sin(t * 1.9 + i * 0.48);
+                const wave2 = Math.cos(t * 2.8 - i * 0.34);
+                const beat = Math.pow(Math.abs(Math.sin(t * 0.95)), 3);
+                const proc = Math.max(0.16, Math.min(0.95, (wave1 * 0.25 + wave2 * 0.2 + beat * 0.35 + 0.42) * volGain));
+                const scale = Math.max(0.14, Math.min(1, fftEnergy > 0.05 ? (fftEnergy * 0.72 + proc * 0.35) : proc));
                 bar.style.transform = `scaleY(${scale.toFixed(3)})`;
             });
             animFrame = requestAnimationFrame(animate);
@@ -115,8 +161,8 @@
             cancelAnimationFrame(animFrame);
             animFrame = 0;
         }
-        rhythmBars.forEach((bar, i) => {
-            const rest = 0.16 + Math.sin(i * 0.5) * 0.06;
+        [...fullBars, ...miniBars].forEach((bar, i) => {
+            const rest = 0.16 + Math.sin(i * 0.5) * 0.05;
             bar.style.transform = `scaleY(${rest.toFixed(3)})`;
         });
     }
@@ -133,15 +179,17 @@
     function startOfflineLofiSynth() {
         try {
             stopOfflineLofiSynth();
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return false;
-            if (!synthCtx) synthCtx = new AudioCtx();
-            if (synthCtx.state === 'suspended') synthCtx.resume();
+            if (!ensureAudioGraph()) return false;
 
             synthMasterGain = synthCtx.createGain();
             const vol = (parseInt(volumeSlider?.value || '65', 10) / 100) * 0.18;
             synthMasterGain.gain.setValueAtTime(vol, synthCtx.currentTime);
-            synthMasterGain.connect(synthCtx.destination);
+            if (analyser) {
+                synthMasterGain.connect(analyser);
+                analyser.connect(synthCtx.destination);
+            } else {
+                synthMasterGain.connect(synthCtx.destination);
+            }
 
             const freqs = [130.81, 196.00, 246.94, 293.66];
             freqs.forEach((f, idx) => {
@@ -192,6 +240,7 @@
     }
 
     function play() {
+        ensureAudioGraph();
         if (!audio.src) audio.src = channelSelect.value;
         const promise = audio.play();
         if (promise !== undefined) {
@@ -233,10 +282,10 @@
             miniBody.style.display = isMinimized ? 'flex' : 'none';
         }
         if (minimizeBtn) {
-            minimizeBtn.textContent = isMinimized ? '+' : '−';
+            syncButtonIcon(minimizeBtn, !isMinimized);
             minimizeBtn.title = isMinimized ? 'Maximize Lofi Radio' : 'Minimize Lofi Radio';
         }
-        if (isMinimized && isPlaying) startSpectrumAnimation();
+        if (isPlaying && !isMotionPaused() && !document.hidden) startSpectrumAnimation();
         else stopSpectrumAnimation();
     }
 
@@ -261,16 +310,18 @@
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) stopSpectrumAnimation();
-        else if (isPlaying && isMinimized && !isMotionPaused()) startSpectrumAnimation();
+        else if (isPlaying && !isMotionPaused()) startSpectrumAnimation();
     });
 
     window.addEventListener('motionStateChanged', (e) => {
         if (e.detail?.paused) stopSpectrumAnimation();
-        else if (isPlaying && isMinimized) startSpectrumAnimation();
+        else if (isPlaying) startSpectrumAnimation();
     });
 
     loadPrefs();
     updateTrackInfo();
+    syncButtonIcon(minimizeBtn, true);
+    syncButtonIcon(miniPlayBtn, true);
     audio.src = channelSelect.value;
     applyVolume(parseInt(volumeSlider?.value || '65', 10));
     stopSpectrumAnimation();

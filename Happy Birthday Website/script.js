@@ -84,9 +84,11 @@ const translations = {
     musicBadge: "Giai điệu sinh nhật",
     musicTitle: "Studio Âm Nhạc & Tiệc Tùng",
     musicSelectLabel: "Giai điệu biểu diễn:",
-    musicTrack1: "01 · Classic Music Box & Chimes",
-    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
-    musicTrack3: "03 · Royal Celebration Fanfare",
+    musicTrack1: "01 · Warm Music Box (C Major · Nostalgic)",
+    musicTrack2: "02 · Velvet Midnight Jazz Swing (F Major)",
+    musicTrack3: "03 · Golden Royal Brass Fanfare (G Major)",
+    musicTrack4: "04 · Starlight Dream Lofi Synth (D Major)",
+    musicTrack5: "05 · Neon Carnival Festival Pop (A Major)",
     btnMusicPlay: "Phát nhạc mừng sinh nhật",
     btnMusicStop: "Dừng phát nhạc",
     sfxHeading: "Bàn Phím Tiếng Động Tiệc Tùng:",
@@ -192,9 +194,11 @@ const translations = {
     musicBadge: "Celebration Tunes",
     musicTitle: "Music & Sound Studio",
     musicSelectLabel: "Melody to Perform:",
-    musicTrack1: "01 · Classic Music Box & Chimes",
-    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
-    musicTrack3: "03 · Royal Celebration Fanfare",
+    musicTrack1: "01 · Warm Music Box (C Major · Nostalgic)",
+    musicTrack2: "02 · Velvet Midnight Jazz Swing (F Major)",
+    musicTrack3: "03 · Golden Royal Brass Fanfare (G Major)",
+    musicTrack4: "04 · Starlight Dream Lofi Synth (D Major)",
+    musicTrack5: "05 · Neon Carnival Festival Pop (A Major)",
     btnMusicPlay: "Play Birthday Song",
     btnMusicStop: "Stop Music",
     sfxHeading: "Party Sound Effects Board:",
@@ -300,9 +304,11 @@ const translations = {
     musicBadge: "บทเพลงเฉลิมฉลอง",
     musicTitle: "สตูดิโอเสียงเพลงและปาร์ตี้",
     musicSelectLabel: "ทำนองเพลงที่ต้องการบรรเลง:",
-    musicTrack1: "01 · Classic Music Box & Chimes",
-    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
-    musicTrack3: "03 · Royal Celebration Fanfare",
+    musicTrack1: "01 · Warm Music Box (C Major · Nostalgic)",
+    musicTrack2: "02 · Velvet Midnight Jazz Swing (F Major)",
+    musicTrack3: "03 · Golden Royal Brass Fanfare (G Major)",
+    musicTrack4: "04 · Starlight Dream Lofi Synth (D Major)",
+    musicTrack5: "05 · Neon Carnival Festival Pop (A Major)",
     btnMusicPlay: "เล่นเพลงวันเกิด",
     btnMusicStop: "หยุดเพลง",
     sfxHeading: "แป้นเสียงเอฟเฟกต์ปาร์ตี้:",
@@ -408,9 +414,11 @@ const translations = {
     musicBadge: "庆典旋律",
     musicTitle: "音乐与欢庆工坊",
     musicSelectLabel: "演奏乐曲：",
-    musicTrack1: "01 · Classic Music Box & Chimes",
-    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
-    musicTrack3: "03 · Royal Celebration Fanfare",
+    musicTrack1: "01 · Warm Music Box (C Major · Nostalgic)",
+    musicTrack2: "02 · Velvet Midnight Jazz Swing (F Major)",
+    musicTrack3: "03 · Golden Royal Brass Fanfare (G Major)",
+    musicTrack4: "04 · Starlight Dream Lofi Synth (D Major)",
+    musicTrack5: "05 · Neon Carnival Festival Pop (A Major)",
     btnMusicPlay: "播放生日歌",
     btnMusicStop: "停止播放",
     sfxHeading: "派对氛围音效键盘：",
@@ -516,9 +524,11 @@ const translations = {
     musicBadge: "お祝いのメロディ",
     musicTitle: "音楽とパーティーのスタジオ",
     musicSelectLabel: "演奏するメロディ:",
-    musicTrack1: "01 · Classic Music Box & Chimes",
-    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
-    musicTrack3: "03 · Royal Celebration Fanfare",
+    musicTrack1: "01 · Warm Music Box (C Major · Nostalgic)",
+    musicTrack2: "02 · Velvet Midnight Jazz Swing (F Major)",
+    musicTrack3: "03 · Golden Royal Brass Fanfare (G Major)",
+    musicTrack4: "04 · Starlight Dream Lofi Synth (D Major)",
+    musicTrack5: "05 · Neon Carnival Festival Pop (A Major)",
     btnMusicPlay: "誕生日ソングを再生",
     btnMusicStop: "再生を停止",
     sfxHeading: "パーティー効果音キーボード:",
@@ -624,9 +634,11 @@ const translations = {
     musicBadge: "Melodías Festivas",
     musicTitle: "Estudio de Música y Fiesta",
     musicSelectLabel: "Melodía a interpretar:",
-    musicTrack1: "01 · Classic Music Box & Chimes",
-    musicTrack2: "02 · Lively Celebration Ragtime (Jazz)",
-    musicTrack3: "03 · Royal Celebration Fanfare",
+    musicTrack1: "01 · Warm Music Box (C Major · Nostalgic)",
+    musicTrack2: "02 · Velvet Midnight Jazz Swing (F Major)",
+    musicTrack3: "03 · Golden Royal Brass Fanfare (G Major)",
+    musicTrack4: "04 · Starlight Dream Lofi Synth (D Major)",
+    musicTrack5: "05 · Neon Carnival Festival Pop (A Major)",
     btnMusicPlay: "Reproducir Canción",
     btnMusicStop: "Detener Música",
     sfxHeading: "Teclado de Efectos de Sonido:",
@@ -683,7 +695,22 @@ const state = {
   soundFxEnabled: true,
   giftOpened: false,
   isListeningMic: false,
-  motionPaused: false
+  motionPaused: false,
+  includeCake: true,
+  cakeConfig: {
+    mode: 'basic',
+    specialTheme: 'christmas',
+    tier: 'classic-round',
+    base: 'vanilla-cream',
+    decor: 'gold-pearls',
+    tierVariant: 'v1',
+    baseVariant: 'v1',
+    decorVariant: 'v1'
+  },
+  lastVoiceUtterance: null,
+  lastSfxPlayed: null,
+  sfxHistory: [],
+  lastCardId: null
 };
 
 const LOCALE_MAP = {
@@ -844,10 +871,12 @@ function updateLanguage(lang) {
   setText('music-title', t.musicTitle);
   setText('track-select-label', t.musicSelectLabel);
   const trackSelect = document.getElementById('track-select');
-  if (trackSelect && trackSelect.options.length >= 3) {
-    trackSelect.options[0].textContent = t.musicTrack1;
-    trackSelect.options[1].textContent = t.musicTrack2;
-    trackSelect.options[2].textContent = t.musicTrack3;
+  if (trackSelect && trackSelect.options.length >= 5) {
+    trackSelect.options[0].textContent = t.musicTrack1 || trackSelect.options[0].textContent;
+    trackSelect.options[1].textContent = t.musicTrack2 || trackSelect.options[1].textContent;
+    trackSelect.options[2].textContent = t.musicTrack3 || trackSelect.options[2].textContent;
+    trackSelect.options[3].textContent = t.musicTrack4 || '04 · Starlight Dream Lofi Synth (D Major)';
+    trackSelect.options[4].textContent = t.musicTrack5 || '05 · Neon Carnival Festival Pop (A Major)';
   }
   setText('music-btn-text', state.isMusicPlaying ? t.btnMusicStop : t.btnMusicPlay);
 
@@ -884,32 +913,552 @@ function updateLanguage(lang) {
 }
 
 // ============================================================================
-// 4. Personalizer & Shareable Link Engine
+// 4. Personalizer, Dual Cake Designer, API Card Share & Multilingual Voice
 // ============================================================================
-function loadUrlPersonalization() {
+const CAKE_CATALOG = {
+  basic: {
+    tiers: [
+      { id: 'classic-round', label: '2 Tầng Cổ Điển', layers: 2 },
+      { id: 'royal-double', label: 'Hoàng Gia Đế Rộng', layers: 2 },
+      { id: 'triple-tower', label: 'Tháp 3 Tầng', layers: 3 },
+      { id: 'velvet-heart', label: 'Tầng Trái Tim', layers: 2 },
+      { id: 'minimal-pillar', label: 'Trụ Cao Tối Giản', layers: 2 }
+    ],
+    bases: [
+      { id: 'vanilla-cream', label: 'Kem Vani Sữa', colors: ['#f8e9ef', '#efc5d4', '#df5d86', '#a8325a'] },
+      { id: 'dark-choco', label: 'Socola Đen Bỉ', colors: ['#7b4b3a', '#4a281d', '#331811', '#1e0d08'] },
+      { id: 'matcha-zen', label: 'Matcha Trà Xanh', colors: ['#dcf2c4', '#9ccc65', '#558b2f', '#33691e'] },
+      { id: 'berry-velvet', label: 'Dâu Đỏ Velvet', colors: ['#ffccd5', '#e63963', '#a61c3c', '#690d24'] },
+      { id: 'midnight-glaze', label: 'Gương Đêm Sao', colors: ['#cfd8dc', '#455a64', '#1c2833', '#0d131a'] }
+    ],
+    decors: [
+      { id: 'gold-pearls', label: 'Ngọc Trai Vàng', symbol: '◉', accent: '#d4a85e' },
+      { id: 'macaron-crown', label: 'Vương Miện Macaron', symbol: '♛', accent: '#f4a2b8' },
+      { id: 'floral-ribbon', label: 'Hoa & Dải Lụa', symbol: '✿', accent: '#81c784' },
+      { id: 'starlight-sprinkles', label: 'Cốm Ánh Sao', symbol: '★', accent: '#ffd166' },
+      { id: 'artisan-berries', label: 'Trái Cây Mọng', symbol: '◈', accent: '#ef4444' }
+    ],
+    variants: [
+      { id: 'v1', label: 'S1 · Nguyên bản', tint: 0 },
+      { id: 'v2', label: 'S2 · Pastel nhẹ', tint: 1 },
+      { id: 'v3', label: 'S3 · Ánh kim', tint: 2 },
+      { id: 'v4', label: 'S4 · Đậm đà', tint: 3 },
+      { id: 'v5', label: 'S5 · Hoàng gia', tint: 4 }
+    ]
+  },
+  special: {
+    christmas: {
+      title: 'Giáng Sinh (Christmas Special)',
+      tiers: [
+        { id: 'xmas-pine-tier', label: 'Thông Noel 3 Tầng', layers: 3 },
+        { id: 'xmas-log-tier', label: 'Khúc Cây Bûche', layers: 2 },
+        { id: 'xmas-igloo-tier', label: 'Lều Tuyết Bắc Cực', layers: 2 },
+        { id: 'xmas-sleigh-tier', label: 'Xe Tuần Lộc', layers: 3 },
+        { id: 'xmas-northpole-tier', label: 'Tháp Bắc Cực', layers: 3 }
+      ],
+      bases: [
+        { id: 'xmas-snow-velvet', label: 'Nhung Tuyết Trắng', colors: ['#ffffff', '#e0f2fe', '#94a3b8', '#475569'] },
+        { id: 'xmas-crimson-glaze', label: 'Đỏ Nhung Santa', colors: ['#fee2e2', '#dc2626', '#991b1b', '#5c0a0a'] },
+        { id: 'xmas-emerald-frost', label: 'Xanh Thông Rừng', colors: ['#d1fae5', '#10b981', '#047857', '#064e3b'] },
+        { id: 'xmas-gingerbread', label: 'Bánh Gừng Mật', colors: ['#fde68a', '#d97706', '#92400e', '#582506'] },
+        { id: 'xmas-frost-gold', label: 'Vàng Băng Giá', colors: ['#fef9c3', '#eab308', '#a16207', '#713f12'] }
+      ],
+      decors: [
+        { id: 'xmas-holly-berries', label: 'Nhánh Tầm Gửi', symbol: '❖', accent: '#22c55e' },
+        { id: 'xmas-snowflakes', label: 'Bông Tuyết Băng', symbol: '❄', accent: '#bae6fd' },
+        { id: 'xmas-candy-canes', label: 'Kẹo Gậy Bạc Hà', symbol: '✦', accent: '#ef4444' },
+        { id: 'xmas-star-topper', label: 'Ngôi Sao Đỉnh', symbol: '★', accent: '#facc15' },
+        { id: 'xmas-bells-ribbon', label: 'Chuông Vàng Lễ Hội', symbol: '◉', accent: '#fbbf24' }
+      ]
+    },
+    tet: {
+      title: 'Tết Nguyên Đán (Lunar New Year Special)',
+      tiers: [
+        { id: 'tet-pagoda-tier', label: 'Tháp Chùa 3 Tầng', layers: 3 },
+        { id: 'tet-lantern-tier', label: 'Đèn Lồng Hội An', layers: 2 },
+        { id: 'tet-chung-square', label: 'Bánh Chưng Vuông', layers: 2 },
+        { id: 'tet-lotus-tier', label: 'Đài Sen Hoàng Kim', layers: 2 },
+        { id: 'tet-imperial-tier', label: 'Cung Đình 3 Tầng', layers: 3 }
+      ],
+      bases: [
+        { id: 'tet-vermilion-silk', label: 'Lụa Đỏ Son May Mắn', colors: ['#fecaca', '#ef4444', '#b91c1c', '#7f1d1d'] },
+        { id: 'tet-apricot-gold', label: 'Hoàng Mai Phú Quý', colors: ['#fef08a', '#eab308', '#ca8a04', '#854d0e'] },
+        { id: 'tet-peach-blossom', label: 'Hồng Phấn Hoa Đào', colors: ['#fce7f3', '#f472b6', '#db2777', '#831843'] },
+        { id: 'tet-jade-porcelain', label: 'Ngọc Bích Thanh Tịnh', colors: ['#ccfbf1', '#2dd4bf', '#0f766e', '#115e59'] },
+        { id: 'tet-lacquer-red', label: 'Sơn Mài Khảm Vàng', colors: ['#fde68a', '#991b1b', '#6b0f0f', '#3b0707'] }
+      ],
+      decors: [
+        { id: 'tet-mai-blossom', label: 'Cành Hoa Mai Vàng', symbol: '✿', accent: '#facc15' },
+        { id: 'tet-dao-blossom', label: 'Cành Hoa Đào Thắm', symbol: '❀', accent: '#f472b6' },
+        { id: 'tet-lucky-coins', label: 'Kim Tiền Tài Lộc', symbol: '◉', accent: '#fbbf24' },
+        { id: 'tet-red-envelopes', label: 'Bao Lì Xì Đỏ', symbol: '❖', accent: '#ef4444' },
+        { id: 'tet-calligraphy-seal', label: 'Triện Chữ Phúc', symbol: '福', accent: '#fde047' }
+      ]
+    }
+  }
+};
+
+function getNormalizedCakePayload() {
+  const c = state.cakeConfig || {};
+  if (c.mode === 'special') {
+    const theme = c.specialTheme === 'tet' ? 'tet' : 'christmas';
+    const spec = CAKE_CATALOG.special[theme];
+    const validTier = spec.tiers.some(x => x.id === c.tier) ? c.tier : spec.tiers[0].id;
+    const validBase = spec.bases.some(x => x.id === c.base) ? c.base : spec.bases[0].id;
+    const validDecor = spec.decors.some(x => x.id === c.decor) ? c.decor : spec.decors[0].id;
+    return {
+      mode: 'special',
+      specialTheme: theme,
+      tier: validTier,
+      base: validBase,
+      decor: validDecor,
+      palette: `${theme}-${validBase}`
+    };
+  }
+  const basic = CAKE_CATALOG.basic;
+  const validTier = basic.tiers.some(x => x.id === c.tier) ? c.tier : basic.tiers[0].id;
+  const validBase = basic.bases.some(x => x.id === c.base) ? c.base : basic.bases[0].id;
+  const validDecor = basic.decors.some(x => x.id === c.decor) ? c.decor : basic.decors[0].id;
+  return {
+    mode: 'basic',
+    tier: validTier,
+    base: validBase,
+    decor: validDecor,
+    palette: `basic-${validBase}`,
+    variants: {
+      tier: c.tierVariant || 'v1',
+      base: c.baseVariant || 'v1',
+      decor: c.decorVariant || 'v1'
+    }
+  };
+}
+
+function describeCakeSummary(cfg) {
+  if (!cfg) return '';
+  if (cfg.mode === 'special') {
+    const theme = cfg.specialTheme === 'tet' ? 'tet' : 'christmas';
+    const spec = CAKE_CATALOG.special[theme];
+    const tLbl = spec.tiers.find(x => x.id === cfg.tier)?.label || cfg.tier;
+    const bLbl = spec.bases.find(x => x.id === cfg.base)?.label || cfg.base;
+    const dLbl = spec.decors.find(x => x.id === cfg.decor)?.label || cfg.decor;
+    const tag = theme === 'tet' ? 'Special Tết' : 'Special Giáng Sinh';
+    return `${tag} · ${tLbl} · ${bLbl} · ${dLbl}`;
+  }
+  const b = CAKE_CATALOG.basic;
+  const tLbl = b.tiers.find(x => x.id === cfg.tier)?.label || cfg.tier;
+  const bLbl = b.bases.find(x => x.id === cfg.base)?.label || cfg.base;
+  const dLbl = b.decors.find(x => x.id === cfg.decor)?.label || cfg.decor;
+  const tv = cfg.variants?.tier || state.cakeConfig.tierVariant || 'v1';
+  const bv = cfg.variants?.base || state.cakeConfig.baseVariant || 'v1';
+  const dv = cfg.variants?.decor || state.cakeConfig.decorVariant || 'v1';
+  return `Cơ bản (${tv}/${bv}/${dv}) · ${tLbl} · ${bLbl} · ${dLbl}`;
+}
+
+function renderCakeVisuals() {
+  const cakeEl = document.getElementById('celebration-cake');
+  const summaryEl = document.getElementById('cake-active-summary');
+  const modalSummary = document.getElementById('modal-cake-summary');
+  const crestEl = document.getElementById('cake-special-crest');
+  const decorsWrap = cakeEl?.querySelector('.cake-decorations');
+  if (!cakeEl) return;
+
+  const norm = getNormalizedCakePayload();
+  let tierMeta;
+  let baseMeta;
+  let decorMeta;
+
+  if (norm.mode === 'special') {
+    const spec = CAKE_CATALOG.special[norm.specialTheme];
+    tierMeta = spec.tiers.find(x => x.id === norm.tier) || spec.tiers[0];
+    baseMeta = spec.bases.find(x => x.id === norm.base) || spec.bases[0];
+    decorMeta = spec.decors.find(x => x.id === norm.decor) || spec.decors[0];
+    if (crestEl) {
+      crestEl.hidden = false;
+      crestEl.textContent = norm.specialTheme === 'tet' ? 'SPECIAL · TẾT NGUYÊN ĐÁN' : 'SPECIAL · GIÁNG SINH';
+    }
+  } else {
+    const b = CAKE_CATALOG.basic;
+    tierMeta = b.tiers.find(x => x.id === norm.tier) || b.tiers[0];
+    baseMeta = b.bases.find(x => x.id === norm.base) || b.bases[0];
+    decorMeta = b.decors.find(x => x.id === norm.decor) || b.decors[0];
+    if (crestEl) crestEl.hidden = true;
+  }
+
+  cakeEl.setAttribute('data-cake-mode', norm.mode);
+  cakeEl.setAttribute('data-special-theme', norm.specialTheme || 'none');
+  cakeEl.setAttribute('data-tier', norm.tier);
+  cakeEl.setAttribute('data-base', norm.base);
+  cakeEl.setAttribute('data-decor', norm.decor);
+  cakeEl.setAttribute('data-tiers', String(tierMeta.layers || 2));
+
+  cakeEl.style.setProperty('--cake-top-start', baseMeta.colors[0]);
+  cakeEl.style.setProperty('--cake-top-end', baseMeta.colors[1]);
+  cakeEl.style.setProperty('--cake-bot-start', baseMeta.colors[1]);
+  cakeEl.style.setProperty('--cake-bot-mid', baseMeta.colors[2]);
+  cakeEl.style.setProperty('--cake-bot-end', baseMeta.colors[3]);
+  cakeEl.style.setProperty('--cake-accent', decorMeta.accent || '#d4a85e');
+
+  if (decorsWrap) {
+    decorsWrap.replaceChildren();
+    for (let i = 0; i < 5; i++) {
+      const em = document.createElement('span');
+      em.className = 'cake-decor-emblem';
+      em.textContent = decorMeta.symbol;
+      em.style.color = decorMeta.accent;
+      decorsWrap.appendChild(em);
+    }
+  }
+
+  const label = describeCakeSummary(norm);
+  if (summaryEl) summaryEl.textContent = label;
+  if (modalSummary) {
+    modalSummary.textContent = state.includeCake ? `Đang đính kèm: ${label}` : 'Chưa đính kèm bánh kem (chỉ gửi thiệp).';
+  }
+}
+
+function setupCakeDesigner() {
+  const basicFrame = document.getElementById('cake-frame-basic');
+  const specialFrame = document.getElementById('cake-frame-special');
+  if (!basicFrame || !specialFrame) {
+    renderCakeVisuals();
+    return;
+  }
+
+  const renderBasicFrame = () => {
+    const b = CAKE_CATALOG.basic;
+    const renderPart = (containerId, variantContainerId, items, stateKey, varKey) => {
+      const container = document.getElementById(containerId);
+      const vContainer = document.getElementById(variantContainerId);
+      if (container) {
+        container.replaceChildren();
+        items.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cake-opt-btn' + (state.cakeConfig.mode === 'basic' && state.cakeConfig[stateKey] === item.id ? ' active' : '');
+          btn.dataset.value = item.id;
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => {
+            state.cakeConfig.mode = 'basic';
+            state.cakeConfig[stateKey] = item.id;
+            syncDesignerUi();
+            playSfx('pop');
+          });
+          container.appendChild(btn);
+        });
+      }
+      if (vContainer) {
+        vContainer.replaceChildren();
+        b.variants.forEach((v) => {
+          const vBtn = document.createElement('button');
+          vBtn.type = 'button';
+          vBtn.className = 'cake-var-btn' + (state.cakeConfig.mode === 'basic' && state.cakeConfig[varKey] === v.id ? ' active' : '');
+          vBtn.dataset.variant = v.id;
+          vBtn.textContent = v.label;
+          vBtn.addEventListener('click', () => {
+            state.cakeConfig.mode = 'basic';
+            state.cakeConfig[varKey] = v.id;
+            syncDesignerUi();
+            playSfx('pop');
+          });
+          vContainer.appendChild(vBtn);
+        });
+      }
+    };
+
+    renderPart('basic-tier-options', 'basic-tier-variants', b.tiers, 'tier', 'tierVariant');
+    renderPart('basic-base-options', 'basic-base-variants', b.bases, 'base', 'baseVariant');
+    renderPart('basic-decor-options', 'basic-decor-variants', b.decors, 'decor', 'decorVariant');
+  };
+
+  const renderSpecialFrame = () => {
+    const theme = state.cakeConfig.specialTheme === 'tet' ? 'tet' : 'christmas';
+    const spec = CAKE_CATALOG.special[theme];
+
+    document.querySelectorAll('.special-tab-btn').forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.specialTheme === theme);
+    });
+
+    const renderSpecPart = (containerId, items, stateKey) => {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.replaceChildren();
+      items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cake-opt-btn' + (state.cakeConfig.mode === 'special' && state.cakeConfig[stateKey] === item.id ? ' active' : '');
+        btn.dataset.value = item.id;
+        btn.textContent = item.label;
+        btn.addEventListener('click', () => {
+          state.cakeConfig.mode = 'special';
+          state.cakeConfig.specialTheme = theme;
+          state.cakeConfig[stateKey] = item.id;
+          if (!spec.tiers.some(x => x.id === state.cakeConfig.tier)) state.cakeConfig.tier = spec.tiers[0].id;
+          if (!spec.bases.some(x => x.id === state.cakeConfig.base)) state.cakeConfig.base = spec.bases[0].id;
+          if (!spec.decors.some(x => x.id === state.cakeConfig.decor)) state.cakeConfig.decor = spec.decors[0].id;
+          syncDesignerUi();
+          playSfx('chimes');
+        });
+        container.appendChild(btn);
+      });
+    };
+
+    renderSpecPart('special-tier-options', spec.tiers, 'tier');
+    renderSpecPart('special-base-options', spec.bases, 'base');
+    renderSpecPart('special-decor-options', spec.decors, 'decor');
+  };
+
+  function syncDesignerUi() {
+    basicFrame.classList.toggle('active-frame', state.cakeConfig.mode === 'basic');
+    specialFrame.classList.toggle('active-frame', state.cakeConfig.mode === 'special');
+    renderBasicFrame();
+    renderSpecialFrame();
+    renderCakeVisuals();
+  }
+
+  document.querySelectorAll('.special-tab-btn').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const theme = tab.dataset.specialTheme === 'tet' ? 'tet' : 'christmas';
+      const spec = CAKE_CATALOG.special[theme];
+      state.cakeConfig.mode = 'special';
+      state.cakeConfig.specialTheme = theme;
+      state.cakeConfig.tier = spec.tiers[0].id;
+      state.cakeConfig.base = spec.bases[0].id;
+      state.cakeConfig.decor = spec.decors[0].id;
+      syncDesignerUi();
+      playSfx('pop');
+    });
+  });
+
+  state._syncDesignerUi = syncDesignerUi;
+  syncDesignerUi();
+}
+
+let cachedVoices = [];
+function refreshVoiceCache() {
+  try {
+    if ('speechSynthesis' in window) {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+  } catch {
+    cachedVoices = [];
+  }
+}
+refreshVoiceCache();
+try {
+  if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+    window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceCache);
+  }
+} catch {}
+
+function buildGiftSpeechText(bcp47Lang) {
+  const short = String(bcp47Lang || 'en').slice(0, 2).toLowerCase();
+  const who = state.recipientName || (short === 'vi' ? 'bạn thân yêu' : 'dear friend');
+  const fromPart = state.senderName ? ` — ${state.senderName}` : '';
+  const templates = {
+    vi: `Chúc mừng sinh nhật ${who}! Chúc bạn tuổi mới thật nhiều niềm vui, sức khỏe và thành công rực rỡ!${fromPart}`,
+    en: `Happy Birthday ${who}! Wishing you endless joy, radiant health, and a magical year ahead!${fromPart}`,
+    th: `สุขสันต์วันเกิด ${who}! ขอให้มีความสุขมากๆ และสมหวังในทุกสิ่งที่ปรารถนา!${fromPart}`,
+    zh: `祝 ${who} 生日快乐！愿你新的一岁平安喜乐，万事胜意！${fromPart}`,
+    ja: `${who}さん、お誕生日おめでとうございます！笑顔あふれる素敵な一年になりますように！${fromPart}`,
+    es: `¡Feliz cumpleaños ${who}! ¡Te deseo alegría infinita y muchos éxitos en este nuevo año!${fromPart}`,
+    fr: `Joyeux anniversaire ${who} ! Je te souhaite une année remplie de bonheur et de réussite !${fromPart}`,
+    ko: `${who}님, 생일 축하합니다! 행복하고 빛나는 한 해가 되길 바랍니다!${fromPart}`,
+    de: `Alles Gute zum Geburtstag ${who}! Ich wünsche dir viel Glück, Gesundheit und Freude!${fromPart}`
+  };
+  return templates[short] || templates.en;
+}
+
+function speakGiftGreeting(langOverride) {
+  const select = document.getElementById('gift-voice-lang');
+  const captionEl = document.getElementById('gift-voice-caption');
+  const chosen = langOverride || (select?.value && select.value !== 'auto' ? select.value : (LOCALE_MAP[state.currentLang] || navigator.language || 'en-US'));
+  const text = buildGiftSpeechText(chosen);
+
+  if (captionEl) captionEl.textContent = `"${text}"`;
+  let usedSpeechApi = false;
+
+  if (state.soundFxEnabled && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') {
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = chosen;
+      utter.rate = 1.0;
+      utter.pitch = 1.04;
+      const prefix = String(chosen).slice(0, 2).toLowerCase();
+      const matchVoice = cachedVoices.find(v => v.lang && v.lang.toLowerCase() === chosen.toLowerCase()) ||
+        cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      if (matchVoice) utter.voice = matchVoice;
+      window.speechSynthesis.speak(utter);
+      usedSpeechApi = true;
+    } catch {
+      usedSpeechApi = false;
+    }
+  }
+
+  state.lastVoiceUtterance = { lang: chosen, text, usedSpeechApi, timestamp: Date.now() };
+  return state.lastVoiceUtterance;
+}
+
+function getCardsApiEndpoint() {
+  const host = window.location.hostname.toLowerCase();
+  if (host === 'localhost' || host === '127.0.0.1' || host === 'museum-frontend-1305.netlify.app') {
+    return `${window.location.origin}/api/cards`;
+  }
+  return 'https://museum-frontend-1305.netlify.app/api/cards';
+}
+
+function encodeCakeFallbackParam(cakeObj) {
+  try {
+    const json = JSON.stringify(cakeObj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  } catch {
+    return '';
+  }
+}
+
+function decodeCakeFallbackParam(b64) {
+  try {
+    const pad = b64.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(pad);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
+function applyCakeConfigObject(rawCake) {
+  if (!rawCake || typeof rawCake !== 'object') return;
+  state.cakeConfig.mode = rawCake.mode === 'special' ? 'special' : 'basic';
+  if (state.cakeConfig.mode === 'special') {
+    state.cakeConfig.specialTheme = rawCake.specialTheme === 'tet' ? 'tet' : 'christmas';
+  }
+  if (typeof rawCake.tier === 'string') state.cakeConfig.tier = rawCake.tier;
+  if (typeof rawCake.base === 'string') state.cakeConfig.base = rawCake.base;
+  if (typeof rawCake.decor === 'string') state.cakeConfig.decor = rawCake.decor;
+  if (rawCake.variants && typeof rawCake.variants === 'object') {
+    if (typeof rawCake.variants.tier === 'string') state.cakeConfig.tierVariant = rawCake.variants.tier;
+    if (typeof rawCake.variants.base === 'string') state.cakeConfig.baseVariant = rawCake.variants.base;
+    if (typeof rawCake.variants.decor === 'string') state.cakeConfig.decorVariant = rawCake.variants.decor;
+  }
+  state.includeCake = true;
+  if (typeof state._syncDesignerUi === 'function') state._syncDesignerUi();
+  else renderCakeVisuals();
+}
+
+function showReceiverArrivalExperience(hasAttachedCake) {
+  const overlay = document.getElementById('receiver-arrival-overlay');
+  const fromEl = document.getElementById('receiver-overlay-from');
+  const cakeEl = document.getElementById('receiver-overlay-cake');
+  const openBtn = document.getElementById('open-received-card-btn');
+  if (!overlay) return;
+
+  if (fromEl) {
+    fromEl.textContent = state.senderName
+      ? `Gửi từ ${state.senderName} dành riêng cho ${state.recipientName || 'bạn'}`
+      : `Một tấm thiệp đặc biệt dành tặng ${state.recipientName || 'bạn'}`;
+  }
+  if (cakeEl) {
+    if (hasAttachedCake) {
+      cakeEl.hidden = false;
+      cakeEl.textContent = `Kèm bánh kem: ${describeCakeSummary(getNormalizedCakePayload())}`;
+    } else {
+      cakeEl.hidden = true;
+    }
+  }
+  overlay.hidden = false;
+
+  if (openBtn && !openBtn.dataset.bound) {
+    openBtn.dataset.bound = '1';
+    openBtn.addEventListener('click', () => {
+      overlay.hidden = true;
+      playSfx('card_open');
+      if (!state.motionPaused) {
+        burstConfetti(140);
+        launchFireworks(5);
+      }
+      speakGiftGreeting();
+      document.getElementById('hero')?.scrollIntoView({ behavior: state.motionPaused ? 'auto' : 'smooth' });
+    });
+  }
+}
+
+async function loadUrlPersonalization() {
   try {
     const params = new URLSearchParams(window.location.search);
-    const name = params.get('name');
-    const from = params.get('from');
-    const age = params.get('age');
-    const msg = params.get('msg');
-    const lang = params.get('lang');
+    const cardId = params.get('card');
+    let hydratedFromCard = false;
+    let cardHasAttachedCake = false;
 
-    if (lang && translations[lang]) {
-      state.currentLang = lang;
-      const langSelect = document.getElementById('lang-select');
-      if (langSelect) langSelect.value = lang;
+    if (cardId && /^[a-zA-Z0-9_-]{8,32}$/.test(cardId)) {
+      try {
+        const res = await fetch(`${getCardsApiEndpoint()}?id=${encodeURIComponent(cardId)}`, {
+          headers: { Accept: 'application/json' }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const card = data?.card || data;
+          if (card && card.to) {
+            hydratedFromCard = true;
+            state.lastCardId = cardId;
+            state.recipientName = String(card.to).slice(0, 40);
+            state.senderName = card.from ? String(card.from).slice(0, 40) : '';
+            state.age = Number.isInteger(card.age) ? card.age : null;
+            state.customMessage = card.message ? String(card.message).slice(0, 500) : '';
+            if (card.lang && translations[card.lang]) state.currentLang = card.lang;
+            if (card.trackId && MELODIES[card.trackId]) {
+              state.currentTrack = card.trackId;
+              const ts = document.getElementById('track-select');
+              if (ts) ts.value = card.trackId;
+            }
+            if (card.includeCake && card.cakeConfig) {
+              cardHasAttachedCake = true;
+              applyCakeConfigObject(card.cakeConfig);
+            } else {
+              state.includeCake = false;
+            }
+          }
+        }
+      } catch {}
     }
 
-    if (name) state.recipientName = name.trim().slice(0, 40);
-    if (from) state.senderName = from.trim().slice(0, 40);
-    if (age) {
-      const parsedAge = parseInt(age, 10);
-      if (!isNaN(parsedAge) && parsedAge > 0 && parsedAge <= 120) state.age = parsedAge;
-    }
-    if (msg) state.customMessage = msg.trim().slice(0, 500);
+    if (!hydratedFromCard) {
+      const name = params.get('name');
+      const from = params.get('from');
+      const age = params.get('age');
+      const msg = params.get('msg');
+      const lang = params.get('lang');
+      const track = params.get('track');
+      const cakeParam = params.get('cake');
 
-    const setVal = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+      if (lang && translations[lang]) state.currentLang = lang;
+      if (track && MELODIES[track]) state.currentTrack = track;
+      if (name) state.recipientName = name.trim().slice(0, 40);
+      if (from) state.senderName = from.trim().slice(0, 40);
+      if (age) {
+        const parsedAge = parseInt(age, 10);
+        if (!isNaN(parsedAge) && parsedAge > 0 && parsedAge <= 120) state.age = parsedAge;
+      }
+      if (msg) state.customMessage = msg.trim().slice(0, 500);
+      if (cakeParam) {
+        const decoded = decodeCakeFallbackParam(cakeParam);
+        if (decoded) {
+          cardHasAttachedCake = true;
+          applyCakeConfigObject(decoded);
+        }
+      }
+      if (name || msg || cakeParam) hydratedFromCard = true;
+    }
+
+    const langSelect = document.getElementById('lang-select');
+    if (langSelect && translations[state.currentLang]) langSelect.value = state.currentLang;
+    const trackSelect = document.getElementById('track-select');
+    if (trackSelect && MELODIES[state.currentTrack]) trackSelect.value = state.currentTrack;
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
     setVal('custom-recipient-name', state.recipientName);
     setVal('custom-age', state.age);
     setVal('custom-sender-name', state.senderName);
@@ -917,37 +1466,100 @@ function loadUrlPersonalization() {
 
     updateGeneratedLink();
     updateLanguage(state.currentLang);
+    renderCakeVisuals();
 
-    if ((name || msg) && !state.motionPaused) {
-      setTimeout(() => {
-        burstConfetti(90);
-        launchFireworks(3);
-      }, 500);
+    if (hydratedFromCard) {
+      showReceiverArrivalExperience(cardHasAttachedCake);
     }
   } catch (err) {
     console.warn('URL parsing notice:', err);
   }
 }
 
-function updateGeneratedLink() {
-  const shareInput = document.getElementById('generated-share-link');
-  if (!shareInput) return;
-
+function buildFallbackShareUrl() {
   const url = new URL(window.location.href);
   url.search = '';
 
-  const recipient = document.getElementById('custom-recipient-name')?.value.trim();
+  const recipient = document.getElementById('custom-recipient-name')?.value.trim() || state.recipientName;
   const age = document.getElementById('custom-age')?.value.trim();
-  const sender = document.getElementById('custom-sender-name')?.value.trim();
-  const msg = document.getElementById('custom-wish-message')?.value.trim();
+  const sender = document.getElementById('custom-sender-name')?.value.trim() || state.senderName;
+  const msg = document.getElementById('custom-wish-message')?.value.trim() || state.customMessage;
 
   if (recipient) url.searchParams.set('name', recipient);
   if (age) url.searchParams.set('age', age);
   if (sender) url.searchParams.set('from', sender);
   if (msg) url.searchParams.set('msg', msg);
   if (state.currentLang !== 'vi') url.searchParams.set('lang', state.currentLang);
+  if (state.currentTrack && state.currentTrack !== 'classic') url.searchParams.set('track', state.currentTrack);
+  if (state.includeCake) {
+    const encodedCake = encodeCakeFallbackParam(getNormalizedCakePayload());
+    if (encodedCake) url.searchParams.set('cake', encodedCake);
+  }
 
-  shareInput.value = url.toString();
+  return url.toString();
+}
+
+function updateGeneratedLink() {
+  const shareInput = document.getElementById('generated-share-link');
+  if (!shareInput) return;
+  if (state.lastCardId) {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.searchParams.set('card', state.lastCardId);
+    shareInput.value = url.toString();
+    return;
+  }
+  shareInput.value = buildFallbackShareUrl();
+}
+
+async function saveCardToBackendOrFallback() {
+  const recipient = (document.getElementById('custom-recipient-name')?.value || state.recipientName || 'Friend').trim().slice(0, 40);
+  const ageRaw = parseInt(document.getElementById('custom-age')?.value, 10);
+  const sender = (document.getElementById('custom-sender-name')?.value || '').trim().slice(0, 40);
+  const message = (document.getElementById('custom-wish-message')?.value || '').trim().slice(0, 500);
+  const includeCakeEl = document.getElementById('include-cake-toggle');
+  state.includeCake = includeCakeEl ? includeCakeEl.checked : state.includeCake;
+
+  const payload = {
+    to: recipient,
+    from: sender,
+    message,
+    lang: state.currentLang,
+    trackId: state.currentTrack || 'classic',
+    includeCake: Boolean(state.includeCake),
+    _hp_trap: ''
+  };
+  if (Number.isInteger(ageRaw) && ageRaw >= 1 && ageRaw <= 120) {
+    payload.age = ageRaw;
+  }
+  if (state.includeCake) {
+    payload.cakeConfig = getNormalizedCakePayload();
+  }
+
+  try {
+    const res = await fetch(getCardsApiEndpoint(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.id) {
+        state.lastCardId = data.id;
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.searchParams.set('card', data.id);
+        const shareInput = document.getElementById('generated-share-link');
+        if (shareInput) shareInput.value = url.toString();
+        return url.toString();
+      }
+    }
+  } catch {}
+
+  const fallback = buildFallbackShareUrl();
+  const shareInput = document.getElementById('generated-share-link');
+  if (shareInput) shareInput.value = fallback;
+  return fallback;
 }
 
 function applyPersonalization() {
@@ -955,6 +1567,8 @@ function applyPersonalization() {
   const ageVal = parseInt(document.getElementById('custom-age')?.value, 10);
   const sender = document.getElementById('custom-sender-name')?.value.trim() || '';
   const msg = document.getElementById('custom-wish-message')?.value.trim() || '';
+  const includeCakeEl = document.getElementById('include-cake-toggle');
+  if (includeCakeEl) state.includeCake = includeCakeEl.checked;
 
   state.recipientName = recipient.slice(0, 40);
   state.age = (!isNaN(ageVal) && ageVal > 0 && ageVal <= 120) ? ageVal : null;
@@ -963,6 +1577,7 @@ function applyPersonalization() {
 
   updateLanguage(state.currentLang);
   updateGeneratedLink();
+  renderCakeVisuals();
 
   const modal = document.getElementById('personalizer-modal');
   if (modal && typeof modal.close === 'function' && modal.open) modal.close();
@@ -1114,6 +1729,7 @@ function setupGiftBox() {
         updatePolaroidDate();
         playSfx('horn');
         if (!state.motionPaused) burstConfetti(90);
+        speakGiftGreeting();
 
         setTimeout(() => {
           if (revealedCard) revealedCard.style.display = 'block';
@@ -1129,10 +1745,15 @@ function setupGiftBox() {
     });
   }
 
+  document.getElementById('replay-gift-voice-btn')?.addEventListener('click', () => {
+    speakGiftGreeting();
+  });
+
   rewrapBtn?.addEventListener('click', () => {
     state.giftOpened = false;
     giftBox?.classList.remove('opened');
     if (revealedCard) revealedCard.style.display = 'none';
+    try { window.speechSynthesis?.cancel(); } catch {}
     playSfx('pop');
   });
 }
@@ -1612,42 +2233,95 @@ function setupGuestbook() {
 // 9. Polyphonic Web Audio Synthesizer & Soundboard Engine
 // ============================================================================
 let audioCtx = null;
+let musicAnalyser = null;
+let musicFreqData = null;
+let musicVisRaf = 0;
 let currentOscillators = [];
 let musicStopTimeout = null;
 
+const AI_MUSIC_PROMPTS = {
+  classic: 'Track 01 · Warm Music Box (C Major · 92 BPM): Delicate celesta and upright felted piano waltz with sparkling bell harmonics and affectionate birthday nostalgia.',
+  jazz: 'Track 02 · Velvet Midnight Jazz Swing (F Major · 126 BPM): Walking upright bass, soulful Fender Rhodes seventh chords, brushed ride cymbal, and warm muted brass accents.',
+  fanfare: 'Track 03 · Golden Royal Brass Fanfare (G Major · 116 BPM): Ceremonial French horns, triumphant trumpets, string swells, and golden chime flourishes for milestone celebrations.',
+  lofi: 'Track 04 · Starlight Dream Lofi Synth (D Major · 78 BPM): Warm analog Juno pads, mellow electric piano chords, glass marimba melody, and soft midnight sub-bass.',
+  carnival: 'Track 05 · Neon Carnival Festival Pop (A Major · 132 BPM): Energetic octave synth bass, glittering arpeggiated chimes, and radiant saw-lead festival celebration energy.'
+};
+
 const MELODIES = {
-  classic: [
-    { freq: 261.63, dur: 0.35, chord: 130.81 },
-    { freq: 261.63, dur: 0.2, chord: 130.81 },
-    { freq: 293.66, dur: 0.55, chord: 146.83 },
-    { freq: 261.63, dur: 0.55, chord: 130.81 },
-    { freq: 349.23, dur: 0.55, chord: 174.61 },
-    { freq: 329.63, dur: 0.95, chord: 164.81 },
-    { freq: 261.63, dur: 0.35, chord: 130.81 },
-    { freq: 261.63, dur: 0.2, chord: 130.81 },
-    { freq: 293.66, dur: 0.55, chord: 146.83 },
-    { freq: 261.63, dur: 0.55, chord: 130.81 },
-    { freq: 392.00, dur: 0.55, chord: 196.00 },
-    { freq: 349.23, dur: 0.95, chord: 174.61 }
-  ],
-  jazz: [
-    { freq: 392.00, dur: 0.25, chord: 196.00 },
-    { freq: 440.00, dur: 0.25, chord: 220.00 },
-    { freq: 493.88, dur: 0.25, chord: 246.94 },
-    { freq: 523.25, dur: 0.45, chord: 261.63 },
-    { freq: 392.00, dur: 0.25, chord: 196.00 },
-    { freq: 523.25, dur: 0.45, chord: 261.63 },
-    { freq: 587.33, dur: 0.35, chord: 293.66 },
-    { freq: 523.25, dur: 0.55, chord: 261.63 }
-  ],
-  fanfare: [
-    { freq: 261.63, dur: 0.2, chord: 130.81 },
-    { freq: 329.63, dur: 0.2, chord: 164.81 },
-    { freq: 392.00, dur: 0.45, chord: 196.00 },
-    { freq: 523.25, dur: 0.8, chord: 261.63 },
-    { freq: 392.00, dur: 0.25, chord: 196.00 },
-    { freq: 523.25, dur: 1.0, chord: 261.63 }
-  ]
+  classic: {
+    wave: 'triangle',
+    cutoff: 1450,
+    loop: 2,
+    notes: [
+      { freq: 261.63, dur: 0.34, chord: 130.81 },
+      { freq: 261.63, dur: 0.2, chord: 130.81 },
+      { freq: 293.66, dur: 0.54, chord: 146.83 },
+      { freq: 261.63, dur: 0.54, chord: 130.81 },
+      { freq: 349.23, dur: 0.54, chord: 174.61 },
+      { freq: 329.63, dur: 0.9, chord: 164.81 },
+      { freq: 261.63, dur: 0.34, chord: 130.81 },
+      { freq: 261.63, dur: 0.2, chord: 130.81 },
+      { freq: 293.66, dur: 0.54, chord: 146.83 },
+      { freq: 261.63, dur: 0.54, chord: 130.81 },
+      { freq: 392.00, dur: 0.54, chord: 196.00 },
+      { freq: 349.23, dur: 0.9, chord: 174.61 }
+    ]
+  },
+  jazz: {
+    wave: 'sine',
+    cutoff: 1900,
+    loop: 3,
+    notes: [
+      { freq: 349.23, dur: 0.24, chord: 174.61 },
+      { freq: 440.00, dur: 0.24, chord: 220.00 },
+      { freq: 466.16, dur: 0.24, chord: 233.08 },
+      { freq: 523.25, dur: 0.42, chord: 261.63 },
+      { freq: 440.00, dur: 0.24, chord: 220.00 },
+      { freq: 587.33, dur: 0.38, chord: 293.66 },
+      { freq: 523.25, dur: 0.48, chord: 261.63 },
+      { freq: 392.00, dur: 0.48, chord: 196.00 }
+    ]
+  },
+  fanfare: {
+    wave: 'sawtooth',
+    cutoff: 1650,
+    loop: 2,
+    notes: [
+      { freq: 392.00, dur: 0.2, chord: 196.00 },
+      { freq: 493.88, dur: 0.2, chord: 246.94 },
+      { freq: 587.33, dur: 0.42, chord: 293.66 },
+      { freq: 783.99, dur: 0.72, chord: 392.00 },
+      { freq: 587.33, dur: 0.25, chord: 293.66 },
+      { freq: 783.99, dur: 0.9, chord: 392.00 }
+    ]
+  },
+  lofi: {
+    wave: 'sine',
+    cutoff: 920,
+    loop: 3,
+    notes: [
+      { freq: 293.66, dur: 0.46, chord: 146.83 },
+      { freq: 369.99, dur: 0.46, chord: 185.00 },
+      { freq: 440.00, dur: 0.56, chord: 220.00 },
+      { freq: 493.88, dur: 0.62, chord: 246.94 },
+      { freq: 369.99, dur: 0.46, chord: 185.00 },
+      { freq: 329.63, dur: 0.78, chord: 164.81 }
+    ]
+  },
+  carnival: {
+    wave: 'square',
+    cutoff: 2100,
+    loop: 3,
+    notes: [
+      { freq: 440.00, dur: 0.18, chord: 220.00 },
+      { freq: 554.37, dur: 0.18, chord: 277.18 },
+      { freq: 659.25, dur: 0.22, chord: 329.63 },
+      { freq: 880.00, dur: 0.36, chord: 440.00 },
+      { freq: 739.99, dur: 0.22, chord: 369.99 },
+      { freq: 659.25, dur: 0.22, chord: 329.63 },
+      { freq: 880.00, dur: 0.48, chord: 440.00 }
+    ]
+  }
 };
 
 function getAudioContext() {
@@ -1655,27 +2329,33 @@ function getAudioContext() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     audioCtx = new AudioCtx();
+    musicAnalyser = audioCtx.createAnalyser();
+    musicAnalyser.fftSize = 64;
+    musicAnalyser.smoothingTimeConstant = 0.75;
+    musicAnalyser.connect(audioCtx.destination);
+    musicFreqData = new Uint8Array(musicAnalyser.frequencyBinCount);
   }
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
 
-function playPolyNote(ctx, freq, chordFreq, startTime, duration) {
+function playPolyNote(ctx, freq, chordFreq, startTime, duration, waveType = 'triangle', cutoff = 1400) {
+  const dest = musicAnalyser || ctx.destination;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(1400, startTime);
+  filter.frequency.setValueAtTime(cutoff, startTime);
 
-  osc.type = 'triangle';
+  osc.type = waveType;
   osc.frequency.setValueAtTime(freq, startTime);
   gain.gain.setValueAtTime(0, startTime);
-  gain.gain.linearRampToValueAtTime(0.25, startTime + 0.04);
+  gain.gain.linearRampToValueAtTime(0.22, startTime + 0.04);
   gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration - 0.02);
 
   osc.connect(filter);
   filter.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(dest);
   osc.start(startTime);
   osc.stop(startTime + duration);
   currentOscillators.push(osc);
@@ -1689,31 +2369,67 @@ function playPolyNote(ctx, freq, chordFreq, startTime, duration) {
     chordGain.gain.linearRampToValueAtTime(0.11, startTime + 0.05);
     chordGain.gain.exponentialRampToValueAtTime(0.005, startTime + duration - 0.02);
     chordOsc.connect(chordGain);
-    chordGain.connect(ctx.destination);
+    chordGain.connect(dest);
     chordOsc.start(startTime);
     chordOsc.stop(startTime + duration);
     currentOscillators.push(chordOsc);
   }
 }
 
+function startMusicVisualizerLoop() {
+  if (musicVisRaf || !state.isMusicPlaying || state.motionPaused) return;
+  const bars = [...document.querySelectorAll('#musicVisualizer .bar')];
+  if (bars.length === 0) return;
+
+  function step() {
+    if (!state.isMusicPlaying || state.motionPaused) {
+      musicVisRaf = 0;
+      return;
+    }
+    if (musicAnalyser && musicFreqData) {
+      musicAnalyser.getByteFrequencyData(musicFreqData);
+    }
+    const t = performance.now() * 0.005;
+    bars.forEach((bar, i) => {
+      const fft = musicFreqData ? musicFreqData[(i * 2) % musicFreqData.length] / 255 : 0;
+      const proc = 0.25 + 0.55 * Math.abs(Math.sin(t + i * 0.45));
+      const scale = Math.max(0.18, Math.min(1, fft > 0.05 ? fft : proc));
+      bar.style.transform = `scaleY(${scale.toFixed(3)})`;
+    });
+    musicVisRaf = requestAnimationFrame(step);
+  }
+  musicVisRaf = requestAnimationFrame(step);
+}
+
+function stopMusicVisualizerLoop() {
+  if (musicVisRaf) {
+    cancelAnimationFrame(musicVisRaf);
+    musicVisRaf = 0;
+  }
+  document.querySelectorAll('#musicVisualizer .bar').forEach((bar) => {
+    bar.style.transform = 'scaleY(0.18)';
+  });
+}
+
 function playMelody() {
   const ctx = getAudioContext();
   if (!ctx) return;
   const trackKey = state.currentTrack || 'classic';
-  const notes = MELODIES[trackKey] || MELODIES.classic;
+  const trackDef = MELODIES[trackKey] || MELODIES.classic;
   stopMelody();
 
   state.isMusicPlaying = true;
   updateMusicUi(true);
+  startMusicVisualizerLoop();
 
-  let currentTime = ctx.currentTime + 0.1;
-  const loopCount = trackKey === 'classic' ? 2 : 3;
+  let currentTime = ctx.currentTime + 0.08;
+  const loopCount = trackDef.loop || 2;
   for (let r = 0; r < loopCount; r++) {
-    notes.forEach(n => {
-      playPolyNote(ctx, n.freq, n.chord, currentTime, n.dur);
+    trackDef.notes.forEach(n => {
+      playPolyNote(ctx, n.freq, n.chord, currentTime, n.dur, trackDef.wave, trackDef.cutoff);
       currentTime += n.dur + 0.04;
     });
-    currentTime += 0.35;
+    currentTime += 0.3;
   }
 
   musicStopTimeout = setTimeout(stopMelody, (currentTime - ctx.currentTime) * 1000);
@@ -1722,6 +2438,7 @@ function playMelody() {
 function stopMelody() {
   state.isMusicPlaying = false;
   updateMusicUi(false);
+  stopMusicVisualizerLoop();
   if (musicStopTimeout) { clearTimeout(musicStopTimeout); musicStopTimeout = null; }
   currentOscillators.forEach(osc => { try { osc.stop(); } catch {} });
   currentOscillators = [];
@@ -1739,6 +2456,9 @@ function updateMusicUi(isPlaying) {
 }
 
 function playSfx(type) {
+  state.lastSfxPlayed = { type, at: Date.now() };
+  state.sfxHistory.push(type);
+  if (state.sfxHistory.length > 30) state.sfxHistory.shift();
   if (!state.soundFxEnabled) return;
   const ctx = getAudioContext();
   if (!ctx) return;
@@ -1812,7 +2532,28 @@ function playSfx(type) {
       });
       break;
     }
+    case 'card_open': {
+      [392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.075);
+        gain.gain.setValueAtTime(0.2, now + i * 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.004, now + i * 0.075 + 0.65);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.68);
+      });
+      break;
+    }
   }
+}
+
+function updateActivePromptPanel() {
+  const badge = document.getElementById('active-prompt-badge');
+  const body = document.getElementById('active-ai-prompt-text');
+  const trackKey = state.currentTrack || 'classic';
+  if (badge) badge.textContent = `AI MUSIC PROMPT · ${trackKey.toUpperCase()}`;
+  if (body) body.textContent = AI_MUSIC_PROMPTS[trackKey] || AI_MUSIC_PROMPTS.classic;
 }
 
 function setupAudioEngine() {
@@ -1822,8 +2563,24 @@ function setupAudioEngine() {
 
   document.getElementById('track-select')?.addEventListener('change', (e) => {
     state.currentTrack = e.target.value;
+    updateActivePromptPanel();
     if (state.isMusicPlaying) playMelody();
   });
+
+  const promptPanel = document.getElementById('ai-prompts-panel');
+  const togglePromptsBtn = document.getElementById('toggle-ai-prompts-btn');
+  togglePromptsBtn?.addEventListener('click', () => {
+    if (!promptPanel) return;
+    const willOpen = promptPanel.hidden;
+    promptPanel.hidden = !willOpen;
+    togglePromptsBtn.setAttribute('aria-expanded', String(willOpen));
+    updateActivePromptPanel();
+  });
+  document.getElementById('copy-ai-prompt-btn')?.addEventListener('click', () => {
+    const text = AI_MUSIC_PROMPTS[state.currentTrack || 'classic'] || '';
+    navigator.clipboard?.writeText(text).then(() => showToast('Đã sao chép AI Music Prompt!', 'success')).catch(() => {});
+  });
+  updateActivePromptPanel();
 
   const sfxToggle = document.getElementById('sfx-toggle');
   sfxToggle?.addEventListener('click', () => {
@@ -2148,9 +2905,19 @@ function setupModal() {
   }
 
   openBtn?.addEventListener('click', () => {
+    const incToggle = document.getElementById('include-cake-toggle');
+    if (incToggle) incToggle.checked = Boolean(state.includeCake);
+    renderCakeVisuals();
     updateGeneratedLink();
     if (modal && typeof modal.showModal === 'function') modal.showModal();
     playSfx('pop');
+  });
+
+  document.getElementById('include-cake-toggle')?.addEventListener('change', (e) => {
+    state.lastCardId = null;
+    state.includeCake = Boolean(e.target.checked);
+    renderCakeVisuals();
+    updateGeneratedLink();
   });
 
   closeBtn?.addEventListener('click', () => {
@@ -2205,14 +2972,20 @@ function setupModal() {
   });
 
   ['custom-recipient-name', 'custom-age', 'custom-sender-name', 'custom-wish-message'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', updateGeneratedLink);
+    document.getElementById(id)?.addEventListener('input', () => {
+      state.lastCardId = null;
+      updateGeneratedLink();
+    });
   });
 
   previewBtn?.addEventListener('click', applyPersonalization);
 
-  function copyShareLink() {
+  async function copyShareLink(saveToApi = true) {
     const input = document.getElementById('generated-share-link');
     if (!input) return;
+    if (saveToApi) {
+      await saveCardToBackendOrFallback();
+    }
     input.select();
     navigator.clipboard?.writeText(input.value).then(() => {
       showToast(translations[state.currentLang].toastLinkCopied, 'success');
@@ -2222,10 +2995,10 @@ function setupModal() {
     });
   }
 
-  copyLinkBtn?.addEventListener('click', copyShareLink);
-  copyShareBtn?.addEventListener('click', () => {
+  copyLinkBtn?.addEventListener('click', () => copyShareLink(true));
+  copyShareBtn?.addEventListener('click', async () => {
     applyPersonalization();
-    copyShareLink();
+    await copyShareLink(true);
   });
 
   document.getElementById('celebrate-footer-btn')?.addEventListener('click', () => {
@@ -2285,10 +3058,37 @@ function setupOfflineAndMotionEngine() {
   }
 }
 
+window.__birthdayDebug = {
+  getCakeConfig: () => getNormalizedCakePayload(),
+  getCakeCatalogCounts: () => ({
+    basicTiers: CAKE_CATALOG.basic.tiers.length * CAKE_CATALOG.basic.variants.length,
+    basicBases: CAKE_CATALOG.basic.bases.length * CAKE_CATALOG.basic.variants.length,
+    basicDecors: CAKE_CATALOG.basic.decors.length * CAKE_CATALOG.basic.variants.length,
+    basicTotal: (CAKE_CATALOG.basic.tiers.length + CAKE_CATALOG.basic.bases.length + CAKE_CATALOG.basic.decors.length) * CAKE_CATALOG.basic.variants.length,
+    christmasTotal: CAKE_CATALOG.special.christmas.tiers.length + CAKE_CATALOG.special.christmas.bases.length + CAKE_CATALOG.special.christmas.decors.length,
+    tetTotal: CAKE_CATALOG.special.tet.tiers.length + CAKE_CATALOG.special.tet.bases.length + CAKE_CATALOG.special.tet.decors.length
+  }),
+  getTracks: () => Object.keys(MELODIES),
+  getAiPrompts: () => ({ ...AI_MUSIC_PROMPTS }),
+  getCardState: () => ({
+    to: state.recipientName,
+    from: state.senderName,
+    age: state.age,
+    message: state.customMessage,
+    lang: state.currentLang,
+    includeCake: state.includeCake,
+    lastCardId: state.lastCardId
+  }),
+  getLastVoiceUtterance: () => state.lastVoiceUtterance,
+  getLastSfxPlayed: () => state.lastSfxPlayed,
+  getSfxHistory: () => [...state.sfxHistory],
+  speakGiftGreeting: (lang) => speakGiftGreeting(lang)
+};
+
 // ============================================================================
 // 13. DOM Ready Initialization
 // ============================================================================
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   try {
     const initialPaused = localStorage.getItem(MOTION_KEY) === 'paused' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2312,6 +3112,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initScrollObserver();
 
   setupCakeAndCandles();
+  setupCakeDesigner();
   setupGiftBox();
   setupPhotoBooth();
   setupGuestbook();
@@ -2319,7 +3120,7 @@ window.addEventListener('DOMContentLoaded', () => {
   setupModal();
   setupOfflineAndMotionEngine();
 
-  loadUrlPersonalization();
+  await loadUrlPersonalization();
   setMotionPaused(state.motionPaused, false);
 
   const host = window.location.hostname.toLowerCase();

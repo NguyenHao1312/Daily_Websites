@@ -3,7 +3,7 @@
    Pure static offline-first Stale-While-Revalidate cache (Netlify compatible)
    ============================================================================ */
 
-const CACHE_NAME = 'daily-websites-museum-v5.1';
+const CACHE_NAME = 'daily-websites-museum-v5.2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,14 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/.netlify/') ||
+    url.pathname.includes('/api/') ||
+    url.pathname.startsWith('/tests/')
+  ) {
+    return;
+  }
 
   // Network-First for HTML documents so updates deploy immediately
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {

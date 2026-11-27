@@ -104,7 +104,10 @@
                     </div>
 
                     <!-- Sculpted CSS 3D Celebration Cake -->
-                    <div class="cake-3d" id="celebration-cake">
+                    <div class="cake-active-summary" id="cake-active-summary">
+                        Cơ bản · 2 tầng cổ điển · Kem vani · Ngọc trai vàng
+                    </div>
+                    <div class="cake-3d" id="celebration-cake" data-cake-mode="basic" data-tier="classic-round" data-base="vanilla-cream" data-decor="gold-pearls">
                         <div class="candles-rack" id="candles-rack" role="group" aria-label="Birthday candles">
                             <button type="button" class="candle" data-index="1" style="--h: 62px; --c: #df5d86;" aria-label="Blow candle 1">
                                 <span class="flame" id="flame-1" aria-hidden="true"></span>
@@ -133,6 +136,8 @@
                             </button>
                         </div>
 
+                        <div class="cake-special-crest" id="cake-special-crest" aria-hidden="true" hidden></div>
+
                         <div class="cake-tier cake-tier-top">
                             <div class="cake-toppings" aria-hidden="true">
                                 <span class="cake-gem gem-rose"></span>
@@ -142,6 +147,10 @@
                                 <span class="cake-gem gem-rose"></span>
                             </div>
                             <div class="frosting-drips" aria-hidden="true"></div>
+                        </div>
+
+                        <div class="cake-tier cake-tier-mid" id="cake-tier-mid" aria-hidden="true">
+                            <div class="cake-mid-band"></div>
                         </div>
 
                         <div class="cake-tier cake-tier-bottom">
@@ -168,6 +177,92 @@
                             <span class="btn-text">Thổi bằng Mic</span>
                         </button>
                     </div>
+
+                    <!-- Dual-Frame Cake Designer (Cơ bản 75 lựa chọn & Special 30 lựa chọn) -->
+                    <section class="cake-designer" id="cake-designer" aria-label="Cake Designer Studio">
+                        <div class="designer-head">
+                            <span class="designer-kicker">CAKE ARCHITECTURE STUDIO</span>
+                            <h3 class="designer-title" id="designer-title">Thiết Kế Bánh Kem Tùy Chỉnh</h3>
+                        </div>
+
+                        <div class="designer-frames-grid">
+                            <!-- Khung 1: Cơ Bản (5 Tầng x 5 biến thể + 5 Nền x 5 + 5 Trang trí x 5 = 75) -->
+                            <div class="designer-frame frame-basic active-frame" id="cake-frame-basic" data-cake-frame="basic">
+                                <div class="frame-card-head">
+                                    <div>
+                                        <span class="frame-badge">CƠ BẢN · 75 LỰA CHỌN</span>
+                                        <h4 id="basic-frame-heading">Bộ Sưu Tập Cơ Bản</h4>
+                                    </div>
+                                    <span class="frame-count-chip tabular-nums">25 + 25 + 25</span>
+                                </div>
+
+                                <div class="designer-part-group">
+                                    <div class="part-label-row">
+                                        <span class="part-label" id="basic-tier-label">Tầng bánh (5 kiểu × 5 biến thể = 25)</span>
+                                    </div>
+                                    <div class="part-pills" id="basic-tier-options" role="group" aria-label="Basic Cake Tiers"></div>
+                                    <div class="variant-pills" id="basic-tier-variants" role="group" aria-label="Basic Tier Variants"></div>
+                                </div>
+
+                                <div class="designer-part-group">
+                                    <div class="part-label-row">
+                                        <span class="part-label" id="basic-base-label">Nền kem &amp; cốt bánh (5 vị × 5 sắc độ = 25)</span>
+                                    </div>
+                                    <div class="part-pills" id="basic-base-options" role="group" aria-label="Basic Cake Bases"></div>
+                                    <div class="variant-pills" id="basic-base-variants" role="group" aria-label="Basic Base Variants"></div>
+                                </div>
+
+                                <div class="designer-part-group">
+                                    <div class="part-label-row">
+                                        <span class="part-label" id="basic-decor-label">Trang trí nghệ thuật (5 mẫu × 5 góc độ = 25)</span>
+                                    </div>
+                                    <div class="part-pills" id="basic-decor-options" role="group" aria-label="Basic Cake Decors"></div>
+                                    <div class="variant-pills" id="basic-decor-variants" role="group" aria-label="Basic Decor Variants"></div>
+                                </div>
+                            </div>
+
+                            <!-- Khung 2: Special (Giáng Sinh 15 + Tết 15 = 30 lựa chọn) -->
+                            <div class="designer-frame frame-special" id="cake-frame-special" data-cake-frame="special">
+                                <div class="frame-card-head">
+                                    <div>
+                                        <span class="frame-badge frame-badge-special">SPECIAL · GIÁNG SINH &amp; TẾT</span>
+                                        <h4 id="special-frame-heading">Phiên Bản Lễ Hội Đặc Biệt</h4>
+                                    </div>
+                                    <span class="frame-count-chip tabular-nums">15 + 15 = 30</span>
+                                </div>
+
+                                <div class="special-holiday-tabs" role="tablist" aria-label="Special Cake Themes">
+                                    <button type="button" class="special-tab-btn active" data-special-theme="christmas" id="tab-special-christmas">
+                                        Giáng Sinh (15 mẫu)
+                                    </button>
+                                    <button type="button" class="special-tab-btn" data-special-theme="tet" id="tab-special-tet">
+                                        Tết Nguyên Đán (15 mẫu)
+                                    </button>
+                                </div>
+
+                                <div class="designer-part-group">
+                                    <div class="part-label-row">
+                                        <span class="part-label" id="special-tier-label">Tầng Special (5)</span>
+                                    </div>
+                                    <div class="part-pills" id="special-tier-options" role="group" aria-label="Special Cake Tiers"></div>
+                                </div>
+
+                                <div class="designer-part-group">
+                                    <div class="part-label-row">
+                                        <span class="part-label" id="special-base-label">Nền Special (5)</span>
+                                    </div>
+                                    <div class="part-pills" id="special-base-options" role="group" aria-label="Special Cake Bases"></div>
+                                </div>
+
+                                <div class="designer-part-group">
+                                    <div class="part-label-row">
+                                        <span class="part-label" id="special-decor-label">Trang trí Special (5)</span>
+                                    </div>
+                                    <div class="part-pills" id="special-decor-options" role="group" aria-label="Special Cake Decors"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
 
                     <div class="wish-reveal-popup arch-frame" id="wish-reveal-popup" style="display: none;">
                         <div class="reveal-header">
@@ -239,6 +334,25 @@
                                 <span class="polaroid-signature" id="polaroid-from-display">Gửi trọn yêu thương</span>
                             </div>
                         </div>
+                        <div class="gift-voice-bar" id="gift-voice-bar">
+                            <label for="gift-voice-lang" class="voice-lang-label" id="gift-voice-lang-label">Giọng đọc đa ngôn ngữ:</label>
+                            <select id="gift-voice-lang" class="voice-lang-select" aria-label="Voice language">
+                                <option value="auto">Auto (Theo thiệp / trình duyệt)</option>
+                                <option value="vi-VN">Tiếng Việt (vi-VN)</option>
+                                <option value="en-US">English (en-US)</option>
+                                <option value="th-TH">ไทย (th-TH)</option>
+                                <option value="zh-CN">中文 (zh-CN)</option>
+                                <option value="ja-JP">日本語 (ja-JP)</option>
+                                <option value="es-ES">Español (es-ES)</option>
+                                <option value="fr-FR">Français (fr-FR)</option>
+                                <option value="ko-KR">한국어 (ko-KR)</option>
+                                <option value="de-DE">Deutsch (de-DE)</option>
+                            </select>
+                            <button type="button" class="action-btn action-primary" id="replay-gift-voice-btn">
+                                <span id="replay-voice-label">Nghe lời chúc</span>
+                            </button>
+                        </div>
+                        <p class="gift-voice-caption" id="gift-voice-caption" aria-live="polite"></p>
                         <div class="gift-close-action">
                             <button type="button" class="action-btn action-secondary" id="rewrap-gift-btn">
                                 <span id="rewrap-gift-label">Gói quà lại</span>
@@ -489,11 +603,13 @@
                     </div>
 
                     <div class="track-selector-wrapper">
-                        <label for="track-select" id="track-select-label">Giai điệu biểu diễn:</label>
+                        <label for="track-select" id="track-select-label">Giai điệu biểu diễn (5 bản nhạc AI Tone):</label>
                         <select id="track-select" class="track-dropdown">
-                            <option value="classic">01 · Classic Music Box &amp; Chimes</option>
-                            <option value="jazz">02 · Lively Celebration Ragtime (Jazz)</option>
-                            <option value="fanfare">03 · Royal Celebration Fanfare</option>
+                            <option value="classic">01 · Warm Music Box (Nostalgic C Major)</option>
+                            <option value="jazz">02 · Velvet Midnight Jazz Swing (Warm F Major)</option>
+                            <option value="fanfare">03 · Golden Royal Brass Fanfare (Grand G Major)</option>
+                            <option value="lofi">04 · Starlight Dream Lofi Synth (Chill D Major)</option>
+                            <option value="carnival">05 · Neon Carnival Festival Pop (Upbeat A Major)</option>
                         </select>
                     </div>
 
@@ -501,6 +617,17 @@
                         <button type="button" class="music-btn" id="musicBtn" aria-label="Phát hoặc dừng nhạc">
                             <span id="music-btn-text">Phát nhạc mừng sinh nhật</span>
                         </button>
+                        <button type="button" class="action-btn action-secondary" id="toggle-ai-prompts-btn" aria-expanded="false">
+                            <span id="ai-prompts-btn-text">Xem AI Music Prompts (5 Tracks)</span>
+                        </button>
+                    </div>
+
+                    <div class="ai-prompts-panel" id="ai-prompts-panel" hidden>
+                        <div class="ai-prompt-head">
+                            <span class="ai-prompt-badge" id="active-prompt-badge">TRACK 01 · TONE &amp; LYRIC MOOD</span>
+                            <button type="button" class="copy-btn" id="copy-ai-prompt-btn">Sao chép Prompt</button>
+                        </div>
+                        <p class="ai-prompt-body" id="active-ai-prompt-text"></p>
                     </div>
 
                     <div class="sfx-board-wrapper">
@@ -599,6 +726,14 @@
                     <textarea id="custom-wish-message" rows="3" placeholder="Nhập lời chúc riêng hoặc chọn mẫu phía trên..."></textarea>
                 </div>
 
+                <div class="modal-cake-attach-row">
+                    <label class="cake-attach-toggle" for="include-cake-toggle">
+                        <input type="checkbox" id="include-cake-toggle" checked>
+                        <span id="label-include-cake">Đính kèm bánh kem đang thiết kế vào thiệp</span>
+                    </label>
+                    <div class="modal-cake-summary" id="modal-cake-summary"></div>
+                </div>
+
                 <div class="share-link-box" id="share-link-box">
                     <label for="generated-share-link" id="label-share-link">Đường dẫn chia sẻ thiệp:</label>
                     <div class="link-input-group">
@@ -620,6 +755,23 @@
             </div>
         </div>
     </dialog>
+
+    <!-- Receiver Arrival Celebration Overlay (When opening shared card URL) -->
+    <div class="receiver-arrival-overlay" id="receiver-arrival-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="receiver-overlay-title">
+        <div class="receiver-card-envelope arch-frame">
+            <span class="corner-mark cm-tl" aria-hidden="true"></span>
+            <span class="corner-mark cm-tr" aria-hidden="true"></span>
+            <span class="corner-mark cm-bl" aria-hidden="true"></span>
+            <span class="corner-mark cm-br" aria-hidden="true"></span>
+            <span class="receiver-kicker">BIRTHDAY INVITATION ARRIVED</span>
+            <h2 id="receiver-overlay-title">Bạn vừa nhận được một tấm thiệp sinh nhật!</h2>
+            <p class="receiver-from-line" id="receiver-overlay-from"></p>
+            <div class="receiver-cake-badge" id="receiver-overlay-cake" hidden></div>
+            <button type="button" class="action-btn action-primary receiver-open-btn" id="open-received-card-btn">
+                Mở Thiệp &amp; Nhận Quà
+            </button>
+        </div>
+    </div>
 
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 

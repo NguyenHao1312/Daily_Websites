@@ -37,6 +37,7 @@
     <!-- Celestial (Sun & Moon) -->
     <div class="cel sun-wrap" id="sunWrap" aria-hidden="true">
         <div class="sun-flare"></div>
+        <div class="sun-corona"></div>
         <div class="sun-outer"></div>
         <div class="sun-body"></div>
         <div class="sun-inner"></div>
@@ -45,6 +46,7 @@
     <!-- Photorealistic Moon with Halo -->
     <div class="cel moon-wrap" id="moonWrap" aria-hidden="true">
         <div class="moon-halo"></div>
+        <div class="moon-rim"></div>
         <div class="moon-body-realistic">
             <svg viewBox="0 0 100 100" class="moon-svg">
                 <defs>
@@ -206,6 +208,24 @@
                         <span class="tz-chevron" aria-hidden="true">⌄</span>
                     </button>
                 </div>
+
+                <!-- 7-Phase Sky Cycle Strip -->
+                <div class="phase-cycle-strip" id="phaseCycleStrip" role="group" aria-label="7-phase celestial cycle">
+                    <div class="phase-strip-head">
+                        <span class="phase-current-label" id="phaseCurrentLabel">Auto · 24h Cycle</span>
+                        <button type="button" class="phase-cycle-btn" id="phaseAutoCycleBtn" aria-pressed="false" title="Continuously transition all 7 sky phases">Cycle 7 Phases</button>
+                    </div>
+                    <div class="phase-pills-row">
+                        <button type="button" class="phase-pill-btn" data-phase="dawn" id="phaseBtnDawn">Dawn</button>
+                        <button type="button" class="phase-pill-btn" data-phase="day" id="phaseBtnDay">Day</button>
+                        <button type="button" class="phase-pill-btn" data-phase="noon" id="phaseBtnNoon">Noon</button>
+                        <button type="button" class="phase-pill-btn" data-phase="afternoon" id="phaseBtnAfternoon">Afternoon</button>
+                        <button type="button" class="phase-pill-btn" data-phase="dusk" id="phaseBtnDusk">Dusk</button>
+                        <button type="button" class="phase-pill-btn" data-phase="night" id="phaseBtnNight">Night</button>
+                        <button type="button" class="phase-pill-btn" data-phase="latenight" id="phaseBtnLatenight">Late Night</button>
+                        <button type="button" class="phase-pill-btn" data-phase="auto" id="phaseBtnAuto">Auto</button>
+                    </div>
+                </div>
             </section>
         </main>
 
@@ -219,23 +239,40 @@
                         <span class="pomo-title" id="pomoTitle">Pomodoro</span>
                     </div>
                     <div class="pomo-mini-meta" id="pomoMiniMeta">
-                        <span class="pomo-mini-time tabular-nums" id="pomoMiniTime">25:00</span>
-                        <button type="button" class="pomo-mini-play-btn" id="pomoMiniPlay" title="Start or pause timer" aria-label="Toggle Pomodoro">▶</button>
+                        <span class="pomo-mini-time tabular-nums" id="pomoMiniTime">05:00</span>
+                        <button type="button" class="pomo-mini-play-btn" id="pomoMiniPlay" title="Start or pause timer" aria-label="Toggle Pomodoro">
+                            <svg class="icon-play" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2v9.6l8-4.8-8-4.8z"/></svg>
+                            <svg class="icon-pause" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:none"><path d="M4 3h2.8v10H4zm5.2 0H12v10H9.2z"/></svg>
+                        </button>
                     </div>
-                    <button type="button" class="pomo-minimize" id="pomoMinimize" aria-label="Minimize timer" title="Minimize/Maximize timer">−</button>
+                    <button type="button" class="pomo-minimize" id="pomoMinimize" aria-label="Minimize timer" title="Minimize/Maximize timer">
+                        <svg class="icon-min" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>
+                        <svg class="icon-max" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><path d="M8 3.5v9M3.5 8h9"/></svg>
+                    </button>
                 </div>
                 <div class="pomo-body" id="pomoBody">
                     <div class="pomo-mode">
                         <button type="button" class="pomo-mode-btn active" data-mode="work" id="pomoModeWork">Work</button>
                         <button type="button" class="pomo-mode-btn" data-mode="break" id="pomoModeBreak">Break</button>
                     </div>
-                    <div class="pomo-display tabular-nums" id="pomoDisplay">25:00</div>
+                    <div class="pomo-display tabular-nums" id="pomoDisplay" data-time="05:00">
+                        <input type="text" inputmode="numeric" maxlength="2" autocomplete="off" id="pomoMinInput" class="pomo-digit-input" value="05" aria-label="Minutes">
+                        <span class="pomo-colon" aria-hidden="true">:</span>
+                        <input type="text" inputmode="numeric" maxlength="2" autocomplete="off" id="pomoSecInput" class="pomo-digit-input" value="00" aria-label="Seconds">
+                    </div>
                     <div class="pomo-subtitle" id="pomoSubtitle">TIME TO FOCUS</div>
+
+                    <div class="pomo-presets" role="group" aria-label="Pomodoro presets">
+                        <button type="button" class="pomo-preset-btn active" data-mins="5">05m</button>
+                        <button type="button" class="pomo-preset-btn" data-mins="15">15m</button>
+                        <button type="button" class="pomo-preset-btn" data-mins="25">25m</button>
+                        <button type="button" class="pomo-preset-btn" data-mins="45">45m</button>
+                    </div>
 
                     <div class="pomo-time-adjust">
                         <div class="pomo-stepper">
                             <button type="button" class="pomo-step-btn" data-target="min" data-dir="-1" aria-label="Decrease minutes">−</button>
-                            <span class="pomo-val-display tabular-nums" id="pomoWorkMinVal">25 m</span>
+                            <span class="pomo-val-display tabular-nums" id="pomoWorkMinVal">05 m</span>
                             <button type="button" class="pomo-step-btn" data-target="min" data-dir="1" aria-label="Increase minutes">+</button>
                         </div>
                         <div class="pomo-stepper">
@@ -246,10 +283,10 @@
                     </div>
 
                     <div class="pomo-controls">
-                        <button type="button" class="pomo-ctrl-btn reset-btn" id="pomoReset" title="Reset timer" aria-label="Reset timer">RST</button>
+                        <button type="button" class="pomo-ctrl-btn reset-btn" id="pomoReset" title="Reset timer to 05:00" aria-label="Reset timer to 05:00">RST</button>
                         <button type="button" class="pomo-ctrl-btn play-btn" id="pomoPlay" title="Start timer">Start</button>
                         <button type="button" class="pomo-ctrl-btn pause-btn" id="pomoPause" title="Pause timer" style="display:none">Pause</button>
-                        <button type="button" class="pomo-ctrl-btn skip-btn" id="pomoSkip" title="Switch mode" aria-label="Switch Work or Break">00</button>
+                        <button type="button" class="pomo-ctrl-btn skip-btn" id="pomoSkip" title="Set timer to 00:00 (keeps mode)" aria-label="Set timer to 00:00">00</button>
                     </div>
                 </div>
             </section>
@@ -268,7 +305,10 @@
                             <span class="eq-bar bar-2"></span>
                             <span class="eq-bar bar-3"></span>
                         </div>
-                        <button type="button" class="lofi-minimize-btn" id="lofiMinimizeBtn" aria-label="Minimize or maximize Lofi Radio" title="Minimize/Maximize Music">−</button>
+                        <button type="button" class="lofi-minimize-btn" id="lofiMinimizeBtn" aria-label="Minimize or maximize Lofi Radio" title="Minimize/Maximize Music">
+                            <svg class="icon-min" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>
+                            <svg class="icon-max" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><path d="M8 3.5v9M3.5 8h9"/></svg>
+                        </button>
                     </div>
                 </div>
 
@@ -279,6 +319,15 @@
                         <span class="lofi-ambient-tag" id="lofiAmbientTag">Wind</span>
                     </div>
                     <div class="lofi-mood-quote" id="lofiMoodQuote">A little sound. A little stillness.</div>
+
+                    <div class="lofi-full-visualizer" id="lofiFullVisualizer" aria-hidden="true">
+                        <span class="rhythm-bar"></span><span class="rhythm-bar"></span><span class="rhythm-bar"></span>
+                        <span class="rhythm-bar"></span><span class="rhythm-bar"></span><span class="rhythm-bar"></span>
+                        <span class="rhythm-bar"></span><span class="rhythm-bar"></span><span class="rhythm-bar"></span>
+                        <span class="rhythm-bar"></span><span class="rhythm-bar"></span><span class="rhythm-bar"></span>
+                        <span class="rhythm-bar"></span><span class="rhythm-bar"></span><span class="rhythm-bar"></span>
+                        <span class="rhythm-bar"></span><span class="rhythm-bar"></span><span class="rhythm-bar"></span>
+                    </div>
 
                     <div class="lofi-controls">
                         <button type="button" class="lofi-ctrl-btn" id="lofiPrev" title="Previous Track" aria-label="Previous Track">Prev</button>
@@ -322,7 +371,10 @@
                             <option value="assets/music/Loop Lofi.mp3">Loop Lofi - Flow State</option>
                             <option value="assets/music/Tech Lofi.mp3">Tech Lofi - Neon Coding</option>
                         </select>
-                        <button type="button" class="lofi-mini-play-btn" id="lofiMiniPlayBtn" title="Play/Pause" aria-label="Toggle Lofi">▶</button>
+                        <button type="button" class="lofi-mini-play-btn" id="lofiMiniPlayBtn" title="Play/Pause" aria-label="Toggle Lofi">
+                            <svg class="icon-play" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2v9.6l8-4.8-8-4.8z"/></svg>
+                            <svg class="icon-pause" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:none"><path d="M4 3h2.8v10H4zm5.2 0H12v10H9.2z"/></svg>
+                        </button>
                     </div>
 
                     <div class="lofi-mini-visualizer" id="lofiMiniVisualizer" aria-hidden="true">
@@ -472,6 +524,24 @@
                     </span>
                     <span class="theme-card-badge" id="themeCardBadge">Night</span>
                 </button>
+
+                <div class="settings-row-col">
+                    <div class="row-info">
+                        <span class="row-title" id="lblSeasonTitle">Seasonal Atmosphere</span>
+                        <span class="row-desc" id="lblSeasonDesc">Auto follows months (3–5 Spring, 6–8 Summer, 9–11 Autumn, 12–2 Winter).</span>
+                    </div>
+                    <div class="custom-select-wrap">
+                        <select id="setSeasonOverride" class="settings-select-field" aria-label="Seasonal atmosphere">
+                            <option value="auto">Auto (By Month)</option>
+                            <option value="Spring">Spring (Mar–May)</option>
+                            <option value="Summer">Summer (Jun–Aug)</option>
+                            <option value="Autumn">Autumn (Sep–Nov)</option>
+                            <option value="Winter">Winter Snow (Dec–Feb)</option>
+                        </select>
+                        <span class="select-chevron" aria-hidden="true">⌄</span>
+                    </div>
+                    <div class="tz-sub-caption" id="seasonActiveCaption">Current: Auto</div>
+                </div>
             </div>
 
             <div class="settings-group">

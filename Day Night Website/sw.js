@@ -3,7 +3,7 @@
    Pure static Netlify caching + Open-Meteo weather fallback
    ============================================================================ */
 
-const CACHE_NAME = 'clocktime33-offline-v4.1';
+const CACHE_NAME = 'clocktime33-offline-v4.3';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(req.url);
 
     // Handle Open-Meteo weather requests with Network-First + Offline Fallback
-    if (url.hostname.includes('open-meteo.com')) {
+    if (url.hostname === 'api.open-meteo.com' || url.hostname === 'geocoding-api.open-meteo.com') {
         event.respondWith(
             fetch(req)
                 .then((res) => {
@@ -69,6 +69,16 @@ self.addEventListener('fetch', (event) => {
                     );
                 })
         );
+        return;
+    }
+
+    if (url.origin !== self.location.origin) return;
+    if (
+        url.pathname.startsWith('/api/') ||
+        url.pathname.startsWith('/.netlify/') ||
+        url.pathname.includes('/api/') ||
+        url.pathname.startsWith('/tests/')
+    ) {
         return;
     }
 

@@ -32,20 +32,42 @@ const DEFAULTS = {
     tempUnit: 'C',
     focusMode: false,
     theme: 'night',
+    seasonOverride: 'auto',
     language: 'en',
     fpsMode: 'auto'
 };
 let settings = { ...DEFAULTS };
 let motionPaused = false;
+let autoCycleActive = false;
+let autoCycleHour = 5.7;
+let displayedHour = null;
+let simulatedLatencyMs = 0;
+let debugMonthOverride = null;
+let latencyUnitScale = 1;
+let activeSeasonUnits = 0;
 
+const PHASE_ORDER = ['dawn', 'day', 'noon', 'afternoon', 'dusk', 'night', 'latenight'];
 const THEMES = [
-    { id: 'night', name: 'Midnight observatory', desc: 'Your evening escape', badge: 'Night', fixedH: 22.0 },
-    { id: 'dawn', name: 'Misty Dawn', desc: 'Soft morning awakening', badge: 'Dawn', fixedH: 5.6 },
-    { id: 'day', name: 'Clear Sky Morning', desc: 'Vibrant fresh daylight', badge: 'Day', fixedH: 9.5 },
+    { id: 'dawn', name: 'Misty Dawn', desc: 'Soft morning awakening', badge: 'Dawn', fixedH: 5.7 },
+    { id: 'day', name: 'Clear Sky Morning', desc: 'Vibrant fresh daylight', badge: 'Day', fixedH: 8.8 },
     { id: 'noon', name: 'Golden Sun Noon', desc: 'Radiant midday focus', badge: 'Noon', fixedH: 12.0 },
-    { id: 'dusk', name: 'Amber Twilight', desc: 'Warm sunset calm', badge: 'Dusk', fixedH: 18.5 },
+    { id: 'afternoon', name: 'Warm Afternoon', desc: 'Gentle late-afternoon breeze', badge: 'Afternoon', fixedH: 15.5 },
+    { id: 'dusk', name: 'Amber Twilight', desc: 'Warm sunset calm', badge: 'Dusk', fixedH: 18.4 },
+    { id: 'night', name: 'Midnight Observatory', desc: 'Your evening escape', badge: 'Night', fixedH: 20.8 },
+    { id: 'latenight', name: 'Deep Late Night', desc: 'Quiet hours under starlight', badge: 'Late Night', fixedH: 23.6 },
     { id: 'auto', name: 'Auto Dynamic Cycle', desc: 'Flows with the 24h real clock', badge: 'Auto', fixedH: null }
 ];
+
+function getPhaseId(hf) {
+    const h = ((hf % 24) + 24) % 24;
+    if (h >= 4.6 && h < 7.2) return 'dawn';
+    if (h >= 7.2 && h < 10.8) return 'day';
+    if (h >= 10.8 && h < 14.0) return 'noon';
+    if (h >= 14.0 && h < 17.2) return 'afternoon';
+    if (h >= 17.2 && h < 19.6) return 'dusk';
+    if (h >= 19.6 && h < 22.5) return 'night';
+    return 'latenight';
+}
 
 function loadLocalSettings() {
     try {
@@ -131,15 +153,27 @@ function getSeason(month) {
     return 'Winter';
 }
 
+function getEffectiveSeason(dateObj) {
+    if (settings.seasonOverride && settings.seasonOverride !== 'auto') {
+        return settings.seasonOverride;
+    }
+    const m = debugMonthOverride !== null ? debugMonthOverride : dateObj.getMonth();
+    return getSeason(m);
+}
+
 function getSeasonColors(season) {
-    if (season === 'Spring') return ['#4CAF50', '#81C784', '#A5D6A7'];
-    if (season === 'Summer') return ['#D4E157', '#FFEE58', '#FFCA28'];
-    if (season === 'Autumn') return ['#FF9800', '#F57C00', '#E65100', '#8D6E63'];
-    if (season === 'Winter') return ['#FFFFFF', '#E0F7FA', '#F1F8E9'];
+    if (season === 'Spring') return ['#FFCDD2', '#F8BBD0', '#81C784', '#A5D6A7'];
+    if (season === 'Summer') return ['#9CCC65', '#66BB6A', '#D4E157', '#FFEE58'];
+    if (season === 'Autumn') return ['#FF9800', '#F57C00', '#E65100', '#D84315', '#8D6E63'];
+    if (season === 'Winter') return ['#FFFFFF', '#E0F7FA', '#E1F5FE', '#F1F8E9'];
     return ['#FFFFFF'];
 }
 
 let seasonParts = [];
+
+function getTargetSeasonBaseCount(season) {
+    return season === 'Winter' ? 76 : 44;
+}
 
 function initSeasonParticles(season) {
     const dpr = getDpr();
@@ -151,20 +185,23 @@ function initSeasonParticles(season) {
 
     seasonParts = [];
     const colors = getSeasonColors(season);
-    const baseCount = season === 'Winter' ? 70 : 40;
-    const count = settings.fpsMode === 'eco' ? Math.round(baseCount * 0.5) : baseCount;
+    const baseCount = getTargetSeasonBaseCount(season);
+    const modeScale = settings.fpsMode === 'eco' ? 0.5 : 1;
+    const count = Math.max(12, Math.round(baseCount * modeScale));
     for (let i = 0; i < count; i++) {
+        const isCrystal = season === 'Winter' && i % 4 === 0;
         seasonParts.push({
             x: Math.random() * seasonW,
             y: Math.random() * seasonH,
-            vx: (Math.random() - 0.5) * 1.4,
-            vy: 0.45 + Math.random() * 1.8,
-            size: season === 'Winter' ? (1.5 + Math.random() * 2) : (2 + Math.random() * 2.8),
+            vx: (Math.random() - 0.5) * (season === 'Winter' ? 0.85 : 1.5),
+            vy: season === 'Winter' ? (0.45 + Math.random() * 1.45) : (0.55 + Math.random() * 1.65),
+            size: season === 'Winter' ? (isCrystal ? 3.1 + Math.random() * 1.6 : 1.5 + Math.random() * 2.1) : (2.2 + Math.random() * 2.8),
             angle: Math.random() * Math.PI * 2,
-            spin: (Math.random() - 0.5) * 0.06,
+            spin: (Math.random() - 0.5) * 0.055,
             swayOffset: Math.random() * Math.PI * 2,
-            swaySpeed: 0.0006 + Math.random() * 0.0018,
-            swayAmp: 0.3 + Math.random() * 1.2,
+            swaySpeed: 0.0007 + Math.random() * 0.0018,
+            swayAmp: season === 'Winter' ? (0.25 + Math.random() * 0.75) : (0.4 + Math.random() * 1.3),
+            isCrystal,
             c: colors[Math.floor(Math.random() * colors.length)]
         });
     }
@@ -172,9 +209,21 @@ function initSeasonParticles(season) {
 
 function drawSeasonParticles(t, dayFade, dt) {
     sCtx2.clearRect(0, 0, seasonW, seasonH);
-    if (dayFade < 0.02) return;
-    sCtx2.globalAlpha = Math.min(1, dayFade * 2);
-    for (let i = 0; i < seasonParts.length; i++) {
+    const isWinter = currentSeason === 'Winter';
+    if (!isWinter && dayFade < 0.02) {
+        activeSeasonUnits = 0;
+        return;
+    }
+
+    // Winter keeps falling softly at night with automatically reduced active units until sunrise
+    const nightUnitFactor = isWinter ? (0.42 + 0.58 * dayFade) : 1;
+    const maxAllowed = seasonParts.length;
+    const drawCount = Math.max(isWinter ? 10 : 0, Math.min(maxAllowed, Math.round(maxAllowed * nightUnitFactor * latencyUnitScale)));
+    activeSeasonUnits = drawCount;
+    if (drawCount <= 0) return;
+
+    sCtx2.globalAlpha = isWinter ? (0.42 + 0.58 * Math.min(1, dayFade * 1.6)) : Math.min(1, dayFade * 2);
+    for (let i = 0; i < drawCount; i++) {
         const p = seasonParts[i];
         p.y += p.vy * dt;
         p.x += (Math.sin(t * p.swaySpeed + p.swayOffset) * p.swayAmp + p.vx) * dt;
@@ -185,22 +234,58 @@ function drawSeasonParticles(t, dayFade, dt) {
         sCtx2.save();
         sCtx2.translate(p.x, p.y);
         sCtx2.rotate(p.angle);
-        if (currentSeason === 'Winter') {
-            sCtx2.beginPath();
-            sCtx2.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
-            sCtx2.fillStyle = p.c;
-            sCtx2.fill();
+        if (isWinter) {
+            if (p.isCrystal) {
+                sCtx2.strokeStyle = p.c;
+                sCtx2.lineWidth = 1.05;
+                const r = p.size;
+                sCtx2.beginPath();
+                for (let k = 0; k < 3; k++) {
+                    const a = (k * Math.PI) / 3;
+                    sCtx2.moveTo(-r * Math.cos(a), -r * Math.sin(a));
+                    sCtx2.lineTo(r * Math.cos(a), r * Math.sin(a));
+                }
+                sCtx2.stroke();
+            } else {
+                sCtx2.beginPath();
+                sCtx2.arc(0, 0, p.size * 0.72, 0, Math.PI * 2);
+                sCtx2.fillStyle = p.c;
+                sCtx2.fill();
+            }
         } else {
-            sCtx2.scale(p.size * 0.2, p.size * 0.2);
+            const sc = p.size * 0.21;
+            sCtx2.scale(sc, sc);
             sCtx2.beginPath();
-            sCtx2.moveTo(0, 15);
-            sCtx2.bezierCurveTo(-15, 5, -10, -10, 0, -15);
-            sCtx2.bezierCurveTo(10, -10, 15, 5, 0, 15);
+            if (currentSeason === 'Spring') {
+                // Delicate blossom petal / spring leaf
+                sCtx2.moveTo(0, 14);
+                sCtx2.bezierCurveTo(-14, 4, -12, -12, 0, -14);
+                sCtx2.bezierCurveTo(12, -12, 14, 4, 0, 14);
+            } else if (currentSeason === 'Autumn') {
+                // Broad autumn maple/oak silhouette
+                sCtx2.moveTo(0, 16);
+                sCtx2.lineTo(-9, 7);
+                sCtx2.lineTo(-16, 1);
+                sCtx2.lineTo(-8, -6);
+                sCtx2.lineTo(-11, -14);
+                sCtx2.lineTo(0, -10);
+                sCtx2.lineTo(11, -14);
+                sCtx2.lineTo(8, -6);
+                sCtx2.lineTo(16, 1);
+                sCtx2.lineTo(9, 7);
+                sCtx2.closePath();
+            } else {
+                // Tapered summer leaf
+                sCtx2.moveTo(0, 16);
+                sCtx2.bezierCurveTo(-13, 6, -9, -11, 0, -16);
+                sCtx2.bezierCurveTo(9, -11, 13, 6, 0, 16);
+            }
             sCtx2.fillStyle = p.c;
             sCtx2.fill();
         }
         sCtx2.restore();
     }
+    sCtx2.globalAlpha = 1;
 }
 
 /* ══════════════════════════════════════════
@@ -418,7 +503,8 @@ function drawParts(t, sOp, dt) {
     const isN = sOp > 0.3, bOp = isN ? Math.min(1, sOp) : 0.15;
     if (!isN && sOp < 0.05) return;
 
-    for (let i = 0; i < parts.length; i++) {
+    const maxDraw = Math.max(8, Math.min(parts.length, Math.round(parts.length * latencyUnitScale)));
+    for (let i = 0; i < maxDraw; i++) {
         const p = parts[i];
         let tx = p.bx, ty = p.by;
         if (isN && mouseActive && mouseX > 0) {
@@ -480,21 +566,24 @@ function maybeShoot(t, sOp) {
 /* ── Celestial Positioning (GPU translate3d only) ── */
 function posCel(hf) {
     const vw = window.innerWidth, vh = window.innerHeight;
-    const isMobile = vw <= 540;
-    const isTablet = vw <= 900;
-    const gY = isMobile ? vh * 0.48 : (isTablet ? vh * 0.52 : vh * 0.6);
-    const r = isMobile ? Math.min(vw * 0.40, vh * 0.34) : (isTablet ? Math.min(vw * 0.42, vh * 0.40) : Math.min(vw * 0.44, vh * 0.48));
+    const isLandscapePhone = vh <= 540 && vw > vh;
+    const isMobile = vw <= 540 || isLandscapePhone;
+    const isTablet = vw <= 900 && !isMobile;
+    const gY = isLandscapePhone ? vh * 0.56 : (isMobile ? vh * 0.46 : (isTablet ? vh * 0.52 : vh * 0.6));
+    const r = isLandscapePhone ? Math.min(vw * 0.34, vh * 0.44) : (isMobile ? Math.min(vw * 0.40, vh * 0.32) : (isTablet ? Math.min(vw * 0.42, vh * 0.40) : Math.min(vw * 0.44, vh * 0.48)));
     const cx = vw / 2, cy = gY;
     const sunOff = 62;
     const moonOff = 56;
 
     if (sunW) {
-        if (hf >= 5.5 && hf <= 18.5) {
-            const p = (hf - 5.5) / 13, a = Math.PI * (1 - p);
+        if (hf >= 5.3 && hf <= 18.7) {
+            const p = (hf - 5.3) / 13.4, a = Math.PI * (1 - p);
             const sx = cx + r * Math.cos(a) - sunOff;
             const sy = cy - r * Math.sin(a) - sunOff;
-            const sc = (isMobile ? 0.68 : 1) * (0.65 + 0.35 * Math.sin(p * Math.PI));
-            sunW.style.opacity = '1';
+            const elev = Math.sin(p * Math.PI);
+            const sc = (isLandscapePhone ? 0.58 : (isMobile ? 0.68 : 1)) * (0.68 + 0.32 * elev);
+            const op = p < 0.06 ? p / 0.06 : (p > 0.94 ? (1 - p) / 0.06 : 1);
+            sunW.style.opacity = String(Math.max(0, Math.min(1, op)).toFixed(3));
             sunW.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
         } else {
             sunW.style.opacity = '0';
@@ -503,16 +592,17 @@ function posCel(hf) {
 
     if (moonW) {
         let mp;
-        if (hf >= 18) mp = (hf - 18) / 12;
-        else if (hf <= 6) mp = (hf + 6) / 12;
+        if (hf >= 17.8) mp = (hf - 17.8) / 12.2;
+        else if (hf <= 6.0) mp = (hf + 6.2) / 12.2;
         else mp = -1;
 
         if (mp >= 0 && mp <= 1) {
             const a = Math.PI * (1 - mp);
             const mx = cx + r * Math.cos(a) - moonOff;
             const my = cy - r * Math.sin(a) - moonOff;
-            const sc = (isMobile ? 0.72 : 1) * (0.7 + 0.3 * Math.sin(mp * Math.PI));
-            moonW.style.opacity = '1';
+            const sc = (isLandscapePhone ? 0.60 : (isMobile ? 0.72 : 1)) * (0.72 + 0.28 * Math.sin(mp * Math.PI));
+            const op = mp < 0.08 ? mp / 0.08 : (mp > 0.92 ? (1 - mp) / 0.08 : 1);
+            moonW.style.opacity = String(Math.max(0, Math.min(1, op)).toFixed(3));
             moonW.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
         } else {
             moonW.style.opacity = '0';
@@ -635,13 +725,23 @@ const I18N = {
             'GOOD EVENING': 'GOOD EVENING'
         },
         themeDesc: {
-            night: { name: 'Midnight observatory', desc: 'Your evening escape' },
             dawn: { name: 'Misty Dawn', desc: 'Soft morning awakening' },
             day: { name: 'Clear Sky Morning', desc: 'Vibrant fresh daylight' },
             noon: { name: 'Golden Sun Noon', desc: 'Radiant midday focus' },
+            afternoon: { name: 'Warm Afternoon', desc: 'Gentle late-afternoon breeze' },
             dusk: { name: 'Amber Twilight', desc: 'Warm sunset calm' },
+            night: { name: 'Midnight Observatory', desc: 'Your evening escape' },
+            latenight: { name: 'Deep Late Night', desc: 'Quiet hours under starlight' },
             auto: { name: 'Auto Dynamic Cycle', desc: 'Flows with the 24h real clock' }
-        }
+        },
+        phaseLabels: {
+            dawn: 'Dawn', day: 'Day', noon: 'Noon', afternoon: 'Afternoon',
+            dusk: 'Dusk', night: 'Night', latenight: 'Late Night', auto: 'Auto'
+        },
+        lblSeasonTitle: 'Seasonal Atmosphere',
+        lblSeasonDesc: 'Auto follows months (3–5 Spring, 6–8 Summer, 9–11 Autumn, 12–2 Winter).',
+        cycleBtnIdle: 'Cycle 7 Phases',
+        cycleBtnActive: 'Cycling 7 Phases…'
     },
     vi: {
         brandSubtitle: 'KHÔNG GIAN YÊN TĨNH CỦA BẠN',
@@ -692,13 +792,23 @@ const I18N = {
             'GOOD EVENING': 'CHÀO BUỔI TỐI'
         },
         themeDesc: {
-            night: { name: 'Đài thiên văn nửa đêm', desc: 'Không gian tĩnh lặng buổi tối' },
             dawn: { name: 'Bình minh sương mai', desc: 'Đánh thức buổi sáng êm đềm' },
-            day: { name: 'Nắng sớm trong trẻo', desc: 'Năng lượng ban ngày tươi sáng' },
+            day: { name: 'Ban ngày trong trẻo', desc: 'Năng lượng ban ngày tươi sáng' },
             noon: { name: 'Trưa nắng vàng rực', desc: 'Tập trung cao độ giữa ngày' },
+            afternoon: { name: 'Buổi chiều dịu êm', desc: 'Ánh nắng ngả chiều thư thái' },
             dusk: { name: 'Hoàng hôn hổ phách', desc: 'Phút thư thái lúc chiều tà' },
+            night: { name: 'Đài thiên văn buổi tối', desc: 'Không gian tĩnh lặng buổi tối' },
+            latenight: { name: 'Khuya thanh vắng', desc: 'Đêm khuya sâu lắng dưới bầu trời sao' },
             auto: { name: 'Chu kỳ 24h tự nhiên', desc: 'Chuyển động nhịp nhàng theo thời gian thực' }
-        }
+        },
+        phaseLabels: {
+            dawn: 'Bình minh', day: 'Ban ngày', noon: 'Trưa', afternoon: 'Chiều',
+            dusk: 'Hoàng hôn', night: 'Tối', latenight: 'Khuya', auto: 'Tự động'
+        },
+        lblSeasonTitle: 'Hiệu ứng bốn mùa',
+        lblSeasonDesc: 'Tự động theo tháng (3–5 Xuân, 6–8 Hạ, 9–11 Thu, 12–2 Đông).',
+        cycleBtnIdle: 'Chạy 7 pha',
+        cycleBtnActive: 'Đang chuyển 7 pha…'
     },
     th: {
         brandSubtitle: 'พื้นที่เงียบสงบของคุณ',
@@ -749,13 +859,23 @@ const I18N = {
             'GOOD EVENING': 'สวัสดีตอนเย็น'
         },
         themeDesc: {
-            night: { name: 'หอดูดาวเที่ยงคืน', desc: 'พื้นที่พักผ่อนยามค่ำคืนของคุณ' },
             dawn: { name: 'รุ่งอรุณเคล้าหมอก', desc: 'การเริ่มต้นวันใหม่อันอ่อนโยน' },
             day: { name: 'ท้องฟ้าสดใสยามเช้า', desc: 'แสงสว่างยามกลางวันที่สดใส' },
             noon: { name: 'แสงทองยามเที่ยงวัน', desc: 'โฟกัสอย่างเต็มที่ในตอนเที่ยง' },
+            afternoon: { name: 'ยามบ่ายอันอบอุ่น', desc: 'สายลมอ่อนๆ ยามบ่ายแก่' },
             dusk: { name: 'สายัณห์สีอำพัน', desc: 'ความสงบยามพระอาทิตย์ตกดิน' },
+            night: { name: 'หอดูดาวเที่ยงคืน', desc: 'พื้นที่พักผ่อนยามค่ำคืนของคุณ' },
+            latenight: { name: 'ดึกสงัดใต้แสงดาว', desc: 'ช่วงเวลายามดึกอันเงียบสงบ' },
             auto: { name: 'หมุนเวียนอัตโนมัติตามเวลาจริง', desc: 'ลื่นไหลตามเวลาจริงตลอด 24 ชั่วโมง' }
-        }
+        },
+        phaseLabels: {
+            dawn: 'รุ่งสาง', day: 'กลางวัน', noon: 'เที่ยง', afternoon: 'บ่าย',
+            dusk: 'พลบค่ำ', night: 'กลางคืน', latenight: 'ดึก', auto: 'อัตโนมัติ'
+        },
+        lblSeasonTitle: 'บรรยากาศตามฤดูกาล',
+        lblSeasonDesc: 'อิงตามเดือนอัตโนมัติ (3–5 ใบไม้ผลิ, 6–8 ฤดูร้อน, 9–11 ใบไม้ร่วง, 12–2 ฤดูหนาว)',
+        cycleBtnIdle: 'วน 7 ช่วงเวลา',
+        cycleBtnActive: 'กำลังวน 7 ช่วงเวลา…'
     }
 };
 
@@ -789,6 +909,9 @@ function applyLanguage(lang) {
     window.dispatchEvent(new CustomEvent('appLanguageChanged', { detail: { lang: safeLang, dict } }));
 }
 
+const phaseCurrentLabel = document.getElementById('phaseCurrentLabel');
+const phaseAutoCycleBtn = document.getElementById('phaseAutoCycleBtn');
+
 function updateThemeUI() {
     const safeLang = settings.language || 'en';
     const dict = I18N[safeLang] || I18N.en;
@@ -797,15 +920,67 @@ function updateThemeUI() {
 
     if (themeCardName) themeCardName.textContent = themeInfo ? themeInfo.name : defaultT.name;
     if (themeCardDesc) themeCardDesc.textContent = themeInfo ? themeInfo.desc : defaultT.desc;
-    if (themeCardBadge) themeCardBadge.textContent = defaultT.badge;
+    if (themeCardBadge) themeCardBadge.textContent = dict.phaseLabels?.[defaultT.id] || defaultT.badge;
+
+    document.querySelectorAll('.phase-pill-btn').forEach(btn => {
+        const pid = btn.getAttribute('data-phase');
+        if (dict.phaseLabels?.[pid]) btn.textContent = dict.phaseLabels[pid];
+        const active = !autoCycleActive && settings.theme === pid;
+        btn.classList.toggle('active', active);
+    });
+
+    if (phaseAutoCycleBtn) {
+        phaseAutoCycleBtn.classList.toggle('active', autoCycleActive);
+        phaseAutoCycleBtn.setAttribute('aria-pressed', String(autoCycleActive));
+        phaseAutoCycleBtn.textContent = autoCycleActive
+            ? (dict.cycleBtnActive || 'Cycling 7 Phases…')
+            : (dict.cycleBtnIdle || 'Cycle 7 Phases');
+    }
+
+    if (phaseCurrentLabel) {
+        if (autoCycleActive) {
+            const pId = getPhaseId(autoCycleHour);
+            const lbl = dict.phaseLabels?.[pId] || pId;
+            phaseCurrentLabel.textContent = `${lbl} · 7-Phase`;
+        } else {
+            const lbl = dict.phaseLabels?.[defaultT.id] || defaultT.badge;
+            phaseCurrentLabel.textContent = defaultT.id === 'auto' ? `${lbl} · 24h` : `${lbl} · Fixed`;
+        }
+    }
+}
+
+function setThemePhase(phaseId) {
+    if (!THEMES.some(t => t.id === phaseId)) return;
+    autoCycleActive = false;
+    settings.theme = phaseId;
+    updateThemeUI();
+    lastRenderedSecond = '';
+    renderClockAndSky(1);
+    saveLocalSettings();
+}
+
+function toggleAutoCycle(forceState) {
+    autoCycleActive = typeof forceState === 'boolean' ? forceState : !autoCycleActive;
+    if (autoCycleActive) {
+        if (displayedHour !== null && !Number.isNaN(displayedHour)) {
+            autoCycleHour = displayedHour;
+        } else {
+            const cur = THEMES.find(t => t.id === settings.theme);
+            autoCycleHour = cur && cur.fixedH !== null ? cur.fixedH : 5.7;
+        }
+    }
+    updateThemeUI();
+    lastRenderedSecond = '';
+    renderClockAndSky(1);
 }
 
 function cycleTheme() {
+    autoCycleActive = false;
     const idx = THEMES.findIndex(t => t.id === settings.theme);
     settings.theme = THEMES[(idx + 1) % THEMES.length].id;
     updateThemeUI();
     lastRenderedSecond = '';
-    renderClockAndSky();
+    renderClockAndSky(1);
     saveLocalSettings();
 }
 
@@ -826,13 +1001,16 @@ function applySettingsToUI() {
     const setFireflies = document.getElementById('setFireflies');
     if (setFireflies) setFireflies.checked = settings.showFireflies;
 
+    const setSeasonOverride = document.getElementById('setSeasonOverride');
+    if (setSeasonOverride) setSeasonOverride.value = settings.seasonOverride || 'auto';
+
     if (setTimezoneSelect) setTimezoneSelect.value = settings.timezone;
     applyTimezoneSelection(settings.timezone);
     applyLanguage(settings.language || 'en');
     updateThemeUI();
     updateTempDisplay(cachedTempC);
     lastRenderedSecond = '';
-    renderClockAndSky();
+    renderClockAndSky(1);
 }
 
 function setMotionPaused(paused, persist = true) {
@@ -858,6 +1036,24 @@ function initSettingsListeners() {
     seg12h?.addEventListener('click', () => { settings.is12h = true; applySettingsToUI(); saveLocalSettings(); });
     seg24h?.addEventListener('click', () => { settings.is12h = false; applySettingsToUI(); saveLocalSettings(); });
 
+    document.querySelectorAll('.phase-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pid = btn.getAttribute('data-phase');
+            if (pid) setThemePhase(pid);
+        });
+    });
+
+    phaseAutoCycleBtn?.addEventListener('click', () => toggleAutoCycle());
+
+    const setSeasonOverride = document.getElementById('setSeasonOverride');
+    setSeasonOverride?.addEventListener('change', () => {
+        settings.seasonOverride = setSeasonOverride.value || 'auto';
+        currentSeason = '';
+        lastRenderedSecond = '';
+        renderClockAndSky(1);
+        saveLocalSettings();
+    });
+
     document.querySelectorAll('input[name="timeFormat"]').forEach(r => {
         r.addEventListener('change', () => { settings.is12h = r.value === '12'; applySettingsToUI(); saveLocalSettings(); });
     });
@@ -868,6 +1064,7 @@ function initSettingsListeners() {
         r.addEventListener('change', () => {
             if (r.checked) {
                 settings.fpsMode = r.value;
+                latencyUnitScale = 1;
                 initStars();
                 initParts();
                 if (currentSeason) initSeasonParticles(currentSeason);
@@ -880,7 +1077,7 @@ function initSettingsListeners() {
             if (r.checked) {
                 applyLanguage(r.value);
                 lastRenderedSecond = '';
-                renderClockAndSky();
+                renderClockAndSky(1);
                 saveLocalSettings();
             }
         });
@@ -992,6 +1189,7 @@ function initPoemBar() {
    MAIN 60-120FPS ENGINE & TRUE RAF SLEEP
    ══════════════════════════════════════════ */
 let lastRenderedSecond = '';
+let lastPhaseId = '';
 let fpsFrameCount = 0;
 let fpsLastSampleTs = 0;
 let prevTs = 0;
@@ -999,67 +1197,105 @@ let currentFps = 60;
 let rafId = 0;
 const fpsValueDisplay = document.getElementById('fpsValueDisplay');
 
-function renderClockAndSky() {
+function applySkyVisuals(c, dayFade, season, visualHour) {
+    let tintC = 'transparent', tintO = 0;
+    if (season === 'Autumn') { tintC = '#FFB300'; tintO = 0.15; }
+    if (season === 'Winter') { tintC = '#FFFFFF'; tintO = 0.22; }
+    seasonTint.style.background = tintC;
+    seasonTint.style.opacity = String(season === 'Winter' ? Math.max(0.08, tintO * (0.4 + 0.6 * dayFade)) : tintO * dayFade);
+
+    if (season === 'Winter') {
+        const blendS = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+        const snowC = blendS([45, 58, 92], [240, 248, 255], dayFade);
+        c.l1[0] = blendS(c.l1[0], snowC, 0.85);
+        c.l2[0] = blendS(c.l2[0], snowC, 0.88);
+        c.l3[0] = blendS(c.l3[0], snowC, 0.91);
+        c.l4[0] = blendS(c.l4[0], snowC, 0.94);
+        c.l5[0] = blendS(c.l5[0], snowC, 0.98);
+    }
+
+    scene.style.background = `linear-gradient(180deg, ${rgb(c.skyT)} 0%, ${rgb(c.skyM)} 48%, ${rgb(c.skyB)} 100%)`;
+    document.getElementById('skyRadial').style.background = c.rad;
+    document.getElementById('skyHaze').style.background = c.haze;
+
+    const s = root.style;
+    s.setProperty('--star-opacity', c.star);
+    s.setProperty('--ray-color', c.rayC);
+    s.setProperty('--ray-opacity', c.rayOp);
+    s.setProperty('--horizon-color', rgb(c.hor));
+    s.setProperty('--horizon-opacity', c.horOp);
+    s.setProperty('--l1-peak', rgb(c.l1[0])); s.setProperty('--l1-body', rgb(c.l1[1]));
+    s.setProperty('--l2-peak', rgb(c.l2[0])); s.setProperty('--l2-body', rgb(c.l2[1]));
+    s.setProperty('--l3-peak', rgb(c.l3[0])); s.setProperty('--l3-body', rgb(c.l3[1]));
+    s.setProperty('--l4-peak', rgb(c.l4[0])); s.setProperty('--l4-body', rgb(c.l4[1]));
+    s.setProperty('--l5-peak', rgb(c.l5[0])); s.setProperty('--l5-body', rgb(c.l5[1]));
+    s.setProperty('--gnd-color', rgb(c.gnd));
+
+    const phaseId = getPhaseId(visualHour);
+    if (phaseId !== lastPhaseId) {
+        lastPhaseId = phaseId;
+        root.dataset.phase = phaseId;
+        if (autoCycleActive && phaseCurrentLabel) {
+            const dict = I18N[settings.language || 'en'] || I18N.en;
+            const lbl = dict.phaseLabels?.[phaseId] || phaseId;
+            phaseCurrentLabel.textContent = `${lbl} · 7-Phase`;
+        }
+    }
+
+    posCel(visualHour);
+}
+
+function renderClockAndSky(dt = 1) {
     const d = new Date();
     const utcTime = d.getTime() + (d.getTimezoneOffset() * 60000);
     const targetDate = new Date(utcTime + (3600000 * currentOffset));
 
-    const season = getSeason(targetDate.getMonth());
+    const season = getEffectiveSeason(targetDate);
     if (currentSeason !== season) {
         currentSeason = season;
         initSeasonParticles(season);
     }
 
     const currentT = THEMES.find(t => t.id === settings.theme) || THEMES[0];
-    const visualHour = currentT.fixedH !== null
-        ? currentT.fixedH
-        : (targetDate.getHours() + targetDate.getMinutes() / 60 + targetDate.getSeconds() / 3600);
+    const realHour = targetDate.getHours() + targetDate.getMinutes() / 60 + targetDate.getSeconds() / 3600;
+    let targetHour;
 
+    if (autoCycleActive) {
+        autoCycleHour = (autoCycleHour + 0.011 * dt) % 24;
+        displayedHour = autoCycleHour;
+        targetHour = autoCycleHour;
+    } else {
+        targetHour = currentT.fixedH !== null ? currentT.fixedH : realHour;
+        if (displayedHour === null || Number.isNaN(displayedHour) || motionPaused) {
+            displayedHour = targetHour;
+        } else {
+            let diff = targetHour - displayedHour;
+            if (diff > 12) diff -= 24;
+            if (diff < -12) diff += 24;
+            if (Math.abs(diff) < 0.015) displayedHour = targetHour;
+            else displayedHour = ((displayedHour + diff * Math.min(1, 0.14 * dt)) % 24 + 24) % 24;
+        }
+    }
+
+    const visualHour = displayedHour;
+    const isTransitioning = autoCycleActive || Math.abs(targetHour - visualHour) > 0.02;
     const c = getC(visualHour);
     const dayFade = Math.max(0, Math.min(1, 1 - Math.abs(visualHour - 12) / 5.5));
 
     const hours24 = targetDate.getHours();
     const mm = String(targetDate.getMinutes()).padStart(2, '0');
     const ss = String(targetDate.getSeconds()).padStart(2, '0');
-    const clockKey = `${hours24}:${mm}:${ss}:${settings.is12h}:${settings.theme}:${settings.language}`;
+    const clockKey = `${hours24}:${mm}:${ss}:${settings.is12h}:${settings.theme}:${settings.language}:${currentSeason}`;
+
+    if (isTransitioning) {
+        applySkyVisuals(c, dayFade, currentSeason, visualHour);
+    }
 
     if (clockKey !== lastRenderedSecond) {
         lastRenderedSecond = clockKey;
-
-        let tintC = 'transparent', tintO = 0;
-        if (currentSeason === 'Autumn') { tintC = '#FFB300'; tintO = 0.15; }
-        if (currentSeason === 'Winter') { tintC = '#FFFFFF'; tintO = 0.2; }
-        seasonTint.style.background = tintC;
-        seasonTint.style.opacity = String(tintO * dayFade);
-
-        if (currentSeason === 'Winter') {
-            const blendS = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-            const snowC = blendS([40, 50, 80], [240, 248, 255], dayFade);
-            c.l1[0] = blendS(c.l1[0], snowC, 0.85);
-            c.l2[0] = blendS(c.l2[0], snowC, 0.88);
-            c.l3[0] = blendS(c.l3[0], snowC, 0.91);
-            c.l4[0] = blendS(c.l4[0], snowC, 0.94);
-            c.l5[0] = blendS(c.l5[0], snowC, 0.98);
+        if (!isTransitioning) {
+            applySkyVisuals(c, dayFade, currentSeason, visualHour);
         }
-
-        scene.style.background = `linear-gradient(180deg, ${rgb(c.skyT)} 0%, ${rgb(c.skyM)} 48%, ${rgb(c.skyB)} 100%)`;
-        document.getElementById('skyRadial').style.background = c.rad;
-        document.getElementById('skyHaze').style.background = c.haze;
-
-        const s = root.style;
-        s.setProperty('--star-opacity', c.star);
-        s.setProperty('--ray-color', c.rayC);
-        s.setProperty('--ray-opacity', c.rayOp);
-        s.setProperty('--horizon-color', rgb(c.hor));
-        s.setProperty('--horizon-opacity', c.horOp);
-        s.setProperty('--l1-peak', rgb(c.l1[0])); s.setProperty('--l1-body', rgb(c.l1[1]));
-        s.setProperty('--l2-peak', rgb(c.l2[0])); s.setProperty('--l2-body', rgb(c.l2[1]));
-        s.setProperty('--l3-peak', rgb(c.l3[0])); s.setProperty('--l3-body', rgb(c.l3[1]));
-        s.setProperty('--l4-peak', rgb(c.l4[0])); s.setProperty('--l4-body', rgb(c.l4[1]));
-        s.setProperty('--l5-peak', rgb(c.l5[0])); s.setProperty('--l5-body', rgb(c.l5[1]));
-        s.setProperty('--gnd-color', rgb(c.gnd));
-
-        posCel(visualHour);
 
         if (settings.is12h) {
             const period = hours24 >= 12 ? 'PM' : 'AM';
@@ -1086,7 +1322,7 @@ function renderClockAndSky() {
 }
 
 function renderStaticFrame() {
-    const { c, dayFade } = renderClockAndSky();
+    const { c, dayFade } = renderClockAndSky(1);
     drawStars(performance.now());
     drawParts(performance.now(), c.star, 0);
     drawSeasonParticles(performance.now(), dayFade, 0);
@@ -1107,16 +1343,24 @@ function update(ts) {
     const elapsed = ts - fpsLastSampleTs;
     if (elapsed >= 1000) {
         currentFps = Math.min(120, Math.max(1, Math.round((fpsFrameCount * 1000) / elapsed)));
-        const avgMs = (elapsed / fpsFrameCount).toFixed(1);
+        const avgMsNum = simulatedLatencyMs > 0 ? simulatedLatencyMs : (elapsed / fpsFrameCount);
+        const avgMs = avgMsNum.toFixed(1);
         fpsFrameCount = 0;
         fpsLastSampleTs = ts;
         if (fpsValueDisplay) fpsValueDisplay.textContent = `${currentFps} FPS · ${avgMs}ms`;
-        if (settings.fpsMode === 'auto' && currentFps < 42 && parts.length > 20) {
-            parts.length = 20;
+
+        if (settings.fpsMode === 'auto' || settings.fpsMode === 'eco') {
+            if (elapsed < 2200 && (avgMsNum > 26 && currentFps < 44)) {
+                latencyUnitScale = Math.max(0.42, Number((latencyUnitScale * 0.72).toFixed(2)));
+            } else if (avgMsNum <= 18 && currentFps >= 52 && latencyUnitScale < 1) {
+                latencyUnitScale = Math.min(1, Number((latencyUnitScale + 0.14).toFixed(2)));
+            }
+        } else {
+            latencyUnitScale = 1;
         }
     }
 
-    const { c, dayFade } = renderClockAndSky();
+    const { c, dayFade } = renderClockAndSky(dt);
 
     if (settings.fpsMode !== 'eco' || (fpsFrameCount % 2 === 0)) {
         drawStars(ts);
@@ -1163,7 +1407,7 @@ function initOfflineAndNetworkTelemetry() {
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         navigator.serviceWorker.register('sw.js').then(() => {
-            if (swStatus) swStatus.textContent = 'Service Worker Active (clocktime33-offline-v4.1) • 100% Offline Ready';
+            if (swStatus) swStatus.textContent = 'Service Worker Active (clocktime33-offline-v4.3) • 100% Offline Ready';
         }).catch(() => {});
     }
 }
@@ -1235,6 +1479,54 @@ function init() {
         document.querySelectorAll('#netlify-drawer, #netlify-drawer-iframe, netlify-drawer, .netlify-badge, [data-netlify-drawer]').forEach(el => el.remove());
     });
 }
+
+window.__dayNightDebug = {
+    getPhaseOrder: () => [...PHASE_ORDER],
+    setPhase: (phaseId) => setThemePhase(phaseId),
+    startAutoCycle: () => toggleAutoCycle(true),
+    stopAutoCycle: () => toggleAutoCycle(false),
+    setMonth: (monthZeroBased) => {
+        debugMonthOverride = monthZeroBased === null ? null : ((Number(monthZeroBased) % 12) + 12) % 12;
+        settings.seasonOverride = 'auto';
+        const sel = document.getElementById('setSeasonOverride');
+        if (sel) sel.value = 'auto';
+        currentSeason = '';
+        lastRenderedSecond = '';
+        const { dayFade } = renderClockAndSky(1);
+        drawSeasonParticles(performance.now(), dayFade, 0);
+    },
+    setFpsMode: (mode) => {
+        settings.fpsMode = mode;
+        latencyUnitScale = 1;
+        initStars();
+        initParts();
+        if (currentSeason) initSeasonParticles(currentSeason);
+        const { dayFade } = renderClockAndSky(1);
+        drawSeasonParticles(performance.now(), dayFade, 0);
+    },
+    setSimulatedLatencyMs: (ms) => {
+        simulatedLatencyMs = Number(ms) || 0;
+        if (simulatedLatencyMs > 22 && (settings.fpsMode === 'auto' || settings.fpsMode === 'eco')) {
+            latencyUnitScale = 0.45;
+        } else if (simulatedLatencyMs === 0) {
+            latencyUnitScale = 1;
+        }
+        const { dayFade } = renderClockAndSky(1);
+        drawSeasonParticles(performance.now(), dayFade, 0);
+    },
+    getTelemetry: () => ({
+        phase: root.dataset.phase || '',
+        theme: settings.theme,
+        autoCycleActive,
+        displayedHour,
+        season: currentSeason,
+        fpsMode: settings.fpsMode,
+        latencyUnitScale,
+        seasonPartsAllocated: seasonParts.length,
+        activeSeasonUnits,
+        fireflyPartsAllocated: parts.length
+    })
+};
 
 init();
 })();

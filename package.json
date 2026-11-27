@@ -2,6 +2,9 @@
   "name": "daily-websites-museum",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test:backend": "node --test tests/backend/*.test.mjs"
+  },
   "dependencies": {
     "@netlify/blobs": "^8.1.0"
   }

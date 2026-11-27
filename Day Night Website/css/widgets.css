@@ -276,44 +276,90 @@ body.focus-mode .exit-focus-banner {
     border: 1px solid var(--card-border);
     color: var(--text-secondary);
     cursor: pointer;
-    font-size: 0.95rem;
-    width: 26px;
-    height: 26px;
-    display: grid;
-    place-items: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    line-height: 1;
+    transition: border-color 180ms ease, color 180ms ease, transform 150ms ease;
 }
 .pomo-minimize:hover,
 .lofi-minimize-btn:hover { border-color: var(--neon-cyan); color: #fff; }
+.pomo-minimize:active,
+.lofi-minimize-btn:active { transform: scale(0.94); }
 
 .pomo-mini-meta {
     display: none;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     margin-left: auto;
+    flex: 0 0 auto;
 }
 .pomo-mini-time {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--neon-cyan);
+    white-space: nowrap;
 }
 .pomo-mini-play-btn,
 .lofi-mini-play-btn {
     background: rgba(56, 189, 248, 0.18);
     border: 1px solid rgba(56, 189, 248, 0.45);
     color: #fff;
-    font-size: 0.66rem;
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    box-sizing: border-box;
+    flex: 0 0 auto;
     cursor: pointer;
-    display: grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    line-height: 1;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 150ms ease;
+}
+.pomo-mini-play-btn svg,
+.lofi-mini-play-btn svg,
+.pomo-minimize svg,
+.lofi-minimize-btn svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
 }
 
-.pomodoro-widget.minimized { width: 210px; padding: 10px 12px; }
-.pomodoro-widget.minimized .pomo-header { margin-bottom: 0; }
+.pomodoro-widget.minimized {
+    min-width: 248px;
+    width: auto;
+    max-width: min(320px, calc(100vw - 24px));
+    padding: 10px 12px;
+}
+.pomodoro-widget.minimized .pomo-header { margin-bottom: 0; gap: 8px; flex-wrap: nowrap; }
 .pomodoro-widget.minimized .pomo-mini-meta { display: flex; }
 .pomodoro-widget.minimized .pomo-body { display: none; }
+
+@media (pointer: coarse) {
+    .pomo-minimize,
+    .lofi-minimize-btn,
+    .pomo-mini-play-btn,
+    .lofi-mini-play-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
 
 .pomo-mode {
     display: flex;
@@ -344,6 +390,37 @@ body.focus-mode .exit-focus-banner {
     text-align: center;
     letter-spacing: 0.04em;
     color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 2px;
+}
+.pomo-digit-input {
+    width: 2.35ch;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: center;
+    padding: 0;
+    outline: none;
+    text-shadow: inherit;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+.pomo-digit-input:focus {
+    border-bottom-color: var(--neon-cyan);
+    background: rgba(56, 189, 248, 0.12);
+}
+.pomo-colon {
+    display: inline-block;
+    line-height: 1;
+}
+.pomodoro-widget.pomo-finished {
+    border-color: rgba(212, 168, 94, 0.72);
+    box-shadow: 0 0 26px rgba(212, 168, 94, 0.28);
 }
 .pomo-subtitle {
     font-size: 0.6rem;
@@ -352,7 +429,31 @@ body.focus-mode .exit-focus-banner {
     text-align: center;
     color: var(--text-secondary);
     text-transform: uppercase;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
+}
+
+.pomo-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 8px;
+}
+.pomo-preset-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--token-hairline);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    padding: 4px 0;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+.pomo-preset-btn:hover { border-color: var(--neon-cyan); color: #fff; }
+.pomo-preset-btn.active {
+    background: rgba(212, 168, 94, 0.2);
+    border-color: var(--token-accent);
+    color: #fff;
 }
 
 .pomo-time-adjust { display: flex; gap: 6px; margin-bottom: 10px; }
@@ -555,20 +656,31 @@ html[data-motion="paused"] .eq-bar { animation: none !important; transform: scal
 .channel-chevron { font-size: 0.75rem; color: var(--text-secondary); pointer-events: none; }
 
 .lofi-mini-body { display: none; flex-direction: column; gap: 8px; }
-.lofi-widget.minimized { width: 240px; padding: 10px 14px; }
+.lofi-widget.minimized {
+    min-width: 248px;
+    width: auto;
+    max-width: min(320px, calc(100vw - 24px));
+    padding: 10px 14px;
+}
+.lofi-widget.minimized .lofi-header { margin-bottom: 6px; gap: 8px; flex-wrap: nowrap; }
 .lofi-widget.minimized .lofi-full-body { display: none !important; }
 .lofi-widget.minimized .lofi-mini-body { display: flex !important; }
 
-/* GPU ScaleY Rhythm Visualizer (Zero Reflow) */
+/* GPU ScaleY Rhythm Visualizers (Expanded + Minimized, Zero Reflow) */
+.lofi-full-visualizer,
 .lofi-mini-visualizer {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 3px;
-    height: 36px;
+    height: 34px;
     padding: 4px 6px;
     border: 1px solid var(--token-hairline);
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(255, 255, 255, 0.025);
+}
+.lofi-full-visualizer {
+    height: 28px;
+    margin-bottom: 10px;
 }
 .rhythm-bar {
     flex: 1;

@@ -371,6 +371,18 @@ html[data-motion="paused"] .ctrl-indicator { background: var(--text-muted); opac
     color: var(--accent-gold);
 }
 
+.cake-active-summary {
+    display: inline-block;
+    margin: 0 auto 14px;
+    padding: 4px 12px;
+    border: 1px solid var(--hairline-gold);
+    background: var(--bg-dark);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent-gold);
+    max-width: 100%;
+}
+
 .cake-3d {
     position: relative;
     width: 280px;
@@ -379,6 +391,122 @@ html[data-motion="paused"] .ctrl-indicator { background: var(--text-muted); opac
     flex-direction: column;
     align-items: center;
     perspective: 800px;
+    --cake-top-start: #f8e9ef;
+    --cake-top-end: #efc5d4;
+    --cake-bot-start: #efc5d4;
+    --cake-bot-mid: #df5d86;
+    --cake-bot-end: #a8325a;
+    --cake-accent: var(--primary);
+    --cake-plate-start: #e5be78;
+    --cake-plate-end: #9a7031;
+    transition: transform 320ms var(--ease);
+}
+
+.cake-special-crest {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+    margin-bottom: 8px;
+    border: 1px solid var(--accent-gold);
+    background: rgba(17, 15, 20, 0.85);
+    color: var(--accent-gold);
+    z-index: 6;
+}
+
+.cake-tier {
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    transition: width 260ms var(--ease), height 260ms var(--ease), border-radius 260ms var(--ease), background 260ms ease;
+}
+.cake-tier-top {
+    width: 204px;
+    height: 68px;
+    background: linear-gradient(180deg, var(--cake-top-start) 0%, var(--cake-top-end) 100%);
+    border-top: 4px solid var(--cake-accent);
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    padding-top: 8px;
+}
+.cake-tier-mid {
+    width: 232px;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+    background: linear-gradient(180deg, var(--cake-top-end) 0%, var(--cake-bot-mid) 100%);
+    border-top: 3px solid var(--cake-top-start);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: height 260ms var(--ease), opacity 220ms ease, width 260ms var(--ease);
+}
+.cake-3d[data-tiers="3"] .cake-tier-mid {
+    height: 44px;
+    opacity: 1;
+    margin-top: -4px;
+}
+.cake-3d[data-tier*="heart"] .cake-tier-top,
+.cake-3d[data-tier*="lotus"] .cake-tier-top {
+    border-radius: 24px 24px 10px 10px;
+}
+.cake-3d[data-tier*="square"] .cake-tier,
+.cake-3d[data-tier*="chung"] .cake-tier {
+    border-radius: 3px;
+}
+.cake-3d[data-tier*="pillar"] .cake-tier-top {
+    width: 176px;
+    height: 80px;
+}
+.cake-3d[data-tier*="royal"] .cake-tier-bottom {
+    width: 278px;
+    height: 94px;
+}
+
+.frosting-drips {
+    position: absolute;
+    bottom: -7px;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: radial-gradient(circle at 10px 0, var(--cake-top-end) 10px, transparent 11px) repeat-x;
+    background-size: 20px 10px;
+}
+.cake-tier-bottom {
+    width: 262px;
+    height: 88px;
+    background: linear-gradient(180deg, var(--cake-bot-start) 0%, var(--cake-bot-mid) 65%, var(--cake-bot-end) 100%);
+    border-top: 4px solid var(--cake-top-start);
+    margin-top: -5px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cake-decorations { display: flex; gap: 18px; align-items: center; }
+.pearl {
+    width: 11px;
+    height: 11px;
+    background: radial-gradient(circle at 3px 3px, #ffffff, var(--cake-accent));
+    border-radius: 50%;
+}
+.cake-decor-emblem {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.cake-plate {
+    width: 308px;
+    height: 14px;
+    background: linear-gradient(180deg, var(--cake-plate-start) 0%, var(--cake-plate-end) 100%);
+    border-radius: 4px;
+    margin-top: -4px;
+    z-index: 1;
 }
 
 .candles-rack {
@@ -463,21 +591,6 @@ html[data-motion="paused"] .flame { animation: none !important; }
     .candle.blown .smoke { animation: smokeRise 1.1s ease-out forwards; }
 }
 
-.cake-tier {
-    border-radius: 8px;
-    position: relative;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-}
-.cake-tier-top {
-    width: 204px;
-    height: 68px;
-    background: linear-gradient(180deg, #f8e9ef 0%, #efc5d4 100%);
-    border-top: 4px solid var(--primary);
-    z-index: 3;
-    display: flex;
-    justify-content: center;
-    padding-top: 8px;
-}
 .cake-toppings { display: flex; gap: 18px; }
 .cake-gem {
     width: 10px;
@@ -487,42 +600,6 @@ html[data-motion="paused"] .flame { animation: none !important; }
 }
 .gem-rose { background: radial-gradient(circle at 3px 3px, #fff, #df5d86); }
 .gem-gold { background: radial-gradient(circle at 3px 3px, #fff, #d4a85e); }
-
-.frosting-drips {
-    position: absolute;
-    bottom: -7px;
-    left: 0;
-    right: 0;
-    height: 10px;
-    background: radial-gradient(circle at 10px 0, #efc5d4 10px, transparent 11px) repeat-x;
-    background-size: 20px 10px;
-}
-.cake-tier-bottom {
-    width: 262px;
-    height: 88px;
-    background: linear-gradient(180deg, #efc5d4 0%, #df5d86 65%, #a8325a 100%);
-    border-top: 4px solid #f8e9ef;
-    margin-top: -5px;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.cake-decorations { display: flex; gap: 22px; }
-.pearl {
-    width: 11px;
-    height: 11px;
-    background: radial-gradient(circle at 3px 3px, #ffffff, #d4a85e);
-    border-radius: 50%;
-}
-.cake-plate {
-    width: 308px;
-    height: 14px;
-    background: linear-gradient(180deg, #e5be78 0%, #9a7031 100%);
-    border-radius: 4px;
-    margin-top: -4px;
-    z-index: 1;
-}
 
 .candle-instruction {
     color: var(--text-muted);
@@ -1440,9 +1517,278 @@ html[data-motion="paused"] [data-animate] {
     transition: none !important;
 }
 
-/* --- Responsive Scale Frame (Phone / iPad / Tablet / Desktop) --- */
+/* --- Dual Cake Designer (Cơ bản & Special) --- */
+.cake-designer {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--hairline);
+    text-align: left;
+}
+.designer-head { text-align: center; margin-bottom: 16px; }
+.designer-kicker {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--accent-gold);
+}
+.designer-title {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+.designer-frames-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.designer-frame {
+    background: var(--bg-dark);
+    border: 1px solid var(--hairline);
+    padding: 14px;
+    transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+.designer-frame.active-frame {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 1px rgba(212, 168, 94, 0.25);
+}
+.designer-frame.frame-special.active-frame {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px rgba(223, 93, 134, 0.3);
+}
+.frame-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hairline);
+}
+.frame-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent-gold);
+    margin-bottom: 2px;
+}
+.frame-badge-special { color: var(--primary); }
+.frame-card-head h4 { font-size: 0.96rem; font-weight: 600; color: var(--text-primary); }
+.frame-count-chip {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    padding: 2px 7px;
+    border: 1px solid var(--hairline);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.special-holiday-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.special-tab-btn {
+    flex: 1;
+    padding: 7px 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+.special-tab-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+.designer-part-group { margin-bottom: 10px; }
+.designer-part-group:last-child { margin-bottom: 0; }
+.part-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+}
+.part-pills,
+.variant-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.variant-pills { margin-top: 5px; }
+.cake-opt-btn,
+.cake-var-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    color: var(--text-secondary);
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, transform 160ms var(--ease);
+}
+.cake-var-btn {
+    padding: 3px 7px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+}
+.cake-opt-btn:hover,
+.cake-var-btn:hover {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+    transform: translateY(-1px);
+}
+.cake-opt-btn.active,
+.cake-var-btn.active {
+    background: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold-ink);
+}
+.frame-special .cake-opt-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+/* --- Gift Voice Controls & Receiver Overlay --- */
+.gift-voice-bar {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.voice-lang-label { font-size: 0.78rem; color: var(--text-muted); }
+.voice-lang-select {
+    background: var(--bg-dark);
+    border: 1px solid var(--hairline);
+    color: var(--text-primary);
+    padding: 7px 10px;
+    font-size: 0.78rem;
+}
+.gift-voice-caption {
+    margin-top: 8px;
+    min-height: 1.2em;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--accent-cyan);
+}
+.ai-prompts-panel {
+    margin: 16px auto 4px;
+    padding: 14px 16px;
+    background: var(--bg-dark);
+    border: 1px solid var(--hairline-gold);
+    text-align: left;
+}
+.ai-prompt-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.ai-prompt-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+}
+.ai-prompt-body {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+.music-controls-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.modal-cake-attach-row {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: var(--bg-dark);
+    border: 1px solid var(--hairline-gold);
+}
+.cake-attach-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.modal-cake-summary {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent-gold);
+}
+
+.receiver-arrival-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(8, 7, 12, 0.84);
+    backdrop-filter: blur(8px);
+}
+.receiver-arrival-overlay[hidden] { display: none; }
+.receiver-card-envelope {
+    max-width: 480px;
+    width: 100%;
+    padding: 32px 26px;
+    text-align: center;
+    animation: envelopeFloatIn 420ms var(--ease) both;
+}
+@keyframes envelopeFloatIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.receiver-kicker {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--accent-gold);
+    margin-bottom: 8px;
+}
+.receiver-card-envelope h2 {
+    font-family: var(--font-heading);
+    font-size: 1.65rem;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+.receiver-from-line { font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 14px; }
+.receiver-cake-badge {
+    display: inline-block;
+    margin-bottom: 16px;
+    padding: 6px 12px;
+    border: 1px solid var(--hairline-gold);
+    background: var(--bg-dark);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--accent-gold);
+}
+.receiver-open-btn { width: 100%; }
+
+/* --- Responsive Scale Frame (Phone Portrait, Phone Landscape, Tablet, Desktop) --- */
 @media (max-width: 900px) {
-    .booth-canvas-area { grid-template-columns: 1fr; }
+    .booth-canvas-area,
+    .designer-frames-grid { grid-template-columns: 1fr; }
     .sfx-buttons-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -1454,6 +1800,7 @@ html[data-motion="paused"] [data-animate] {
     .cake-showcase-container { padding: 20px 14px; }
     .cake-3d { width: 240px; }
     .cake-tier-top { width: 176px; }
+    .cake-tier-mid { width: 200px; }
     .cake-tier-bottom { width: 224px; }
     .cake-plate { width: 260px; }
     .wish-card { padding: 28px 18px; }
@@ -1463,4 +1810,11 @@ html[data-motion="paused"] [data-animate] {
     .form-grid,
     .modal-form-row { grid-template-columns: 1fr; }
     .toast-container { left: 14px; right: 14px; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+    .navbar { position: relative; padding-block: 6px; }
+    .hero { min-height: auto; padding: 20px 16px 32px; }
+    .modal-body { max-height: 52dvh; }
+    .designer-frames-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
 }

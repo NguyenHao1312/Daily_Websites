@@ -379,25 +379,74 @@ html[data-motion="paused"] .scroll-sync {
 .museum-nav {
   display: flex;
   align-items: center;
-  gap: var(--token-space-3);
+  gap: var(--token-space-2);
   flex-wrap: wrap;
 }
 
 .nav-link {
+  position: relative;
   color: var(--token-ink-muted);
   text-decoration: none;
   font-size: 0.86rem;
   font-weight: 500;
-  padding-block: 4px;
+  padding: 5px 6px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-sans);
   border-bottom: 1px solid transparent;
-  transition: color 180ms ease, border-color 180ms ease;
+  transition: color 180ms ease, border-color 180ms ease, transform 180ms var(--ease-architectural);
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 1px;
+  background: var(--token-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 220ms var(--ease-architectural);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
 }
 
 .nav-link:hover,
 .nav-link:focus-visible,
 .nav-link.is-active {
   color: var(--token-ink);
-  border-bottom-color: var(--token-accent);
+}
+
+.nav-time-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--token-brass-hairline);
+  background: var(--token-surface);
+  color: var(--token-accent);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.nav-tutorial-btn {
+  border: 1px solid var(--token-hairline);
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--token-ink);
+}
+
+.nav-tutorial-btn:hover {
+  border-color: var(--token-accent);
+  color: var(--token-accent);
+  transform: translateY(-1px);
 }
 
 .header-controls {
@@ -450,12 +499,22 @@ html[data-motion="paused"] .ctrl-indicator {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms var(--ease-architectural);
 }
 
 .ctrl-btn:hover,
 .icon-ctrl-btn:hover {
   border-color: var(--token-accent);
+  transform: translateY(-1px);
+}
+
+.ctrl-btn:active,
+.icon-ctrl-btn:active,
+.btn-primary:active,
+.btn-ghost:active,
+.btn-enter-work:active,
+.btn-dossier:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .ctrl-btn-accent {
@@ -1152,6 +1211,35 @@ html[data-motion="paused"] .exhibit-table-top {
 .diorama-celestial { background: linear-gradient(180deg, rgba(201, 156, 91, 0.05) 0%, transparent 100%); }
 .diorama-celebration { background: linear-gradient(180deg, rgba(201, 156, 91, 0.08) 0%, transparent 100%); }
 .diorama-custom { background: linear-gradient(180deg, rgba(242, 238, 232, 0.03) 0%, transparent 100%); }
+
+.diorama-mystery {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(201, 156, 91, 0.12) 0%, rgba(201, 156, 91, 0.02) 52%, transparent 74%),
+    linear-gradient(180deg, var(--token-surface) 0%, var(--token-bg) 100%);
+  color: var(--token-accent);
+  overflow: hidden;
+}
+
+.diorama-question-mark {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 7vw, 5.2rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--token-accent);
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  transition: transform 280ms var(--ease-architectural);
+}
+
+.pedestal-exhibit:hover .diorama-question-mark {
+  transform: scale(1.08);
+}
 
 .diorama-svg {
   width: 100%;
@@ -2321,4 +2409,115 @@ dialog.museum-dialog::backdrop {
     right: var(--token-space-2);
     bottom: max(16px, env(safe-area-inset-bottom, 0px));
   }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .museum-header { position: relative; }
+  .header-inner { padding-block: 6px; gap: 8px; }
+  .museum-tutorial-card { max-width: 440px; padding: 14px 16px; }
+}
+
+/* ==================== 5-STEP INTERACTIVE MUSEUM TUTORIAL ==================== */
+.museum-tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(10, 9, 8, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 16px max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+.museum-tutorial-backdrop[hidden] {
+  display: none;
+}
+
+.museum-tutorial-card {
+  position: relative;
+  z-index: 2020;
+  width: 100%;
+  max-width: 520px;
+  background: var(--token-surface);
+  border: 1px solid var(--token-accent);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  padding: 20px 22px;
+  cursor: pointer;
+  animation: tutorialCardIn 280ms var(--ease-architectural) both;
+}
+
+@keyframes tutorialCardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tutorial-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tutorial-step-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--token-accent);
+  text-transform: uppercase;
+}
+
+.tutorial-skip-btn {
+  background: var(--token-surface-elevated);
+  border: 1px solid var(--token-hairline);
+  color: var(--token-ink-muted);
+  padding: 5px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.tutorial-skip-btn:hover {
+  border-color: var(--token-accent);
+  color: var(--token-ink);
+}
+
+.tutorial-title {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 500;
+  color: var(--token-ink);
+  margin-bottom: 6px;
+}
+
+.tutorial-body {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--token-ink-muted);
+  margin-bottom: 14px;
+}
+
+.tutorial-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--token-hairline);
+}
+
+.tutorial-next-hint {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--token-accent);
+}
+
+.tutorial-spotlight-target {
+  position: relative;
+  z-index: 2005 !important;
+  outline: 2px solid var(--token-accent);
+  outline-offset: 6px;
 }
