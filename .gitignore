@@ -44,3 +44,8 @@ SKILL.md
 .netlify/
 node_modules/
 .env
+
+# E2E test harness library
+!/tests/e2e/lib/
+/tests/e2e/lib/*
+!/tests/e2e/lib/*.mjs

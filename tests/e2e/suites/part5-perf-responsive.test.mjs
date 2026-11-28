@@ -4,15 +4,16 @@ import {
   assertFpsWithinBounds,
   assertNoHorizontalOverflow,
   assertNoMemoryLeak,
-  assertNoUnexpectedErrors
+  assertNoUnexpectedErrors,
+  assertStrictlyInViewport
 } from '../lib/assertions.mjs';
 import { launchChromeSession } from '../lib/chrome-cdp.mjs';
 import { startTestServer } from '../lib/static-netlify-server.mjs';
 
-const VIEWPORT_KEYS = ['desktop', 'tablet', 'phonePortrait', 'phoneLandscape'];
+const VIEWPORT_KEYS = ['desktop', 'tablet', 'phoneCompact', 'phonePortrait', 'phoneLandscape'];
 
-describe('Part 5 — Cross-Site Perf, Memory & 4-Viewport Responsive Matrix [Tier 1][Tier 4]', () => {
-  test('F22-F23: All 5 pages satisfy 0 overflow across Desktop/Tablet/Phone Portrait/Phone Landscape, FPS stability & bounded JS heap', async () => {
+describe('Part 5 — Cross-Site Perf, Memory & 5-Viewport Responsive Matrix', () => {
+  test('F22-F23 [Tier 1][Tier 4]: All 5 pages satisfy 0 overflow across Desktop/Tablet/Phone Compact (375x667)/Phone Portrait/Phone Landscape, FPS stability & bounded JS heap', async () => {
     const srv = await startTestServer({ mode: 'root' });
     const session = await launchChromeSession();
 
@@ -26,7 +27,7 @@ describe('Part 5 — Cross-Site Perf, Memory & 4-Viewport Responsive Matrix [Tie
         '/Happy%20Birthday%20Website/index.html'
       ];
 
-      // Mark tutorial skipped before matrix so /index.html tests unobstructed hall interactions too
+      // Mark tutorial completed before matrix so /index.html tests unobstructed hall interactions too
       await page.goto(`${srv.baseUrl}/index.html`);
       await page.evaluate(() => localStorage.setItem('aug_museum_tutorial_v1', 'completed'));
 
@@ -52,6 +53,40 @@ describe('Part 5 — Cross-Site Perf, Memory & 4-Viewport Responsive Matrix [Tie
       }
 
       assertNoUnexpectedErrors(page, { sameOriginOnly: true }, 'part5 cross-site');
+    } finally {
+      await Promise.all([session.close(), srv.close()]);
+    }
+  });
+
+  test('R1 [Tier 2][Tier 3]: Museum active-tutorial overflow, viewport bounds, and FPS check on desktop and phoneCompact (375x667)', async () => {
+    const srv = await startTestServer({ mode: 'root' });
+    const session = await launchChromeSession();
+
+    try {
+      const page = await session.newPage({ viewport: 'desktop' });
+      await page.goto(`${srv.baseUrl}/index.html`);
+      await page.waitFor(() => Boolean(window.__museumTutorial?.getState().active), 6000);
+      await page.waitFor(() => {
+        const card = document.getElementById('museum-tutorial-card');
+        return Boolean(card && parseFloat(getComputedStyle(card).opacity || '0') > 0.5);
+      }, 3000);
+
+      const desktopFps = await page.measureFPS(600);
+      assertFpsWithinBounds(desktopFps, { minFps: 15, maxAvgFrameMs: 80, maxP95FrameMs: 120 }, 'museum active tutorial desktop FPS');
+      await assertNoHorizontalOverflow(page, 'museum active tutorial desktop');
+      await assertStrictlyInViewport(page, '#museum-tutorial-card', 'museum active tutorial card desktop');
+
+      await page.setViewport('phoneCompact');
+      await page.waitFor(() => {
+        const card = document.getElementById('museum-tutorial-card');
+        if (!card) return false;
+        const r = card.getBoundingClientRect();
+        return parseFloat(getComputedStyle(card).opacity || '0') > 0.5 && r.right <= window.innerWidth + 0.5;
+      }, 3000);
+      await assertNoHorizontalOverflow(page, 'museum active tutorial phoneCompact');
+      await assertStrictlyInViewport(page, '#museum-tutorial-card', 'museum active tutorial card phoneCompact');
+
+      assertNoUnexpectedErrors(page, { sameOriginOnly: true }, 'part5 active tutorial');
     } finally {
       await Promise.all([session.close(), srv.close()]);
     }

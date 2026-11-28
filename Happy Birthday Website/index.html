@@ -181,7 +181,7 @@
                     <!-- Dual-Frame Cake Designer (Cơ bản 75 lựa chọn & Special 30 lựa chọn) -->
                     <section class="cake-designer" id="cake-designer" aria-label="Cake Designer Studio">
                         <div class="designer-head">
-                            <span class="designer-kicker">CAKE ARCHITECTURE STUDIO</span>
+                            <span class="designer-kicker" id="designer-kicker">CAKE ARCHITECTURE STUDIO</span>
                             <h3 class="designer-title" id="designer-title">Thiết Kế Bánh Kem Tùy Chỉnh</h3>
                         </div>
 
@@ -190,10 +190,10 @@
                             <div class="designer-frame frame-basic active-frame" id="cake-frame-basic" data-cake-frame="basic">
                                 <div class="frame-card-head">
                                     <div>
-                                        <span class="frame-badge">CƠ BẢN · 75 LỰA CHỌN</span>
+                                        <span class="frame-badge" id="basic-frame-badge">CƠ BẢN · 75 LỰA CHỌN</span>
                                         <h4 id="basic-frame-heading">Bộ Sưu Tập Cơ Bản</h4>
                                     </div>
-                                    <span class="frame-count-chip tabular-nums">25 + 25 + 25</span>
+                                    <span class="frame-count-chip tabular-nums" id="basic-frame-count">25 + 25 + 25</span>
                                 </div>
 
                                 <div class="designer-part-group">
@@ -225,10 +225,10 @@
                             <div class="designer-frame frame-special" id="cake-frame-special" data-cake-frame="special">
                                 <div class="frame-card-head">
                                     <div>
-                                        <span class="frame-badge frame-badge-special">SPECIAL · GIÁNG SINH &amp; TẾT</span>
+                                        <span class="frame-badge frame-badge-special" id="special-frame-badge">SPECIAL · GIÁNG SINH &amp; TẾT</span>
                                         <h4 id="special-frame-heading">Phiên Bản Lễ Hội Đặc Biệt</h4>
                                     </div>
-                                    <span class="frame-count-chip tabular-nums">15 + 15 = 30</span>
+                                    <span class="frame-count-chip tabular-nums" id="special-frame-count">15 + 15 = 30</span>
                                 </div>
 
                                 <div class="special-holiday-tabs" role="tablist" aria-label="Special Cake Themes">
@@ -603,31 +603,54 @@
                     </div>
 
                     <div class="track-selector-wrapper">
-                        <label for="track-select" id="track-select-label">Giai điệu biểu diễn (5 bản nhạc AI Tone):</label>
+                        <label for="track-select" id="track-select-label">Giai điệu biểu diễn (3 Nhạc hệ thống + 5 AI Music Studio):</label>
                         <select id="track-select" class="track-dropdown">
-                            <option value="classic">01 · Warm Music Box (Nostalgic C Major)</option>
-                            <option value="jazz">02 · Velvet Midnight Jazz Swing (Warm F Major)</option>
-                            <option value="fanfare">03 · Golden Royal Brass Fanfare (Grand G Major)</option>
-                            <option value="lofi">04 · Starlight Dream Lofi Synth (Chill D Major)</option>
-                            <option value="carnival">05 · Neon Carnival Festival Pop (Upbeat A Major)</option>
+                            <optgroup id="optgroup-system-tracks" label="Nhạc hệ thống cơ bản (3 bài)">
+                                <option value="classic">01 · Classic Music Box &amp; Chimes</option>
+                                <option value="jazz">02 · Lively Celebration Ragtime (Jazz)</option>
+                                <option value="fanfare">03 · Royal Celebration Fanfare</option>
+                            </optgroup>
+                            <optgroup id="optgroup-ai-tracks" label="AI Music Studio (5 bài kèm Prompt)">
+                                <option value="ai-music-box">AI 01 · Warm Music Box (C Major · 92 BPM · 3/4)</option>
+                                <option value="ai-midnight-jazz">AI 02 · Velvet Midnight Jazz Swing (F Major · 126 BPM · 4/4)</option>
+                                <option value="ai-royal-fanfare">AI 03 · Golden Royal Brass Fanfare (G Major · 116 BPM · 4/4)</option>
+                                <option value="ai-starlight-lofi">AI 04 · Starlight Dream Lofi Synth (D Major · 78 BPM · 4/4)</option>
+                                <option value="ai-neon-carnival">AI 05 · Neon Carnival Festival Pop (A Major · 132 BPM · 4/4)</option>
+                            </optgroup>
                         </select>
+                    </div>
+
+                    <div class="basic-tracks-strip" id="basic-tracks-strip" role="group" aria-label="System Basic Tracks">
+                        <button type="button" class="basic-track-btn active" data-track-id="classic" aria-pressed="true">
+                            <span class="basic-track-code tabular-nums">SYS 01</span>
+                            <span class="basic-track-name" id="basic-track-label-classic">Classic Music Box &amp; Chimes</span>
+                        </button>
+                        <button type="button" class="basic-track-btn" data-track-id="jazz" aria-pressed="false">
+                            <span class="basic-track-code tabular-nums">SYS 02</span>
+                            <span class="basic-track-name" id="basic-track-label-jazz">Lively Celebration Ragtime (Jazz)</span>
+                        </button>
+                        <button type="button" class="basic-track-btn" data-track-id="fanfare" aria-pressed="false">
+                            <span class="basic-track-code tabular-nums">SYS 03</span>
+                            <span class="basic-track-name" id="basic-track-label-fanfare">Royal Celebration Fanfare</span>
+                        </button>
                     </div>
 
                     <div class="music-controls-row">
                         <button type="button" class="music-btn" id="musicBtn" aria-label="Phát hoặc dừng nhạc">
                             <span id="music-btn-text">Phát nhạc mừng sinh nhật</span>
                         </button>
-                        <button type="button" class="action-btn action-secondary" id="toggle-ai-prompts-btn" aria-expanded="false">
-                            <span id="ai-prompts-btn-text">Xem AI Music Prompts (5 Tracks)</span>
+                        <button type="button" class="action-btn action-secondary" id="toggle-ai-prompts-btn" aria-expanded="true">
+                            <span id="ai-prompts-btn-text">Ẩn AI Music Prompts (5 Tracks)</span>
                         </button>
                     </div>
 
-                    <div class="ai-prompts-panel" id="ai-prompts-panel" hidden>
+                    <div class="ai-prompts-panel" id="ai-prompts-panel">
                         <div class="ai-prompt-head">
-                            <span class="ai-prompt-badge" id="active-prompt-badge">TRACK 01 · TONE &amp; LYRIC MOOD</span>
+                            <span class="ai-prompt-badge" id="active-prompt-badge">AI MUSIC PROMPT · CLASSIC</span>
                             <button type="button" class="copy-btn" id="copy-ai-prompt-btn">Sao chép Prompt</button>
                         </div>
                         <p class="ai-prompt-body" id="active-ai-prompt-text"></p>
+                        <div class="ai-tracks-grid" id="ai-tracks-grid" aria-label="5 AI Music Prompt Tracks"></div>
                     </div>
 
                     <div class="sfx-board-wrapper">
@@ -684,7 +707,7 @@
         <div class="modal-card">
             <div class="modal-header">
                 <div class="modal-title-group">
-                    <span class="modal-kicker">CARD STUDIO</span>
+                    <span class="modal-kicker" id="modal-kicker">CARD STUDIO</span>
                     <h1 id="modal-title">Tạo Thiệp Sinh Nhật Tặng Bạn Bè</h1>
                 </div>
                 <button type="button" class="modal-close-btn" id="close-modal-btn" aria-label="Đóng cửa sổ">×</button>
@@ -726,6 +749,24 @@
                     <textarea id="custom-wish-message" rows="3" placeholder="Nhập lời chúc riêng hoặc chọn mẫu phía trên..."></textarea>
                 </div>
 
+                <div class="modal-form-group">
+                    <label for="custom-track-select" id="label-custom-track">Nhạc nền thiệp (8 giai điệu):</label>
+                    <select id="custom-track-select" class="track-dropdown modal-track-select">
+                        <optgroup id="modal-optgroup-system-tracks" label="Nhạc hệ thống cơ bản (3 bài)">
+                            <option value="classic">01 · Classic Music Box &amp; Chimes</option>
+                            <option value="jazz">02 · Lively Celebration Ragtime (Jazz)</option>
+                            <option value="fanfare">03 · Royal Celebration Fanfare</option>
+                        </optgroup>
+                        <optgroup id="modal-optgroup-ai-tracks" label="AI Music Studio (5 bài kèm Prompt)">
+                            <option value="ai-music-box">AI 01 · Warm Music Box (C Major · 92 BPM · 3/4)</option>
+                            <option value="ai-midnight-jazz">AI 02 · Velvet Midnight Jazz Swing (F Major · 126 BPM · 4/4)</option>
+                            <option value="ai-royal-fanfare">AI 03 · Golden Royal Brass Fanfare (G Major · 116 BPM · 4/4)</option>
+                            <option value="ai-starlight-lofi">AI 04 · Starlight Dream Lofi Synth (D Major · 78 BPM · 4/4)</option>
+                            <option value="ai-neon-carnival">AI 05 · Neon Carnival Festival Pop (A Major · 132 BPM · 4/4)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
                 <div class="modal-cake-attach-row">
                     <label class="cake-attach-toggle" for="include-cake-toggle">
                         <input type="checkbox" id="include-cake-toggle" checked>
@@ -763,7 +804,7 @@
             <span class="corner-mark cm-tr" aria-hidden="true"></span>
             <span class="corner-mark cm-bl" aria-hidden="true"></span>
             <span class="corner-mark cm-br" aria-hidden="true"></span>
-            <span class="receiver-kicker">BIRTHDAY INVITATION ARRIVED</span>
+            <span class="receiver-kicker" id="receiver-kicker">BIRTHDAY INVITATION ARRIVED</span>
             <h2 id="receiver-overlay-title">Bạn vừa nhận được một tấm thiệp sinh nhật!</h2>
             <p class="receiver-from-line" id="receiver-overlay-from"></p>
             <div class="receiver-cake-badge" id="receiver-overlay-cake" hidden></div>

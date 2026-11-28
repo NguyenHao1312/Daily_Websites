@@ -3,16 +3,16 @@
    Pure static offline-first Stale-While-Revalidate cache (Netlify compatible)
    ============================================================================ */
 
-const CACHE_NAME = 'daily-websites-museum-v5.2';
+const CACHE_NAME = 'daily-websites-museum-v5.3';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './game-2048.html',
   './credits.html',
-  './exhibition.css',
-  './exhibition.js',
-  './game-2048.js',
-  './security-guard.js',
+  './exhibition.css?v=5.3',
+  './exhibition.js?v=5.3',
+  './game-2048.js?v=5.3',
+  './security-guard.js?v=5.3',
   './manifest.json',
   './assets/aug-logo.jpg',
   './Day%20Night%20Website/index.html',
@@ -56,8 +56,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First for HTML documents so updates deploy immediately
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
+  // Network-First for HTML, CSS, and JS so updates deploy without HTML-vs-CSS/JS skew
+  if (
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname === '/'
+  ) {
     event.respondWith(
       fetch(req)
         .then((networkResponse) => {
@@ -67,7 +73,9 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => caches.match(req))
+        .catch(() =>
+          caches.match(req).then((cached) => cached || caches.match(req, { ignoreSearch: true }))
+        )
     );
     return;
   }

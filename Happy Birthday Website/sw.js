@@ -3,7 +3,7 @@
    Pure static Netlify caching
    ============================================================================ */
 
-const CACHE_NAME = 'birthday-magic-offline-v4.3';
+const CACHE_NAME = 'birthday-magic-offline-v4.4';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -51,7 +51,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
+    if (
+        req.mode === 'navigate' ||
+        url.pathname.endsWith('.html') ||
+        url.pathname.endsWith('.css') ||
+        url.pathname.endsWith('.js') ||
+        url.pathname === '/'
+    ) {
         event.respondWith(
             fetch(req)
                 .then((networkResponse) => {
@@ -61,7 +67,9 @@ self.addEventListener('fetch', (event) => {
                     }
                     return networkResponse;
                 })
-                .catch(() => caches.match(req))
+                .catch(() =>
+                    caches.match(req).then((cached) => cached || caches.match(req, { ignoreSearch: true }))
+                )
         );
         return;
     }

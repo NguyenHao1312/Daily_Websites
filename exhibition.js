@@ -1227,6 +1227,7 @@
       step: 1,
       page: 'index',
       target: '#hero',
+      arrowTarget: '.hero-editorial',
       title: 'Step 1/5 · Welcome to Daily_Websites Museum',
       body: 'Welcome to our Frontend Art & Kinetic Museum — an architectural showcase uniting visual craft, 60–120FPS motion, and interactive web projects.'
     },
@@ -1241,6 +1242,7 @@
       step: 3,
       page: 'index',
       target: '#motion-atelier',
+      arrowTarget: '.atelier-panel',
       extraTarget: '#curatorial-manifesto',
       title: 'Step 3/5 · Museum System Architecture (Wings 3 & 4)',
       body: 'Discover the 60FPS Kinetic Choreography Lab (Wing 3) and our Netlify Static + Blobs & Security Guard foundation (Wing 4).'
@@ -1266,7 +1268,11 @@
     let backdropEl = null;
     let cardEl = null;
     let skipBtnEl = null;
+    let arrowEl = null;
+    let arrowRotatorEl = null;
+    let arrowRafId = 0;
     let guardAttached = false;
+    let returnFocusEl = null;
 
     const currentPageType = () => {
       const p = document.body.getAttribute('data-page');
@@ -1276,6 +1282,80 @@
     };
 
     const isPhoneContext = () => window.innerWidth <= 720 || window.matchMedia('(pointer: coarse)').matches;
+    const clampNum = (val, min, max) => (min > max ? min : Math.max(min, Math.min(max, val)));
+
+    function cancelArrowRaf() {
+      if (arrowRafId) {
+        cancelAnimationFrame(arrowRafId);
+        arrowRafId = 0;
+      }
+    }
+
+    function updateArrowPosition() {
+      arrowRafId = 0;
+      if (!arrowEl || !arrowRotatorEl || activeStepIdx < 0 || !backdropEl || backdropEl.hidden) {
+        if (arrowEl) arrowEl.hidden = true;
+        return;
+      }
+      const def = TUTORIAL_STEPS[activeStepIdx];
+      const targetEl = def ? document.querySelector(def.target) : null;
+      const focusEl = (def && def.arrowTarget ? document.querySelector(def.arrowTarget) : null) || targetEl;
+      if (!focusEl || !cardEl) {
+        arrowEl.hidden = true;
+        return;
+      }
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const tRect = focusEl.getBoundingClientRect();
+      const cRect = cardEl.getBoundingClientRect();
+      const headerRect = document.getElementById('museum-header')?.getBoundingClientRect();
+      const headerBottom = headerRect ? headerRect.bottom : 0;
+      const safeTop = Math.max(16, Math.min(84, headerBottom + 8));
+      const cardTopLimit = cRect.height > 0 ? cRect.top - 16 : vh - 16;
+      const safeBottom = Math.max(safeTop + 56, Math.min(vh - 28, cardTopLimit));
+
+      let centerX = clampNum(tRect.left + tRect.width / 2, 32, vw - 32);
+      let centerY = safeBottom - 28;
+      let angleDeg = 0;
+
+      if (tRect.width < vw - 160 && tRect.right + 44 <= vw - 28) {
+        centerX = tRect.right + 34;
+        centerY = clampNum(tRect.top + tRect.height * 0.42, safeTop + 28, safeBottom - 28);
+        angleDeg = -90;
+      } else if (tRect.top >= safeBottom - 24) {
+        centerY = safeBottom - 28;
+        angleDeg = 180;
+      } else if (tRect.bottom <= safeTop + 24) {
+        centerY = safeTop + 28;
+        angleDeg = 0;
+      } else if (tRect.top > safeTop + 68) {
+        centerY = Math.min(tRect.top - 28, safeBottom - 28);
+        angleDeg = 180;
+      } else {
+        centerY = safeBottom - 28;
+        angleDeg = 0;
+      }
+
+      if (cRect.height > 0 && centerY + 24 > cRect.top - 4 && centerX + 24 > cRect.left && centerX - 24 < cRect.right) {
+        if (cRect.top - 28 >= 28) {
+          centerY = cRect.top - 28;
+        }
+      }
+
+      centerX = clampNum(centerX, 28, vw - 28);
+      centerY = clampNum(centerY, 28, vh - 28);
+
+      arrowEl.hidden = false;
+      arrowEl.style.transform = `translate3d(${Math.round(centerX - 24)}px, ${Math.round(centerY - 24)}px, 0)`;
+      arrowRotatorEl.style.setProperty('--arrow-angle', `${angleDeg}deg`);
+    }
+
+    function scheduleArrowUpdate() {
+      if (activeStepIdx < 0) return;
+      if (arrowRafId) return;
+      arrowRafId = requestAnimationFrame(updateArrowPosition);
+    }
 
     function clearHighlights() {
       document.querySelectorAll('.tutorial-spotlight-target').forEach((el) => {
@@ -1283,12 +1363,33 @@
       });
     }
 
-    function teardownUiAndLocks() {
+    function getTutorialFocusables() {
+      if (!cardEl) return [];
+      return Array.from(
+        cardEl.querySelectorAll(
+          'button:not([disabled]):not([hidden]), a[href]:not([hidden]), input:not([disabled]):not([hidden]), select:not([disabled]):not([hidden]), textarea:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])'
+        )
+      ).filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+    }
+
+    function teardownUiAndLocks(restoreFocus = false) {
       activeStepIdx = -1;
       delete document.documentElement.dataset.tutorialActive;
       clearHighlights();
+      cancelArrowRaf();
+      if (arrowEl) arrowEl.hidden = true;
+      if (backdropEl && backdropEl.contains(document.activeElement)) {
+        try { document.activeElement.blur(); } catch {}
+      }
       if (backdropEl) backdropEl.hidden = true;
       detachGuards();
+      const target = restoreFocus ? returnFocusEl : null;
+      returnFocusEl = null;
+      if (target && target.isConnected && typeof target.focus === 'function') {
+        try {
+          target.focus({ preventScroll: true });
+        } catch {}
+      }
     }
 
     function handleCapturePointerOrMouse(e) {
@@ -1319,6 +1420,28 @@
 
     function handleCaptureKeydown(e) {
       if (activeStepIdx < 0) return;
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const focusables = getTutorialFocusables();
+        if (focusables.length === 0) {
+          cardEl?.focus({ preventScroll: true });
+          return;
+        }
+        const currentIdx = focusables.indexOf(document.activeElement);
+        const nextIdx =
+          currentIdx === -1
+            ? (e.shiftKey ? focusables.length - 1 : 0)
+            : (currentIdx + (e.shiftKey ? -1 : 1) + focusables.length) % focusables.length;
+        focusables[nextIdx]?.focus({ preventScroll: true });
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('#tutorial-skip-btn')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        skipTutorial();
+        return;
+      }
       if (e.key === 'e' || e.key === 'E') {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -1335,6 +1458,14 @@
       e.stopImmediatePropagation();
     }
 
+    function handleCaptureFocusIn(e) {
+      if (activeStepIdx < 0 || !backdropEl || backdropEl.hidden) return;
+      if (backdropEl.contains(e.target)) return;
+      e.stopImmediatePropagation();
+      const focusables = getTutorialFocusables();
+      (focusables[0] || cardEl)?.focus({ preventScroll: true });
+    }
+
     function attachGuards() {
       if (guardAttached) return;
       guardAttached = true;
@@ -1343,9 +1474,14 @@
       document.addEventListener('touchstart', handleCapturePointerOrMouse, true);
       document.addEventListener('click', handleCaptureClick, true);
       document.addEventListener('keydown', handleCaptureKeydown, true);
+      document.addEventListener('focusin', handleCaptureFocusIn, true);
+      window.addEventListener('scroll', scheduleArrowUpdate, { passive: true });
+      window.addEventListener('resize', scheduleArrowUpdate, { passive: true });
     }
 
     function detachGuards() {
+      cancelArrowRaf();
+      if (arrowEl) arrowEl.hidden = true;
       if (!guardAttached) return;
       guardAttached = false;
       document.removeEventListener('pointerdown', handleCapturePointerOrMouse, true);
@@ -1353,6 +1489,9 @@
       document.removeEventListener('touchstart', handleCapturePointerOrMouse, true);
       document.removeEventListener('click', handleCaptureClick, true);
       document.removeEventListener('keydown', handleCaptureKeydown, true);
+      document.removeEventListener('focusin', handleCaptureFocusIn, true);
+      window.removeEventListener('scroll', scheduleArrowUpdate);
+      window.removeEventListener('resize', scheduleArrowUpdate);
     }
 
     function ensureOverlayDom() {
@@ -1365,9 +1504,54 @@
       backdropEl.setAttribute('aria-modal', 'true');
       backdropEl.setAttribute('aria-labelledby', 'tutorial-step-title');
 
+      arrowEl = document.createElement('div');
+      arrowEl.id = 'tutorial-pointer-arrow';
+      arrowEl.className = 'tutorial-pointer-arrow';
+      arrowEl.setAttribute('aria-hidden', 'true');
+      arrowEl.hidden = true;
+
+      arrowRotatorEl = document.createElement('span');
+      arrowRotatorEl.className = 'tutorial-pointer-rotator';
+
+      const bobEl = document.createElement('span');
+      bobEl.className = 'tutorial-pointer-bob';
+
+      const arrowSvg = document.createElementNS(SVG_NS, 'svg');
+      arrowSvg.classList.add('tutorial-pointer-svg');
+      arrowSvg.setAttribute('viewBox', '0 0 48 48');
+      arrowSvg.setAttribute('width', '48');
+      arrowSvg.setAttribute('height', '48');
+      arrowSvg.setAttribute('fill', 'none');
+      arrowSvg.setAttribute('aria-hidden', 'true');
+
+      const shaft = document.createElementNS(SVG_NS, 'path');
+      shaft.setAttribute('d', 'M24 40V10');
+      shaft.setAttribute('stroke', 'currentColor');
+      shaft.setAttribute('stroke-width', '2.75');
+      shaft.setAttribute('stroke-linecap', 'round');
+
+      const chevron = document.createElementNS(SVG_NS, 'path');
+      chevron.setAttribute('d', 'M13 21L24 9L35 21');
+      chevron.setAttribute('stroke', 'currentColor');
+      chevron.setAttribute('stroke-width', '2.75');
+      chevron.setAttribute('stroke-linecap', 'round');
+      chevron.setAttribute('stroke-linejoin', 'round');
+
+      const anchorDot = document.createElementNS(SVG_NS, 'circle');
+      anchorDot.setAttribute('cx', '24');
+      anchorDot.setAttribute('cy', '43');
+      anchorDot.setAttribute('r', '3');
+      anchorDot.setAttribute('fill', 'currentColor');
+
+      arrowSvg.append(shaft, chevron, anchorDot);
+      bobEl.appendChild(arrowSvg);
+      arrowRotatorEl.appendChild(bobEl);
+      arrowEl.appendChild(arrowRotatorEl);
+
       cardEl = document.createElement('div');
       cardEl.id = 'museum-tutorial-card';
       cardEl.className = 'museum-tutorial-card';
+      cardEl.tabIndex = -1;
 
       const head = document.createElement('div');
       head.className = 'tutorial-card-head';
@@ -1401,7 +1585,7 @@
 
       footer.appendChild(hint);
       cardEl.append(head, title, body, footer);
-      backdropEl.appendChild(cardEl);
+      backdropEl.append(arrowEl, cardEl);
       document.body.appendChild(backdropEl);
     }
 
@@ -1419,6 +1603,14 @@
       }
 
       ensureOverlayDom();
+      const wasInactive = activeStepIdx < 0;
+      if (wasInactive) {
+        const prev = document.activeElement;
+        returnFocusEl =
+          prev && prev !== document.body && prev !== document.documentElement && !backdropEl.contains(prev)
+            ? prev
+            : null;
+      }
       activeStepIdx = idx;
       try { sessionStorage.setItem(TUTORIAL_STEP_KEY, String(def.step)); } catch {}
       document.documentElement.dataset.tutorialActive = 'true';
@@ -1427,8 +1619,7 @@
       const targetEl = document.querySelector(def.target);
       if (targetEl) {
         targetEl.classList.add('tutorial-spotlight-target');
-        const paused = document.documentElement.getAttribute('data-motion') === 'paused';
-        targetEl.scrollIntoView({ behavior: paused ? 'auto' : 'smooth', block: 'center' });
+        targetEl.scrollIntoView({ behavior: 'instant', block: 'center' });
       }
       if (def.extraTarget) {
         document.querySelector(def.extraTarget)?.classList.add('tutorial-spotlight-target');
@@ -1443,9 +1634,17 @@
 
       backdropEl.hidden = false;
       attachGuards();
+      if (!backdropEl.contains(document.activeElement)) {
+        cardEl?.focus({ preventScroll: true });
+      }
+      updateArrowPosition();
+      scheduleArrowUpdate();
     }
 
     function startTutorial() {
+      document.querySelectorAll('dialog.museum-dialog[open]').forEach((d) => {
+        try { d.close(); } catch {}
+      });
       try { sessionStorage.setItem(TUTORIAL_STEP_KEY, '1'); } catch {}
       if (currentPageType() !== 'index') {
         window.location.href = './index.html';
@@ -1469,7 +1668,7 @@
         localStorage.setItem(TUTORIAL_DONE_KEY, 'completed');
         sessionStorage.removeItem(TUTORIAL_STEP_KEY);
       } catch {}
-      teardownUiAndLocks();
+      teardownUiAndLocks(true);
     }
 
     function skipTutorial() {
@@ -1477,28 +1676,49 @@
         localStorage.setItem(TUTORIAL_DONE_KEY, 'skipped');
         sessionStorage.removeItem(TUTORIAL_STEP_KEY);
       } catch {}
-      teardownUiAndLocks();
+      teardownUiAndLocks(true);
     }
 
     document.getElementById('nav-tutorial-btn')?.addEventListener('click', () => {
       startTutorial();
     });
 
-    // Resume cross-page tutorial or auto-open once for first-time visitors on index.html
-    let pendingStep = null;
-    try { pendingStep = sessionStorage.getItem(TUTORIAL_STEP_KEY); } catch {}
-    if (pendingStep) {
-      const idx = TUTORIAL_STEPS.findIndex((s) => String(s.step) === pendingStep);
-      if (idx >= 0 && TUTORIAL_STEPS[idx].page === currentPageType()) {
-        renderStep(idx);
+    function syncTutorialState(isBfcacheRestore = false) {
+      let pendingStep = null;
+      try { pendingStep = sessionStorage.getItem(TUTORIAL_STEP_KEY); } catch {}
+      if (pendingStep) {
+        const idx = TUTORIAL_STEPS.findIndex((s) => String(s.step) === pendingStep);
+        if (idx >= 0 && TUTORIAL_STEPS[idx].page === currentPageType()) {
+          renderStep(idx);
+          return;
+        }
+        try { sessionStorage.removeItem(TUTORIAL_STEP_KEY); } catch {}
+        pendingStep = null;
       }
-    } else if (currentPageType() === 'index') {
-      let doneState = null;
-      try { doneState = localStorage.getItem(TUTORIAL_DONE_KEY); } catch {}
-      if (!doneState) {
-        renderStep(0);
+
+      if (isBfcacheRestore && activeStepIdx >= 0) {
+        teardownUiAndLocks();
+      }
+
+      if (currentPageType() === 'index') {
+        let doneState = null;
+        try { doneState = localStorage.getItem(TUTORIAL_DONE_KEY); } catch {}
+        if (!doneState) {
+          renderStep(0);
+        } else if (isBfcacheRestore && activeStepIdx >= 0) {
+          teardownUiAndLocks();
+        }
       }
     }
+
+    syncTutorialState(false);
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        syncTutorialState(true);
+      } else if (activeStepIdx >= 0) {
+        scheduleArrowUpdate();
+      }
+    });
 
     window.__museumTutorial = {
       start: startTutorial,

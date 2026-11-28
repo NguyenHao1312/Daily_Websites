@@ -37,7 +37,7 @@
             if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
 
             activePointerId = e.pointerId;
-            handle.setPointerCapture?.(e.pointerId);
+            try { handle.setPointerCapture?.(e.pointerId); } catch {}
             startClientX = e.clientX;
             startClientY = e.clientY;
             baseX = offsetX;
@@ -90,7 +90,7 @@
             resetToDocked();
         });
 
-        window.addEventListener('resize', () => {
+        function syncAfterSizeChange() {
             if (offsetX === 0 && offsetY === 0) return;
             if (window.innerWidth <= 720) {
                 resetToDocked();
@@ -100,7 +100,20 @@
             offsetX = Math.max(minDx, Math.min(offsetX, maxDx));
             offsetY = Math.max(minDy, Math.min(offsetY, maxDy));
             applyTransform(offsetX, offsetY);
-        });
+        }
+
+        let wasMinimized = el.classList.contains('minimized');
+        if (typeof MutationObserver === 'function') {
+            const mo = new MutationObserver(() => {
+                const isMinimized = el.classList.contains('minimized');
+                if (isMinimized === wasMinimized) return;
+                wasMinimized = isMinimized;
+                syncAfterSizeChange();
+            });
+            mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        window.addEventListener('resize', syncAfterSizeChange);
     }
 
     function init() {

@@ -161,12 +161,419 @@ function getEffectiveSeason(dateObj) {
     return getSeason(m);
 }
 
-function getSeasonColors(season) {
-    if (season === 'Spring') return ['#FFCDD2', '#F8BBD0', '#81C784', '#A5D6A7'];
-    if (season === 'Summer') return ['#9CCC65', '#66BB6A', '#D4E157', '#FFEE58'];
-    if (season === 'Autumn') return ['#FF9800', '#F57C00', '#E65100', '#D84315', '#8D6E63'];
-    if (season === 'Winter') return ['#FFFFFF', '#E0F7FA', '#E1F5FE', '#F1F8E9'];
-    return ['#FFFFFF'];
+const seasonSpriteCache = {};
+
+function createLeafSpriteCanvas(size = 96) {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(size * 0.5, size * 0.5);
+    return { canvas, ctx };
+}
+
+function drawSpringPetalSprite(palette) {
+    const { canvas, ctx } = createLeafSpriteCanvas(96);
+    ctx.save();
+    ctx.rotate(palette.tilt || 0);
+
+    // Asymmetric curved sakura blossom petal with apical V-notch
+    ctx.beginPath();
+    ctx.moveTo(0, 27);
+    ctx.bezierCurveTo(-18, 17, -27, -2, -17, -25);
+    ctx.bezierCurveTo(-11, -31, -4, -27, 0, -20);
+    ctx.bezierCurveTo(4, -27, 11, -31, 17, -25);
+    ctx.bezierCurveTo(27, -2, 18, 17, 0, 27);
+    ctx.closePath();
+
+    const grad = ctx.createRadialGradient(0, -14, 3, 0, 14, 42);
+    grad.addColorStop(0, palette.tip);
+    grad.addColorStop(0.42, palette.mid);
+    grad.addColorStop(0.82, palette.base);
+    grad.addColorStop(1, palette.claw);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Soft translucent petal veins radiating from claw
+    ctx.strokeStyle = palette.vein;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.1;
+    const veinAngles = [-0.42, -0.2, 0, 0.2, 0.42];
+    for (const a of veinAngles) {
+        ctx.beginPath();
+        ctx.moveTo(0, 24);
+        ctx.quadraticCurveTo(Math.sin(a) * 14, 2, Math.sin(a) * 20, -19);
+        ctx.stroke();
+    }
+
+    // Subtle sunlit edge sheen
+    ctx.strokeStyle = 'rgba(255, 250, 252, 0.45)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-16, -24);
+    ctx.bezierCurveTo(-24, -4, -17, 14, -2, 24);
+    ctx.stroke();
+    ctx.restore();
+    return canvas;
+}
+
+function drawSpringLeafSprite(palette) {
+    const { canvas, ctx } = createLeafSpriteCanvas(96);
+    // Petiole stem
+    ctx.strokeStyle = palette.stem;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 21);
+    ctx.quadraticCurveTo(-1, 28, -2, 34);
+    ctx.stroke();
+
+    // Ovate-acuminate young spring blade
+    ctx.beginPath();
+    ctx.moveTo(0, 22);
+    ctx.bezierCurveTo(-20, 14, -22, -10, 1, -29);
+    ctx.bezierCurveTo(22, -10, 19, 14, 0, 22);
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(-16, -24, 18, 22);
+    grad.addColorStop(0, palette.light);
+    grad.addColorStop(0.5, palette.mid);
+    grad.addColorStop(1, palette.dark);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Backlit dual-tone lamina split along curved midrib
+    ctx.save();
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(1, -30);
+    ctx.quadraticCurveTo(2, 0, 0, 24);
+    ctx.lineTo(26, 24);
+    ctx.lineTo(26, -30);
+    ctx.closePath();
+    ctx.fillStyle = palette.shade;
+    ctx.fill();
+    ctx.restore();
+
+    // Curved midrib & 4 pairs of alternating arcuate lateral veins
+    ctx.strokeStyle = palette.vein;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 22);
+    ctx.quadraticCurveTo(2, -2, 1, -26);
+    ctx.stroke();
+
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < 4; i++) {
+        const y0 = 13 - i * 8.5;
+        const span = 12 - i * 2.1;
+        ctx.beginPath();
+        ctx.moveTo(0.8, y0);
+        ctx.quadraticCurveTo(-span * 0.55, y0 - 3, -span, y0 - 7);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(1, y0 - 2.2);
+        ctx.quadraticCurveTo(span * 0.55, y0 - 5, span * 0.92, y0 - 9);
+        ctx.stroke();
+    }
+    return canvas;
+}
+
+function drawSummerLeafSprite(palette) {
+    const { canvas, ctx } = createLeafSpriteCanvas(96);
+    const w = palette.lanceolate ? 14 : 21;
+
+    // Curved petiole stem
+    ctx.strokeStyle = palette.stem;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 23);
+    ctx.quadraticCurveTo(1.5, 29, -1, 35);
+    ctx.stroke();
+
+    // Smooth undulating/crenate margin (6 curved segments per side)
+    ctx.beginPath();
+    ctx.moveTo(0, 24);
+    const leftPts = [
+        [-w * 0.72, 20, -w * 0.96, 12],
+        [-w * 1.06, 6, -w * 0.98, 0],
+        [-w * 1.02, -6, -w * 0.84, -12],
+        [-w * 0.72, -17, -w * 0.52, -22],
+        [-w * 0.36, -26, -w * 0.16, -29],
+        [-w * 0.06, -31, 0, -32]
+    ];
+    for (const [cx, cy, ex, ey] of leftPts) {
+        ctx.quadraticCurveTo(cx, cy, ex, ey);
+    }
+    const rightPts = [
+        [w * 0.06, -31, w * 0.16, -29],
+        [w * 0.36, -26, w * 0.52, -22],
+        [w * 0.72, -17, w * 0.84, -12],
+        [w * 1.02, -6, w * 0.98, 0],
+        [w * 1.06, 6, w * 0.96, 12],
+        [w * 0.72, 20, 0, 24]
+    ];
+    for (const [cx, cy, ex, ey] of rightPts) {
+        ctx.quadraticCurveTo(cx, cy, ex, ey);
+    }
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(-w, -30, w, 24);
+    grad.addColorStop(0, palette.light);
+    grad.addColorStop(0.45, palette.mid);
+    grad.addColorStop(1, palette.dark);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Specular sunlit highlight on upper-left lamina
+    ctx.save();
+    ctx.clip();
+    const spec = ctx.createRadialGradient(-w * 0.35, -10, 2, -w * 0.3, -8, w * 0.9);
+    spec.addColorStop(0, 'rgba(255, 255, 220, 0.28)');
+    spec.addColorStop(1, 'rgba(255, 255, 220, 0)');
+    ctx.fillStyle = spec;
+    ctx.fillRect(-32, -36, 64, 70);
+    ctx.restore();
+
+    // S-curved midrib & 5 tapering lateral vein pairs
+    ctx.strokeStyle = palette.vein;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 24);
+    ctx.bezierCurveTo(-2, 8, 2.5, -8, 0, -29);
+    ctx.stroke();
+
+    for (let i = 0; i < 5; i++) {
+        const y0 = 15 - i * 8.2;
+        const reach = w * (0.82 - i * 0.11);
+        ctx.lineWidth = 1.1 - i * 0.12;
+        ctx.beginPath();
+        ctx.moveTo(0, y0);
+        ctx.quadraticCurveTo(-reach * 0.55, y0 - 3, -reach, y0 - 7);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, y0 - 2);
+        ctx.quadraticCurveTo(reach * 0.55, y0 - 5, reach, y0 - 9);
+        ctx.stroke();
+    }
+    return canvas;
+}
+
+function drawAutumnMapleSprite(palette) {
+    const { canvas, ctx } = createLeafSpriteCanvas(96);
+
+    // Curved petiole stem
+    ctx.strokeStyle = palette.stem;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 17);
+    ctx.quadraticCurveTo(1.5, 25, -1.5, 34);
+    ctx.stroke();
+
+    // Curved 5-lobe maple silhouette (exclusively bezierCurveTo / quadraticCurveTo + U-shaped sinuses)
+    ctx.beginPath();
+    ctx.moveTo(0, 18);
+    // Left basal lobe
+    ctx.bezierCurveTo(-6, 19, -15, 22, -21, 16);
+    ctx.bezierCurveTo(-18, 12, -16, 9, -18, 6);
+    // Left lateral sinus -> left lateral lobe
+    ctx.bezierCurveTo(-24, 5, -31, 0, -33, -7);
+    ctx.bezierCurveTo(-27, -7, -23, -10, -20, -14);
+    // Upper-left U-sinus -> central apical lobe
+    ctx.bezierCurveTo(-15, -11, -11, -13, -10, -18);
+    ctx.bezierCurveTo(-8, -25, -4, -31, 0, -35);
+    ctx.bezierCurveTo(4, -31, 8, -25, 10, -18);
+    // Upper-right U-sinus -> right lateral lobe
+    ctx.bezierCurveTo(11, -13, 15, -11, 20, -14);
+    ctx.bezierCurveTo(23, -10, 27, -7, 33, -7);
+    ctx.bezierCurveTo(31, 0, 24, 5, 18, 6);
+    // Right basal lobe
+    ctx.bezierCurveTo(16, 9, 18, 12, 21, 16);
+    ctx.bezierCurveTo(15, 22, 6, 19, 0, 18);
+    ctx.closePath();
+
+    const grad = ctx.createRadialGradient(-4, -8, 4, 0, 2, 36);
+    grad.addColorStop(0, palette.core);
+    grad.addColorStop(0.55, palette.mid);
+    grad.addColorStop(1, palette.edge);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(60, 15, 5, 0.28)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
+    // 5 palmate primary veins + secondary forks
+    ctx.strokeStyle = palette.vein;
+    ctx.lineCap = 'round';
+    const lobeTips = [
+        [0, -31, 1.4],
+        [-28, -6, 1.15],
+        [28, -6, 1.15],
+        [-17, 15, 0.95],
+        [17, 15, 0.95]
+    ];
+    for (const [tx, ty, lw] of lobeTips) {
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(0, 15);
+        ctx.quadraticCurveTo(tx * 0.45, (15 + ty) * 0.45, tx, ty);
+        ctx.stroke();
+
+        // Secondary vein fork
+        ctx.lineWidth = lw * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(tx * 0.52, 15 + (ty - 15) * 0.52);
+        ctx.quadraticCurveTo(tx * 0.65 - ty * 0.14, (15 + ty) * 0.42, tx * 0.85 - ty * 0.12, ty * 0.72);
+        ctx.stroke();
+    }
+    return canvas;
+}
+
+function drawAutumnOakSprite(palette) {
+    const { canvas, ctx } = createLeafSpriteCanvas(96);
+
+    ctx.strokeStyle = palette.stem;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 23);
+    ctx.quadraticCurveTo(-1, 29, -2, 35);
+    ctx.stroke();
+
+    // Rounded alternating sinus oak lobes via bezierCurveTo
+    ctx.beginPath();
+    ctx.moveTo(0, 24);
+    ctx.bezierCurveTo(-10, 22, -13, 15, -8, 12);
+    ctx.bezierCurveTo(-19, 10, -23, 2, -13, -1);
+    ctx.bezierCurveTo(-23, -5, -22, -15, -11, -16);
+    ctx.bezierCurveTo(-15, -24, -7, -32, 0, -33);
+    ctx.bezierCurveTo(7, -32, 15, -24, 11, -16);
+    ctx.bezierCurveTo(22, -15, 23, -5, 13, -1);
+    ctx.bezierCurveTo(23, 2, 19, 10, 8, 12);
+    ctx.bezierCurveTo(13, 15, 10, 22, 0, 24);
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(-18, -30, 18, 24);
+    grad.addColorStop(0, palette.core);
+    grad.addColorStop(0.55, palette.mid);
+    grad.addColorStop(1, palette.edge);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(58, 22, 8, 0.25)';
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    // Central midrib + lateral veins into each lobe
+    ctx.strokeStyle = palette.vein;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 23);
+    ctx.quadraticCurveTo(1, -3, 0, -30);
+    ctx.stroke();
+
+    ctx.lineWidth = 0.9;
+    const oakVeins = [[-14, -10], [14, -10], [-15, 2], [15, 2], [-9, 14], [9, 14]];
+    for (const [vx, vy] of oakVeins) {
+        ctx.beginPath();
+        ctx.moveTo(0, vy + 5);
+        ctx.quadraticCurveTo(vx * 0.5, vy + 1, vx, vy);
+        ctx.stroke();
+    }
+    return canvas;
+}
+
+function drawWinterCrystalSprite(tint) {
+    const { canvas, ctx } = createLeafSpriteCanvas(96);
+    const r = 32;
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 24);
+    glow.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+    glow.addColorStop(0.45, 'rgba(207, 239, 255, 0.25)');
+    glow.addColorStop(1, 'rgba(207, 239, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = tint;
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+        ctx.save();
+        ctx.rotate((k * Math.PI) / 3);
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -r);
+        ctx.stroke();
+
+        // 2 pairs of angled dendritic barbs per arm
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -13); ctx.lineTo(-7, -20);
+        ctx.moveTo(0, -13); ctx.lineTo(7, -20);
+        ctx.moveTo(0, -22); ctx.lineTo(-5, -27);
+        ctx.moveTo(0, -22); ctx.lineTo(5, -27);
+        ctx.stroke();
+        ctx.restore();
+    }
+    return canvas;
+}
+
+function drawWinterFluffSprite(innerColor) {
+    const { canvas, ctx } = createLeafSpriteCanvas(96);
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 30);
+    g.addColorStop(0, innerColor);
+    g.addColorStop(0.48, 'rgba(220, 245, 255, 0.45)');
+    g.addColorStop(1, 'rgba(220, 245, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fill();
+    return canvas;
+}
+
+function getSeasonSprites(season) {
+    if (seasonSpriteCache[season]) return seasonSpriteCache[season];
+    let sprites = [];
+    if (season === 'Spring') {
+        sprites = [
+            { canvas: drawSpringPetalSprite({ tip: '#fff7f9', mid: '#f9b4cc', base: '#ee88ad', claw: '#d95c89', vein: 'rgba(205, 85, 130, 0.28)', tilt: -0.08 }), kind: 'petal' },
+            { canvas: drawSpringPetalSprite({ tip: '#fffafd', mid: '#ffc7da', base: '#f49cbb', claw: '#e06b95', vein: 'rgba(210, 95, 140, 0.25)', tilt: 0.1 }), kind: 'petal' },
+            { canvas: drawSpringPetalSprite({ tip: '#fff3f6', mid: '#f7a6c2', base: '#e5769d', claw: '#c94c79', vein: 'rgba(190, 70, 115, 0.26)', tilt: 0 }), kind: 'petal' },
+            { canvas: drawSpringLeafSprite({ light: '#c5e898', mid: '#8fd276', dark: '#5aa64a', shade: 'rgba(42, 115, 42, 0.22)', stem: '#6a9e48', vein: 'rgba(235, 250, 200, 0.55)' }), kind: 'leaf' },
+            { canvas: drawSpringLeafSprite({ light: '#d6f0a8', mid: '#7ec868', dark: '#48943c', shade: 'rgba(34, 96, 34, 0.24)', stem: '#5d8e3e', vein: 'rgba(240, 255, 210, 0.52)' }), kind: 'leaf' }
+        ];
+    } else if (season === 'Summer') {
+        sprites = [
+            { canvas: drawSummerLeafSprite({ lanceolate: false, light: '#b4dc78', mid: '#549632', dark: '#27591a', stem: '#4c7524', vein: 'rgba(215, 240, 160, 0.52)' }), kind: 'leaf' },
+            { canvas: drawSummerLeafSprite({ lanceolate: false, light: '#8ed18c', mid: '#3a8c45', dark: '#184d23', stem: '#386b35', vein: 'rgba(200, 245, 200, 0.48)' }), kind: 'leaf' },
+            { canvas: drawSummerLeafSprite({ lanceolate: true, light: '#c8d65a', mid: '#6ca334', dark: '#2e5c1b', stem: '#5c7c22', vein: 'rgba(235, 245, 165, 0.52)' }), kind: 'leaf' },
+            { canvas: drawSummerLeafSprite({ lanceolate: true, light: '#9bd87a', mid: '#45963e', dark: '#1f5925', stem: '#3f7634', vein: 'rgba(215, 245, 195, 0.48)' }), kind: 'leaf' }
+        ];
+    } else if (season === 'Autumn') {
+        sprites = [
+            { canvas: drawAutumnMapleSprite({ core: '#ff8a65', mid: '#d8361c', edge: '#6e0f05', stem: '#5d2614', vein: 'rgba(255, 210, 175, 0.45)' }), kind: 'maple' },
+            { canvas: drawAutumnMapleSprite({ core: '#ffd54f', mid: '#ef6c00', edge: '#9e2a0b', stem: '#6d3512', vein: 'rgba(255, 236, 170, 0.48)' }), kind: 'maple' },
+            { canvas: drawAutumnMapleSprite({ core: '#ffe082', mid: '#e68a1e', edge: '#8d4512', stem: '#6b3e18', vein: 'rgba(255, 240, 190, 0.45)' }), kind: 'maple' },
+            { canvas: drawAutumnOakSprite({ core: '#ffb74d', mid: '#d84315', edge: '#5d3020', stem: '#4d281a', vein: 'rgba(255, 224, 178, 0.42)' }), kind: 'oak' },
+            { canvas: drawAutumnOakSprite({ core: '#ffcc80', mid: '#b85d19', edge: '#5a2e16', stem: '#4a2614', vein: 'rgba(255, 230, 195, 0.40)' }), kind: 'oak' }
+        ];
+    } else {
+        sprites = [
+            { canvas: drawWinterCrystalSprite('#ffffff'), kind: 'crystal' },
+            { canvas: drawWinterCrystalSprite('#d6f3ff'), kind: 'crystal' },
+            { canvas: drawWinterFluffSprite('rgba(255, 255, 255, 0.95)'), kind: 'fluff' },
+            { canvas: drawWinterFluffSprite('rgba(235, 248, 255, 0.92)'), kind: 'fluff' }
+        ];
+    }
+    seasonSpriteCache[season] = sprites;
+    return sprites;
 }
 
 let seasonParts = [];
@@ -184,25 +591,39 @@ function initSeasonParticles(season) {
     sCtx2.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     seasonParts = [];
-    const colors = getSeasonColors(season);
+    const sprites = getSeasonSprites(season);
     const baseCount = getTargetSeasonBaseCount(season);
     const modeScale = settings.fpsMode === 'eco' ? 0.5 : 1;
     const count = Math.max(12, Math.round(baseCount * modeScale));
     for (let i = 0; i < count; i++) {
         const isCrystal = season === 'Winter' && i % 4 === 0;
+        let spriteIdx;
+        if (season === 'Winter') {
+            spriteIdx = isCrystal ? (i % 2) : (2 + (i % 2));
+        } else if (season === 'Spring') {
+            // 70% sakura petals, 30% young spring leaves
+            spriteIdx = (i % 10 < 7) ? (i % 3) : (3 + (i % 2));
+        } else {
+            spriteIdx = i % sprites.length;
+        }
         seasonParts.push({
             x: Math.random() * seasonW,
             y: Math.random() * seasonH,
-            vx: (Math.random() - 0.5) * (season === 'Winter' ? 0.85 : 1.5),
-            vy: season === 'Winter' ? (0.45 + Math.random() * 1.45) : (0.55 + Math.random() * 1.65),
-            size: season === 'Winter' ? (isCrystal ? 3.1 + Math.random() * 1.6 : 1.5 + Math.random() * 2.1) : (2.2 + Math.random() * 2.8),
+            vx: (Math.random() - 0.5) * (season === 'Winter' ? 0.85 : 1.35),
+            vy: season === 'Winter' ? (0.45 + Math.random() * 1.45) : (0.55 + Math.random() * 1.45),
+            size: season === 'Winter'
+                ? (isCrystal ? 3.2 + Math.random() * 1.8 : 1.8 + Math.random() * 2.2)
+                : (3.0 + Math.random() * 2.4),
             angle: Math.random() * Math.PI * 2,
-            spin: (Math.random() - 0.5) * 0.055,
+            spin: (Math.random() - 0.5) * (season === 'Winter' ? 0.03 : 0.042),
             swayOffset: Math.random() * Math.PI * 2,
             swaySpeed: 0.0007 + Math.random() * 0.0018,
-            swayAmp: season === 'Winter' ? (0.25 + Math.random() * 0.75) : (0.4 + Math.random() * 1.3),
+            swayAmp: season === 'Winter' ? (0.25 + Math.random() * 0.75) : (0.55 + Math.random() * 1.35),
+            flutterPhase: Math.random() * Math.PI * 2,
+            flutterSpeed: season === 'Winter' ? (isCrystal ? 0.015 + Math.random() * 0.02 : 0) : (0.028 + Math.random() * 0.042),
+            alphaScale: 0.88 + Math.random() * 0.12,
             isCrystal,
-            c: colors[Math.floor(Math.random() * colors.length)]
+            spriteIdx
         });
     }
 }
@@ -222,67 +643,36 @@ function drawSeasonParticles(t, dayFade, dt) {
     activeSeasonUnits = drawCount;
     if (drawCount <= 0) return;
 
-    sCtx2.globalAlpha = isWinter ? (0.42 + 0.58 * Math.min(1, dayFade * 1.6)) : Math.min(1, dayFade * 2);
+    const sprites = getSeasonSprites(currentSeason || 'Spring');
+    const baseAlpha = isWinter ? (0.42 + 0.58 * Math.min(1, dayFade * 1.6)) : Math.min(1, dayFade * 2);
+    const windDrift = isWinter ? 0 : Math.sin(t * 0.00038) * 0.32;
+
     for (let i = 0; i < drawCount; i++) {
         const p = seasonParts[i];
         p.y += p.vy * dt;
-        p.x += (Math.sin(t * p.swaySpeed + p.swayOffset) * p.swayAmp + p.vx) * dt;
-        p.angle += (p.spin + Math.cos(t * p.swaySpeed + p.swayOffset) * 0.025) * dt;
-        if (p.y > seasonH + 30) { p.y = -30; p.x = Math.random() * seasonW; }
-        if (p.x > seasonW + 30) p.x = -30;
-        if (p.x < -30) p.x = seasonW + 30;
+        p.x += (Math.sin(t * p.swaySpeed + p.swayOffset) * p.swayAmp + p.vx + windDrift) * dt;
+        p.angle += (p.spin + Math.cos(t * p.swaySpeed + p.swayOffset) * 0.022) * dt;
+        p.flutterPhase += p.flutterSpeed * dt;
+
+        if (p.y > seasonH + 34) { p.y = -34; p.x = Math.random() * seasonW; }
+        if (p.x > seasonW + 34) p.x = -34;
+        if (p.x < -34) p.x = seasonW + 34;
+
+        const sprite = sprites[p.spriteIdx]?.canvas || sprites[0].canvas;
+        const drawSize = isWinter ? (p.isCrystal ? p.size * 3.8 : p.size * 3.2) : (p.size * 5.2);
         sCtx2.save();
         sCtx2.translate(p.x, p.y);
         sCtx2.rotate(p.angle);
-        if (isWinter) {
-            if (p.isCrystal) {
-                sCtx2.strokeStyle = p.c;
-                sCtx2.lineWidth = 1.05;
-                const r = p.size;
-                sCtx2.beginPath();
-                for (let k = 0; k < 3; k++) {
-                    const a = (k * Math.PI) / 3;
-                    sCtx2.moveTo(-r * Math.cos(a), -r * Math.sin(a));
-                    sCtx2.lineTo(r * Math.cos(a), r * Math.sin(a));
-                }
-                sCtx2.stroke();
-            } else {
-                sCtx2.beginPath();
-                sCtx2.arc(0, 0, p.size * 0.72, 0, Math.PI * 2);
-                sCtx2.fillStyle = p.c;
-                sCtx2.fill();
-            }
+        if (!isWinter || p.isCrystal) {
+            const cosF = Math.cos(p.flutterPhase);
+            const scaleX = (cosF >= 0 ? 1 : -1) * Math.max(0.18, Math.abs(cosF));
+            const scaleY = 0.88 + 0.12 * Math.sin(p.flutterPhase * 2);
+            sCtx2.scale(scaleX, scaleY);
+            sCtx2.globalAlpha = baseAlpha * p.alphaScale * (0.85 + 0.15 * Math.abs(cosF));
         } else {
-            const sc = p.size * 0.21;
-            sCtx2.scale(sc, sc);
-            sCtx2.beginPath();
-            if (currentSeason === 'Spring') {
-                // Delicate blossom petal / spring leaf
-                sCtx2.moveTo(0, 14);
-                sCtx2.bezierCurveTo(-14, 4, -12, -12, 0, -14);
-                sCtx2.bezierCurveTo(12, -12, 14, 4, 0, 14);
-            } else if (currentSeason === 'Autumn') {
-                // Broad autumn maple/oak silhouette
-                sCtx2.moveTo(0, 16);
-                sCtx2.lineTo(-9, 7);
-                sCtx2.lineTo(-16, 1);
-                sCtx2.lineTo(-8, -6);
-                sCtx2.lineTo(-11, -14);
-                sCtx2.lineTo(0, -10);
-                sCtx2.lineTo(11, -14);
-                sCtx2.lineTo(8, -6);
-                sCtx2.lineTo(16, 1);
-                sCtx2.lineTo(9, 7);
-                sCtx2.closePath();
-            } else {
-                // Tapered summer leaf
-                sCtx2.moveTo(0, 16);
-                sCtx2.bezierCurveTo(-13, 6, -9, -11, 0, -16);
-                sCtx2.bezierCurveTo(9, -11, 13, 6, 0, 16);
-            }
-            sCtx2.fillStyle = p.c;
-            sCtx2.fill();
+            sCtx2.globalAlpha = baseAlpha * p.alphaScale;
         }
+        sCtx2.drawImage(sprite, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
         sCtx2.restore();
     }
     sCtx2.globalAlpha = 1;
@@ -567,10 +957,11 @@ function maybeShoot(t, sOp) {
 function posCel(hf) {
     const vw = window.innerWidth, vh = window.innerHeight;
     const isLandscapePhone = vh <= 540 && vw > vh;
+    const isPortraitPhone = vw <= 540 && vh > vw;
     const isMobile = vw <= 540 || isLandscapePhone;
     const isTablet = vw <= 900 && !isMobile;
-    const gY = isLandscapePhone ? vh * 0.56 : (isMobile ? vh * 0.46 : (isTablet ? vh * 0.52 : vh * 0.6));
-    const r = isLandscapePhone ? Math.min(vw * 0.34, vh * 0.44) : (isMobile ? Math.min(vw * 0.40, vh * 0.32) : (isTablet ? Math.min(vw * 0.42, vh * 0.40) : Math.min(vw * 0.44, vh * 0.48)));
+    const gY = isLandscapePhone ? vh * 0.56 : (isPortraitPhone ? vh * 0.44 : (isMobile ? vh * 0.46 : (isTablet ? vh * 0.52 : vh * 0.6)));
+    const r = isLandscapePhone ? Math.min(vw * 0.34, vh * 0.44) : (isPortraitPhone ? Math.min(vw * 0.38, vh * 0.27) : (isMobile ? Math.min(vw * 0.40, vh * 0.32) : (isTablet ? Math.min(vw * 0.42, vh * 0.40) : Math.min(vw * 0.44, vh * 0.48))));
     const cx = vw / 2, cy = gY;
     const sunOff = 62;
     const moonOff = 56;
@@ -581,7 +972,7 @@ function posCel(hf) {
             const sx = cx + r * Math.cos(a) - sunOff;
             const sy = cy - r * Math.sin(a) - sunOff;
             const elev = Math.sin(p * Math.PI);
-            const sc = (isLandscapePhone ? 0.58 : (isMobile ? 0.68 : 1)) * (0.68 + 0.32 * elev);
+            const sc = (isLandscapePhone ? 0.58 : (isPortraitPhone ? 0.62 : (isMobile ? 0.68 : 1))) * (0.68 + 0.32 * elev);
             const op = p < 0.06 ? p / 0.06 : (p > 0.94 ? (1 - p) / 0.06 : 1);
             sunW.style.opacity = String(Math.max(0, Math.min(1, op)).toFixed(3));
             sunW.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
@@ -600,7 +991,7 @@ function posCel(hf) {
             const a = Math.PI * (1 - mp);
             const mx = cx + r * Math.cos(a) - moonOff;
             const my = cy - r * Math.sin(a) - moonOff;
-            const sc = (isLandscapePhone ? 0.60 : (isMobile ? 0.72 : 1)) * (0.72 + 0.28 * Math.sin(mp * Math.PI));
+            const sc = (isLandscapePhone ? 0.60 : (isPortraitPhone ? 0.66 : (isMobile ? 0.72 : 1))) * (0.72 + 0.28 * Math.sin(mp * Math.PI));
             const op = mp < 0.08 ? mp / 0.08 : (mp > 0.92 ? (1 - mp) / 0.08 : 1);
             moonW.style.opacity = String(Math.max(0, Math.min(1, op)).toFixed(3));
             moonW.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
@@ -1407,7 +1798,7 @@ function initOfflineAndNetworkTelemetry() {
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         navigator.serviceWorker.register('sw.js').then(() => {
-            if (swStatus) swStatus.textContent = 'Service Worker Active (clocktime33-offline-v4.3) • 100% Offline Ready';
+            if (swStatus) swStatus.textContent = 'Service Worker Active (clocktime33-offline-v4.4) • 100% Offline Ready';
         }).catch(() => {});
     }
 }

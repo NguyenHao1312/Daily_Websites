@@ -8,6 +8,7 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import {
+  assertElementsDoNotOverlap,
   assertElementVisible,
   assertFpsSmooth,
   assertFpsWithinBounds,
@@ -18,6 +19,7 @@ import {
   assertNoUnexpectedErrors,
   assertPageHealthy,
   assertSecurityHeaders,
+  assertStrictlyInViewport,
   assertZeroConsoleErrors,
   assertZeroUnexpectedFailedRequests
 } from './lib/assertions.mjs';
@@ -172,7 +174,7 @@ fetch('http://127.0.0.1:1/fail').catch(() => {});
 }
 
 describe('E2E Harness Self-Test', () => {
-  test('config.mjs exports valid workspace paths, Chrome binary, and 4 viewports', () => {
+  test('config.mjs exports valid workspace paths, Chrome binary, and 5 viewports including phoneCompact', () => {
     assert.ok(fs.existsSync(WORKSPACE_ROOT), `WORKSPACE_ROOT missing: ${WORKSPACE_ROOT}`);
     assert.ok(fs.existsSync(FUNCTIONS_DIR), `FUNCTIONS_DIR missing: ${FUNCTIONS_DIR}`);
     assert.ok(fs.existsSync(CHROME_PATH), `CHROME_PATH missing: ${CHROME_PATH}`);
@@ -192,6 +194,13 @@ describe('E2E Harness Self-Test', () => {
     assert.deepEqual(VIEWPORTS.tablet, {
       width: 820,
       height: 1180,
+      deviceScaleFactor: 2,
+      mobile: true,
+      hasTouch: true
+    });
+    assert.deepEqual(VIEWPORTS.phoneCompact, {
+      width: 375,
+      height: 667,
       deviceScaleFactor: 2,
       mobile: true,
       hasTouch: true
@@ -554,7 +563,7 @@ describe('E2E Harness Self-Test', () => {
 
       // Clock mock persists across client navigation
       await Promise.all([
-        page.waitFor(() => window.location.pathname === '/page2.html', 5000),
+        page.waitFor(() => window.location.pathname === '/page2.html' && typeof window.__p2Iso === 'string', 5000),
         page.click('#nav')
       ]);
       const p2Iso = await page.evaluate(() => window.__p2Iso);
@@ -593,6 +602,18 @@ describe('E2E Harness Self-Test', () => {
       assert.equal(tabletMq.h, 1180);
       assert.equal(tabletMq.portrait, true);
       assert.equal(tabletMq.coarse, true);
+
+      await page.setViewport('phoneCompact');
+      const pcMq = await page.evaluate(() => ({
+        w: window.innerWidth,
+        h: window.innerHeight,
+        portrait: window.matchMedia('(orientation: portrait)').matches,
+        coarse: window.matchMedia('(pointer: coarse)').matches
+      }));
+      assert.equal(pcMq.w, 375);
+      assert.equal(pcMq.h, 667);
+      assert.equal(pcMq.portrait, true);
+      assert.equal(pcMq.coarse, true);
 
       await page.setViewport('phonePortrait');
       const ppMq = await page.evaluate(() => ({
@@ -659,17 +680,30 @@ describe('E2E Harness Self-Test', () => {
       // Positive element/icon assertions
       await assertElementVisible(page, '#btn', 'button visible');
       await assertInViewport(page, '#btn', 'button in viewport');
+      await assertStrictlyInViewport(page, '#btn', 'button strictly in viewport');
+      await assertElementsDoNotOverlap(page, '#btn', '#nav', 'btn and nav non-overlapping');
       await assertNoClippedIcon(page, '#icon-box', '#icon', 'unclipped icon');
 
       // Negative element/icon/overflow assertions
       await assert.rejects(() => assertElementVisible(page, '#hidden-box'), /display: none/);
       await assert.rejects(() => assertInViewport(page, '#offscreen-box'), /outside viewport/);
+      await assert.rejects(() => assertStrictlyInViewport(page, '#offscreen-box'), /outside strict viewport/);
+      await assert.rejects(() => assertElementsDoNotOverlap(page, '#clipped-box', '#clipped-icon'), /overlap/);
       await assert.rejects(() => assertNoClippedIcon(page, '#clipped-box', '#clipped-icon'), /smaller|clipped/);
 
       assert.throws(() => assertSecurityHeaders({}, { 'X-Frame-Options': 'SAMEORIGIN' }), /Missing expected/);
       assert.throws(() => assertFpsWithinBounds({ fps: 5, avgFrameMs: 200, p95FrameMs: 250 }, { minFps: 30 }), /below minimum/);
       assert.throws(() => assertFpsSmooth({ fps: 60, avgFrameMs: 16, p95FrameMs: 20, droppedFrames: 10 }, { maxDroppedFrames: 2 }), /droppedFrames/);
       assert.throws(() => assertNoMemoryLeak(10_000_000, 40_000_000), /Potential memory leak/);
+      assert.throws(
+        () => assertNoMemoryLeak(1 * 1024 * 1024, 25 * 1024 * 1024, { maxGrowthBytes: 25 * 1024 * 1024, maxGrowthRatio: 0.9 }),
+        /Potential memory leak/
+      );
+      assert.throws(
+        () => assertNoMemoryLeak(1024 * 1024 * 1024, 1.49 * 1024 * 1024 * 1024),
+        /Potential memory leak/
+      );
+      assert.doesNotThrow(() => assertNoMemoryLeak(1_500_000, 3_500_000));
 
       await page.goto(`${fixture.baseUrl}/overflow.html`);
       await assert.rejects(() => assertNoHorizontalOverflow(page), /Horizontal overflow/);
@@ -742,16 +776,21 @@ describe('E2E Harness Self-Test', () => {
     assert.ok(parsed.userDataDir, 'Child should emit userDataDir');
     assert.ok(Number.isInteger(parsed.chromePid) && parsed.chromePid > 0, 'Child should emit chromePid');
 
+    const childDirName = path.basename(parsed.userDataDir);
+    assert.ok(
+      childDirName.startsWith('dw-e2e-chrome-'),
+      `Expected child userDataDir to use dw-e2e-chrome-* prefix, got ${parsed.userDataDir}`
+    );
     assert.equal(
       fs.existsSync(parsed.userDataDir),
       false,
       `Emergency cleanup left Chrome temp dir behind: ${parsed.userDataDir}`
     );
-
-    const remainingChromeDirs = fs
-      .readdirSync(os.tmpdir())
-      .filter((name) => name.startsWith('dw-e2e-chrome-'));
-    assert.deepEqual(remainingChromeDirs, [], `Unexpected leftover dw-e2e-chrome-* dirs: ${remainingChromeDirs}`);
+    assert.equal(
+      fs.readdirSync(os.tmpdir()).includes(childDirName),
+      false,
+      `Child temp dir ${childDirName} still present in os.tmpdir()`
+    );
 
     // Verify Chrome PID is terminated
     let pidAlive = true;

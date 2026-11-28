@@ -3,7 +3,7 @@
    Pure static Netlify caching + Open-Meteo weather fallback
    ============================================================================ */
 
-const CACHE_NAME = 'clocktime33-offline-v4.3';
+const CACHE_NAME = 'clocktime33-offline-v4.4';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -52,10 +52,14 @@ self.addEventListener('fetch', (event) => {
     if (url.hostname === 'api.open-meteo.com' || url.hostname === 'geocoding-api.open-meteo.com') {
         event.respondWith(
             fetch(req)
-                .then((res) => {
-                    const clone = res.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-                    return res;
+                .then(async (res) => {
+                    if (res && res.status === 200) {
+                        const clone = res.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+                        return res;
+                    }
+                    const cached = await caches.match(req);
+                    return cached || res;
                 })
                 .catch(async () => {
                     const cached = await caches.match(req);
@@ -82,7 +86,38 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Static assets: Cache-First with background update
+    // HTML, CSS, and JS: Network-First with cache fallback (prevents HTML-vs-CSS/JS version skew)
+    const isDocOrCode =
+        req.mode === 'navigate' ||
+        url.pathname === '/' ||
+        url.pathname.endsWith('/') ||
+        url.pathname.endsWith('.html') ||
+        url.pathname.endsWith('.css') ||
+        url.pathname.endsWith('.js');
+
+    if (isDocOrCode) {
+        event.respondWith(
+            fetch(req)
+                .then((networkResponse) => {
+                    if (networkResponse && networkResponse.status === 200) {
+                        const clone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+                    }
+                    return networkResponse;
+                })
+                .catch(async () => {
+                    const cached = await caches.match(req);
+                    if (cached) return cached;
+                    if (req.mode === 'navigate') {
+                        return caches.match('./index.html');
+                    }
+                    return undefined;
+                })
+        );
+        return;
+    }
+
+    // Remaining static assets (manifest, audio, icons): Cache-First with background update
     event.respondWith(
         caches.match(req).then((cachedResponse) => {
             const fetchPromise = fetch(req)

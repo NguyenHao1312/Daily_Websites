@@ -37,49 +37,199 @@
     <!-- Celestial (Sun & Moon) -->
     <div class="cel sun-wrap" id="sunWrap" aria-hidden="true">
         <div class="sun-flare"></div>
-        <div class="sun-corona"></div>
         <div class="sun-outer"></div>
-        <div class="sun-body"></div>
-        <div class="sun-inner"></div>
+        <div class="sun-corona"></div>
+        <div class="sun-chromo"></div>
+        <div class="sun-body">
+            <svg class="sun-granulation" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                    <filter id="sunGranuleTex">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="3"/>
+                        <feColorMatrix type="saturate" values="0"/>
+                    </filter>
+                    <clipPath id="sunDiskClip"><circle cx="50" cy="50" r="49"/></clipPath>
+                </defs>
+                <circle cx="50" cy="50" r="49" fill="#ffb300" opacity="0.09" filter="url(#sunGranuleTex)" clip-path="url(#sunDiskClip)"/>
+            </svg>
+        </div>
     </div>
 
     <!-- Photorealistic Moon with Halo -->
     <div class="cel moon-wrap" id="moonWrap" aria-hidden="true">
         <div class="moon-halo"></div>
-        <div class="moon-rim"></div>
+        <div class="moon-aureole"></div>
         <div class="moon-body-realistic">
-            <svg viewBox="0 0 100 100" class="moon-svg">
+            <svg viewBox="0 0 200 200" class="moon-svg">
                 <defs>
-                    <radialGradient id="moonBase" cx="42%" cy="40%" r="56%">
+                    <radialGradient id="moonBaseSphere" cx="36%" cy="34%" r="64%">
                         <stop offset="0%" stop-color="#ffffff"/>
-                        <stop offset="35%" stop-color="#f0f3f8"/>
-                        <stop offset="70%" stop-color="#d4dbe8"/>
-                        <stop offset="90%" stop-color="#abb7cc"/>
-                        <stop offset="100%" stop-color="#808da3"/>
+                        <stop offset="28%" stop-color="#f2f5fa"/>
+                        <stop offset="56%" stop-color="#d8dfe9"/>
+                        <stop offset="80%" stop-color="#aeb9cc"/>
+                        <stop offset="95%" stop-color="#7b879c"/>
+                        <stop offset="100%" stop-color="#5a657a"/>
                     </radialGradient>
+                    <radialGradient id="moonLimbDark" cx="40%" cy="38%" r="54%">
+                        <stop offset="62%" stop-color="rgba(16, 22, 40, 0)"/>
+                        <stop offset="82%" stop-color="rgba(16, 22, 40, 0.18)"/>
+                        <stop offset="96%" stop-color="rgba(8, 12, 26, 0.56)"/>
+                        <stop offset="100%" stop-color="rgba(4, 7, 18, 0.78)"/>
+                    </radialGradient>
+                    <radialGradient id="moonTerminator" cx="28%" cy="36%" r="78%">
+                        <stop offset="52%" stop-color="rgba(14, 20, 38, 0)"/>
+                        <stop offset="72%" stop-color="rgba(14, 20, 38, 0.18)"/>
+                        <stop offset="100%" stop-color="rgba(10, 15, 32, 0.42)"/>
+                    </radialGradient>
+                    <radialGradient id="craterFloorGrad" cx="65%" cy="65%" r="65%">
+                        <stop offset="0%" stop-color="#dfe6f2" stop-opacity="0.5"/>
+                        <stop offset="60%" stop-color="#8b97ab" stop-opacity="0.35"/>
+                        <stop offset="100%" stop-color="#3c4559" stop-opacity="0.6"/>
+                    </radialGradient>
+                    <filter id="moonRegolithTex" x="0%" y="0%" width="100%" height="100%">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.085" numOctaves="3" seed="11" result="noise"/>
+                        <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
+                        <feComponentTransfer in="mono" result="softNoise">
+                            <feFuncA type="linear" slope="0.14"/>
+                        </feComponentTransfer>
+                    </filter>
                     <clipPath id="moonSphereClip">
-                        <circle cx="50" cy="50" r="48"/>
+                        <circle cx="100" cy="100" r="96"/>
                     </clipPath>
                 </defs>
-                <circle cx="50" cy="50" r="48" fill="url(#moonBase)"/>
+
+                <!-- Base Illuminated Lunar Highland Sphere -->
+                <circle cx="100" cy="100" r="96" fill="url(#moonBaseSphere)"/>
+
                 <g clip-path="url(#moonSphereClip)">
-                    <path d="M18,32 Q26,20 42,22 Q52,28 46,42 Q36,48 24,44 Z" fill="#586173" opacity="0.42" filter="blur(2px)"/>
-                    <path d="M30,24 Q40,16 54,20 Q60,30 50,38 Q38,40 30,30 Z" fill="#4d5566" opacity="0.45" filter="blur(1.5px)"/>
-                    <path d="M54,26 Q68,24 74,34 Q72,46 60,46 Q50,42 54,30 Z" fill="#505869" opacity="0.4" filter="blur(2px)"/>
-                    <path d="M58,42 Q72,40 76,52 Q70,62 58,60 Q52,52 58,42 Z" fill="#4b5363" opacity="0.42" filter="blur(2px)"/>
-                    <ellipse cx="78" cy="38" rx="7" ry="5.5" fill="#464d5c" opacity="0.48" filter="blur(1px)"/>
-                    <path d="M64,58 Q78,56 80,68 Q72,78 62,74 Q56,66 64,58 Z" fill="#525a6b" opacity="0.38" filter="blur(2px)"/>
-                    <path d="M32,56 Q44,52 48,64 Q44,76 32,74 Q24,66 32,56 Z" fill="#525a6b" opacity="0.4" filter="blur(2px)"/>
-                    <ellipse cx="24" cy="62" rx="6" ry="5" fill="#4c5464" opacity="0.42" filter="blur(1px)"/>
-                    <circle cx="48" cy="80" r="3" fill="#ffffff" opacity="0.85"/>
-                    <circle cx="48" cy="80" r="1.5" fill="#c4cad6"/>
-                    <path d="M48,80 L20,60 M48,80 L35,45 M48,80 L65,55 M48,80 L75,70 M48,80 L52,94 M48,80 L32,92" stroke="#ffffff" stroke-width="0.7" opacity="0.28" filter="blur(0.5px)"/>
-                    <circle cx="36" cy="42" r="3.2" fill="#e8edf5" opacity="0.8"/>
-                    <circle cx="36" cy="42" r="1.8" fill="#5c6577"/>
-                    <path d="M36,42 L24,36 M36,42 L48,34 M36,42 L42,50 M36,42 L28,48" stroke="#ffffff" stroke-width="0.6" opacity="0.3" filter="blur(0.5px)"/>
-                    <circle cx="26" cy="40" r="2.2" fill="#ffffff" opacity="0.75"/>
-                    <circle cx="50" cy="50" r="48" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="6" filter="blur(3px)"/>
-                    <path d="M98,50 A48,48 0 0,1 50,98 A48,48 0 0,0 98,50 Z" fill="rgba(20,25,40,0.22)" filter="blur(4px)"/>
+                    <!-- Layered Lunar Maria (Outer Shelf + Deep Basalt Basins) -->
+                    <!-- Oceanus Procellarum -->
+                    <path d="M22,74 Q32,44 64,46 Q86,52 78,86 Q68,118 44,116 Q22,102 22,74 Z" fill="#6b758a" opacity="0.36" filter="blur(3px)"/>
+                    <path d="M30,78 Q42,54 64,58 Q74,68 68,90 Q54,106 38,98 Z" fill="#4b5468" opacity="0.44" filter="blur(1.8px)"/>
+
+                    <!-- Mare Imbrium -->
+                    <path d="M56,48 Q78,28 108,36 Q122,56 104,76 Q78,82 58,64 Z" fill="#6b758a" opacity="0.38" filter="blur(3px)"/>
+                    <path d="M64,52 Q84,36 102,44 Q112,58 96,70 Q78,72 64,58 Z" fill="#4b5468" opacity="0.48" filter="blur(1.5px)"/>
+
+                    <!-- Mare Serenitatis -->
+                    <path d="M108,46 Q134,42 148,62 Q144,86 120,88 Q102,80 108,56 Z" fill="#677185" opacity="0.36" filter="blur(2.8px)"/>
+                    <path d="M114,52 Q132,48 142,64 Q138,80 120,80 Q108,72 114,58 Z" fill="#4e576b" opacity="0.45" filter="blur(1.5px)"/>
+
+                    <!-- Mare Tranquillitatis -->
+                    <path d="M116,80 Q144,76 154,98 Q144,118 118,116 Q104,102 116,80 Z" fill="#636d82" opacity="0.38" filter="blur(2.8px)"/>
+                    <path d="M122,86 Q142,84 148,100 Q138,112 120,108 Q112,96 122,86 Z" fill="#495266" opacity="0.44" filter="blur(1.5px)"/>
+
+                    <!-- Mare Crisium -->
+                    <ellipse cx="160" cy="74" rx="14" ry="11" fill="#5b6478" opacity="0.42" filter="blur(2px)"/>
+                    <ellipse cx="160" cy="74" rx="10" ry="7.5" fill="#424a5e" opacity="0.50" filter="blur(1px)"/>
+
+                    <!-- Mare Fecunditatis & Nectaris -->
+                    <path d="M132,114 Q158,110 164,132 Q150,152 128,144 Q118,128 132,114 Z" fill="#616b80" opacity="0.35" filter="blur(2.5px)"/>
+                    <ellipse cx="130" cy="134" rx="12" ry="10" fill="#4d5669" opacity="0.42" filter="blur(1.5px)"/>
+
+                    <!-- Mare Nubium & Humorum -->
+                    <path d="M62,112 Q88,104 98,128 Q88,152 64,148 Q48,134 62,112 Z" fill="#656f84" opacity="0.36" filter="blur(2.8px)"/>
+                    <ellipse cx="48" cy="124" rx="13" ry="11" fill="#4b5468" opacity="0.44" filter="blur(1.5px)"/>
+
+                    <!-- Subtle Regolith Surface Micro-Texture -->
+                    <rect x="0" y="0" width="200" height="200" fill="#7c879c" filter="url(#moonRegolithTex)" opacity="0.45"/>
+
+                    <!-- Tycho Crater & Feathered Radial Ejecta Rays (South Highlands) -->
+                    <g opacity="0.88">
+                        <path d="M96,158 L38,118 M96,158 L62,92 M96,158 L132,108 M96,158 L156,142 M96,158 L108,192 M96,158 L58,186 M96,158 L128,182 M96,158 L78,124" stroke="#f5f8ff" stroke-width="1.3" stroke-linecap="round" opacity="0.24" filter="blur(1px)"/>
+                        <path d="M96,158 L48,134 M96,158 L74,104 M96,158 L142,126 M96,158 L84,188" stroke="#ffffff" stroke-width="0.7" stroke-linecap="round" opacity="0.32" filter="blur(0.5px)"/>
+                        <circle cx="96" cy="158" r="7.5" fill="url(#craterFloorGrad)"/>
+                        <path d="M90.5,162.5 A7.5,7.5 0 0,1 101.5,153.5" fill="none" stroke="#2d3545" stroke-width="1.6" stroke-linecap="round" opacity="0.62"/>
+                        <path d="M101.5,153.5 A7.5,7.5 0 0,1 90.5,162.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+                        <circle cx="96" cy="158" r="1.4" fill="#eef3fc" opacity="0.9"/>
+                    </g>
+
+                    <!-- Copernicus Crater & Ejecta Plumes (Western Mare) -->
+                    <g opacity="0.85">
+                        <path d="M72,84 L46,70 M72,84 L98,66 M72,84 L86,104 M72,84 L54,98 M72,84 L74,56" stroke="#f0f5ff" stroke-width="1.1" stroke-linecap="round" opacity="0.22" filter="blur(0.9px)"/>
+                        <circle cx="72" cy="84" r="6.8" fill="url(#craterFloorGrad)"/>
+                        <path d="M67,88.2 A6.8,6.8 0 0,1 77,79.8" fill="none" stroke="#2d3545" stroke-width="1.5" stroke-linecap="round" opacity="0.58"/>
+                        <path d="M77,79.8 A6.8,6.8 0 0,1 67,88.2" fill="none" stroke="#f5f8ff" stroke-width="1.4" stroke-linecap="round" opacity="0.82"/>
+                        <circle cx="72" cy="84" r="1.2" fill="#e8eef8" opacity="0.85"/>
+                    </g>
+
+                    <!-- Kepler Crater -->
+                    <g opacity="0.78">
+                        <path d="M50,90 L38,84 M50,90 L60,82 M50,90 L44,102" stroke="#eef4ff" stroke-width="0.8" stroke-linecap="round" opacity="0.2" filter="blur(0.6px)"/>
+                        <circle cx="50" cy="90" r="4.2" fill="url(#craterFloorGrad)"/>
+                        <path d="M46.8,92.6 A4.2,4.2 0 0,1 53.2,87.4" fill="none" stroke="#2d3545" stroke-width="1.2" opacity="0.55"/>
+                        <path d="M53.2,87.4 A4.2,4.2 0 0,1 46.8,92.6" fill="none" stroke="#f5f8ff" stroke-width="1.1" opacity="0.78"/>
+                    </g>
+
+                    <!-- Aristarchus (Bright Highland Impact) -->
+                    <g opacity="0.86">
+                        <circle cx="42" cy="64" r="4" fill="#eef4ff" opacity="0.55"/>
+                        <path d="M39,66.5 A4,4 0 0,1 45,61.5" fill="none" stroke="#364054" stroke-width="1.1" opacity="0.52"/>
+                        <path d="M45,61.5 A4,4 0 0,1 39,66.5" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.88"/>
+                    </g>
+
+                    <!-- Plato (Dark-Floored Walled Plain, North Mare Imbrium) -->
+                    <g opacity="0.76">
+                        <ellipse cx="86" cy="38" rx="6.2" ry="4.4" fill="#3a4254" opacity="0.65"/>
+                        <path d="M81.5,40.8 A6.2,4.4 0 0,1 90.5,35.2" fill="none" stroke="#242b38" stroke-width="1.3" opacity="0.65"/>
+                        <path d="M90.5,35.2 A6.2,4.4 0 0,1 81.5,40.8" fill="none" stroke="#dce5f2" stroke-width="1.1" opacity="0.72"/>
+                    </g>
+
+                    <!-- Clavius (Large Southern Basin) -->
+                    <g opacity="0.72">
+                        <circle cx="82" cy="174" r="9.5" fill="url(#craterFloorGrad)"/>
+                        <path d="M75,180 A9.5,9.5 0 0,1 89,168" fill="none" stroke="#2d3545" stroke-width="1.6" opacity="0.55"/>
+                        <path d="M89,168 A9.5,9.5 0 0,1 75,180" fill="none" stroke="#edf2fa" stroke-width="1.3" opacity="0.68"/>
+                    </g>
+
+                    <!-- Archimedes (Mare Imbrium) -->
+                    <g opacity="0.72">
+                        <circle cx="94" cy="62" r="4.8" fill="#525b6e" opacity="0.5"/>
+                        <path d="M90.4,64.8 A4.8,4.8 0 0,1 97.6,59.2" fill="none" stroke="#2a3140" stroke-width="1.1" opacity="0.55"/>
+                        <path d="M97.6,59.2 A4.8,4.8 0 0,1 90.4,64.8" fill="none" stroke="#e4ebf5" stroke-width="1" opacity="0.7"/>
+                    </g>
+
+                    <!-- Ptolemaeus (Central Highlands) -->
+                    <g opacity="0.68">
+                        <circle cx="98" cy="114" r="6.4" fill="url(#craterFloorGrad)"/>
+                        <path d="M93.2,118 A6.4,6.4 0 0,1 102.8,110" fill="none" stroke="#2d3545" stroke-width="1.2" opacity="0.5"/>
+                        <path d="M102.8,110 A6.4,6.4 0 0,1 93.2,118" fill="none" stroke="#eef3fc" stroke-width="1.1" opacity="0.68"/>
+                    </g>
+
+                    <!-- Grimaldi (Dark Western Limb Basin) -->
+                    <g opacity="0.74">
+                        <ellipse cx="22" cy="108" rx="4.2" ry="6.2" fill="#323a4a" opacity="0.68"/>
+                        <path d="M24,102.5 A4.2,6.2 0 0,1 20,113.5" fill="none" stroke="#d5dff0" stroke-width="0.9" opacity="0.6"/>
+                    </g>
+
+                    <!-- Langrenus (Eastern Limb) -->
+                    <g opacity="0.70">
+                        <circle cx="164" cy="112" r="5" fill="url(#craterFloorGrad)"/>
+                        <path d="M160.5,115.2 A5,5 0 0,1 167.5,108.8" fill="none" stroke="#252c3b" stroke-width="1.2" opacity="0.58"/>
+                        <path d="M167.5,108.8 A5,5 0 0,1 160.5,115.2" fill="none" stroke="#e4ebf7" stroke-width="1" opacity="0.65"/>
+                    </g>
+
+                    <!-- 4 Secondary Highland & Mare Craters -->
+                    <g opacity="0.65">
+                        <circle cx="122" cy="148" r="4.2" fill="url(#craterFloorGrad)"/>
+                        <path d="M118.8,150.6 A4.2,4.2 0 0,1 125.2,145.4" fill="none" stroke="#2d3545" stroke-width="1" opacity="0.5"/>
+                        <path d="M125.2,145.4 A4.2,4.2 0 0,1 118.8,150.6" fill="none" stroke="#f0f4fc" stroke-width="1" opacity="0.7"/>
+
+                        <circle cx="136" cy="54" r="3.4" fill="url(#craterFloorGrad)"/>
+                        <path d="M133.4,56.2 A3.4,3.4 0 0,1 138.6,51.8" fill="none" stroke="#2d3545" stroke-width="0.9" opacity="0.5"/>
+                        <path d="M138.6,51.8 A3.4,3.4 0 0,1 133.4,56.2" fill="none" stroke="#f0f4fc" stroke-width="0.9" opacity="0.68"/>
+
+                        <circle cx="62" cy="136" r="3.6" fill="url(#craterFloorGrad)"/>
+                        <path d="M59.2,138.4 A3.6,3.6 0 0,1 64.8,133.6" fill="none" stroke="#2d3545" stroke-width="0.9" opacity="0.5"/>
+                        <path d="M64.8,133.6 A3.6,3.6 0 0,1 59.2,138.4" fill="none" stroke="#f0f4fc" stroke-width="0.9" opacity="0.68"/>
+
+                        <circle cx="144" cy="96" r="3.1" fill="url(#craterFloorGrad)"/>
+                        <path d="M141.6,98 A3.1,3.1 0 0,1 146.4,94" fill="none" stroke="#2d3545" stroke-width="0.85" opacity="0.5"/>
+                        <path d="M146.4,94 A3.1,3.1 0 0,1 141.6,98" fill="none" stroke="#f0f4fc" stroke-width="0.85" opacity="0.68"/>
+                    </g>
+
+                    <!-- Spherical Limb Darkening & Earthshine Terminator Shading -->
+                    <circle cx="100" cy="100" r="96" fill="url(#moonLimbDark)"/>
+                    <circle cx="100" cy="100" r="96" fill="url(#moonTerminator)"/>
                 </g>
             </svg>
         </div>

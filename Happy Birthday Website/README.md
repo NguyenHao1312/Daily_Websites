@@ -2,9 +2,9 @@
 
 > A modern, interactive birthday celebration website featuring a 3D tiered celebration cake with flame-blowing and microphone breath detection, an interactive 3D surprise gift box with unwrapping physics, personalized greeting cards with safe shareable URLs, an online birthday wishes wall (guestbook), a photo memory keepsake booth, a polyphonic Web Audio API music & sound studio, and full 6-language reactive localization.
 
-[![Netlify Status](https://img.shields.io/badge/Deployed_with-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://happy-birthday-1305.netlify.app/)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-happy--birthday--1305.netlify.app-ff69b4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://happy-birthday-1305.netlify.app/)
-[![QA Test Suite](https://img.shields.io/badge/QA_Tests-30%2F30_PASS-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white)](./test_birthday.py)
+[![Netlify Status](https://img.shields.io/badge/Deployed_with-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://birthday-magic-1305.netlify.app/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-birthday--magic--1305.netlify.app-ff69b4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://birthday-magic-1305.netlify.app/)
+[![QA Test Suite](https://img.shields.io/badge/QA_Tests-E2E_Verified-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white)](../tests/e2e/suites/part3-happy-birthday.test.mjs)
 [![Languages](https://img.shields.io/badge/Languages-VI%20%7C%20EN%20%7C%20TH%20%7C%20ZH%20%7C%20JA%20%7C%20ES-blueviolet?style=for-the-badge)](./script.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](../LICENSE)
 
@@ -12,9 +12,11 @@
 
 ## ✨ Features
 
-### 🎂 1. 3D Interactive Celebration Cake & Candle Blowing
-- **Tiered 3D Cake Design:** Multi-tier celebration cake with dripping frosting, strawberries, cherry toppers, and a reflective golden platter.
-- **Interactive Candle Flames:** Sequential candles with realistic SVG flickering flames, wicks, and smoke particle physics when blown out.
+### 🎂 1. Dual-Frame 3D Celebration Cake Designer & Candle Blowing
+- **Dual-Frame Cake Customizer:**
+  - **Basic Collection (75 combinations):** 5 Tiers × 5 Variants (`v1..v5`) + 5 Cream Bases × 5 Variants (`v1..v5`) + 5 Art Decors × 5 Variants (`v1..v5`), visibly transforming silhouette, hex palette mixing, finishes, and crests.
+  - **Special Holiday Editions (30 options):** 15 Christmas (`xmas-*`) + 15 Tết Nguyên Đán (`tet-*`) tiers, bases, and decors with distinct architectural cake silhouettes.
+- **Interactive Candle Flames:** Sequential candles with realistic CSS flickering flames, wicks, and smoke particle physics when blown out.
 - **Multiple Blowing Modes:**
   - **Click / Tap:** Blow out candles individually with tactile audio feedback.
   - **Blow All:** Auto-blow all candles in a smooth animated cascade with race-condition timeout cancellation.
@@ -27,10 +29,10 @@
 - **Touch / Click Trigger:** Tapping the box causes the ribbon to untie, the lid to pop off with rotation physics, and confetti to burst.
 - **Polaroid Keepsake Card Reveal:** Discloses a personalized Polaroid greeting card with heartfelt wishes and a re-wrap action button.
 
-### 💌 3. Card Personalizer & Safe Shareable URLs (XSS Protected)
-- **Instant Customization Drawer:** Personalize Recipient Name, Custom Age, Sender Name, and Heartfelt Wishes.
+### 💌 3. Card Personalizer, `/api/cards` Persistence & Safe Shareable URLs
+- **Instant Customization Drawer:** Personalize Recipient Name, Custom Age, Sender Name, Background Track (8-track studio), Optional Attached Cake Config, and Heartfelt Wishes.
 - **Quick Preset Wishes:** Warm, Funny, Inspirational, and Romantic templates.
-- **Shareable Link Generation:** Generates a clean URL parameter link (e.g., `index.html?name=Alex&from=Jordan&age=21&msg=...`) and backend card ID lookup (`?card_id=...`).
+- **Serverless Blobs Persistence & Fallback:** Saves cards via `POST /api/cards` (`?card=<id>`) with automatic base64url `?cake=`/`?track=` URL fallback and Receiver Arrival Overlay hydration.
 - **OWASP CWE-79 XSS Protection:** Complete HTML entity sanitization (`escapeHtml` and backend sanitization) ensuring zero script injection vulnerabilities.
 
 ### 📸 4. Photo Memory Keepsake Booth
@@ -43,14 +45,20 @@
 - **Heart Like Counters:** Interactive like buttons with counter increments.
 - **Full-Stack REST API & LocalStorage Fallback:** Powered by FastAPI, SQLAlchemy, SQLite auto-migrations, and SHA-256 IP hashing with seamless offline fallback.
 
-### 🎵 6. Polyphonic Web Audio Synthesizer & SFX Soundboard
-- **100% Native Web Audio API:** Zero external MP3/WAV files required; 100% offline capability with zero lag.
-- **3 Distinct Melodies:**
-  1. *Classic Happy Birthday* (Warm music box with harmonic sub-chords)
-  2. *Lively Celebration Ragtime* (Upbeat celebratory jazz)
-  3. *Royal Celebration Fanfare* (Majestic brass and chimes)
-- **18-Bar Reactive Rhythm Visualizer:** Equalizer bars that dance in real-time with playback.
-- **Party Soundboard Pad:** Tactile sound effects including Party Horn (sawtooth sweep), Balloon Pop, Applause & Cheers, and Magic Sparkle Chimes.
+### 🎵 6. 8-Track Multi-Voice Web Audio Studio & AI Music Prompts
+- **100% Native Web Audio API:** Zero external MP3/WAV files required; multi-voice synthesis (melody, harmony/pads, walking/octave bass, arpeggios, and cached-noise percussion) plays directly in the browser offline.
+- **3 Basic System Tracks:**
+  1. *Classic Music Box & Chimes* (`classic`)
+  2. *Lively Celebration Ragtime (Jazz)* (`jazz`)
+  3. *Royal Celebration Fanfare* (`fanfare`)
+- **5 AI Music Prompt Tracks (verbatim from [`AI_MUSIC_PROMPTS.md`](./AI_MUSIC_PROMPTS.md)):**
+  1. *Warm Music Box* (`ai-music-box` — C Major · 92 BPM · 3/4 Waltz)
+  2. *Velvet Midnight Jazz Swing* (`ai-midnight-jazz` — F Major · 126 BPM · 4/4 Swing)
+  3. *Golden Royal Brass Fanfare* (`ai-royal-fanfare` — G Major · 116 BPM · 4/4 March)
+  4. *Starlight Dream Lofi Synth* (`ai-starlight-lofi` — D Major · 78 BPM · 4/4 Chill)
+  5. *Neon Carnival Festival Pop* (`ai-neon-carnival` — A Major · 132 BPM · 4/4 Synth-Pop)
+- **18-Bar Reactive Rhythm Visualizer:** Equalizer bars that dance in real-time with playback (`AnalyserNode` FFT).
+- **Party Soundboard Pad:** Tactile sound effects including Party Horn, Balloon Pop, Applause & Cheers, and Magic Sparkle Chimes.
 
 ### 🌐 7. Comprehensive 6-Language Reactive i18n
 - **Full Localization:** Instant DOM switching across **Tiếng Việt (VI)**, **English (EN)**, **ไทย (TH)**, **中文 (ZH)**, **日本語 (JA)**, and **Español (ES)**.
@@ -65,7 +73,7 @@
 
 ## 🚀 Deployment
 
-- **Production Live URL:** [https://happy-birthday-1305.netlify.app/](https://happy-birthday-1305.netlify.app/)
+- **Production Live URL:** [https://birthday-magic-1305.netlify.app/](https://birthday-magic-1305.netlify.app/)
 - Continuous Deployment (CD) connected directly with Git version control.
 - Edge CDN caching and automated static site deployment configured via [`netlify.toml`](./netlify.toml):
 
@@ -76,7 +84,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "DENY"
+    X-Frame-Options = "SAMEORIGIN"
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
@@ -87,13 +95,14 @@
 
 ## 🧪 Testing & Verification
 
-Run the full automated QA verification suite (30 tests covering backend database migrations, REST endpoints, audit logs, DOM structure, i18n dictionary symmetry, CSS tokens, Web Audio API, XSS prevention, canvas frame rendering, and race-condition safety):
+Run the repository backend/config checks and the Happy Birthday E2E Chrome CDP suite from the project root (`d:\Daily_Websites`):
 
 ```bash
-python test_birthday.py
+npm run test:backend
+node --test --test-concurrency=1 "tests/e2e/suites/part3-happy-birthday.test.mjs"
 ```
 
-*(All 30 test cases pass with 100% success rate)*
+*(Covers SW/Netlify config validation, 8-track Web Audio synthesis & 5 verbatim AI Music Prompts, Dual-Frame 75-option Basic + 30-option Special cake customization, `lastCardId` invalidation, `/api/cards` + `?cake=` hydration roundtrip, and multi-viewport zero-overflow checks.)*
 
 ---
 

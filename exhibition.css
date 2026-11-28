@@ -125,6 +125,10 @@ body {
   transition: background-color 240ms var(--ease-architectural), color 240ms var(--ease-architectural);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 h1, h2, h3 {
   text-wrap: balance;
 }
@@ -385,6 +389,11 @@ html[data-motion="paused"] .scroll-sync {
 
 .nav-link {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   color: var(--token-ink-muted);
   text-decoration: none;
   font-size: 0.86rem;
@@ -411,9 +420,9 @@ html[data-motion="paused"] .scroll-sync {
   transition: transform 220ms var(--ease-architectural);
 }
 
-.nav-link:hover::after,
-.nav-link:focus-visible::after,
-.nav-link.is-active::after {
+.nav-link:not(.nav-tutorial-btn):hover::after,
+.nav-link:not(.nav-tutorial-btn):focus-visible::after,
+.nav-link:not(.nav-tutorial-btn).is-active::after {
   transform: scaleX(1);
 }
 
@@ -421,6 +430,10 @@ html[data-motion="paused"] .scroll-sync {
 .nav-link:focus-visible,
 .nav-link.is-active {
   color: var(--token-ink);
+}
+
+.nav-link:active {
+  transform: translateY(0);
 }
 
 .nav-time-pill {
@@ -436,6 +449,10 @@ html[data-motion="paused"] .scroll-sync {
 }
 
 .nav-tutorial-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
+  background: transparent;
   border: 1px solid var(--token-hairline);
   padding: 4px 10px;
   font-size: 0.78rem;
@@ -443,10 +460,23 @@ html[data-motion="paused"] .scroll-sync {
   color: var(--token-ink);
 }
 
-.nav-tutorial-btn:hover {
+.nav-tutorial-btn:hover,
+.nav-tutorial-btn:focus-visible {
   border-color: var(--token-accent);
   color: var(--token-accent);
+}
+
+.nav-tutorial-btn:hover {
   transform: translateY(-1px);
+}
+
+.nav-tutorial-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.nav-link[hidden],
+.nav-tutorial-btn[hidden] {
+  display: none;
 }
 
 .header-controls {
@@ -488,6 +518,9 @@ html[data-motion="paused"] .ctrl-indicator {
 
 .ctrl-btn,
 .icon-ctrl-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -500,6 +533,11 @@ html[data-motion="paused"] .ctrl-indicator {
   font-weight: 600;
   cursor: pointer;
   transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms var(--ease-architectural);
+}
+
+.ctrl-btn[hidden],
+.icon-ctrl-btn[hidden] {
+  display: none;
 }
 
 .ctrl-btn:hover,
@@ -646,6 +684,9 @@ html[data-motion="paused"] .elevatable-card.is-elevated {
 
 .btn-primary,
 .btn-ghost {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -656,6 +697,11 @@ html[data-motion="paused"] .elevatable-card.is-elevated {
   text-decoration: none;
   cursor: pointer;
   transition: transform 220ms var(--ease-architectural), background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.btn-primary[hidden],
+.btn-ghost[hidden] {
+  display: none;
 }
 
 .btn-primary {
@@ -870,6 +916,9 @@ html[data-motion="paused"] .elevatable-card.is-elevated {
 }
 
 .filter-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   background: var(--token-surface);
   border: 1px solid var(--token-hairline);
   color: var(--token-ink-muted);
@@ -882,6 +931,7 @@ html[data-motion="paused"] .elevatable-card.is-elevated {
 }
 
 .filter-btn:hover { border-color: var(--token-accent); color: var(--token-ink); }
+.filter-btn:active { transform: scale(0.98); }
 
 .filter-btn.active {
   background: var(--token-accent);
@@ -890,6 +940,9 @@ html[data-motion="paused"] .elevatable-card.is-elevated {
 }
 
 .btn-reset-custom {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   background: transparent;
   border: 1px solid var(--token-brass-hairline);
   color: var(--token-accent);
@@ -898,6 +951,16 @@ html[data-motion="paused"] .elevatable-card.is-elevated {
   font-weight: 600;
   padding: 8px 12px;
   cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.btn-reset-custom:hover {
+  border-color: var(--token-accent);
+  background: var(--token-surface-elevated);
+}
+
+.btn-reset-custom:active {
+  transform: scale(0.98);
 }
 
 /* ==================== WING II: PEDESTAL HALL & SPOTLIGHTS ==================== */
@@ -1088,6 +1151,9 @@ html[data-motion="paused"] .exhibit-table-top {
 }
 
 .vp-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   background: transparent;
   border: none;
   color: var(--token-ink-muted);
@@ -1103,6 +1169,10 @@ html[data-motion="paused"] .exhibit-table-top {
   color: var(--token-ink);
 }
 
+.vp-btn:active {
+  transform: scale(0.97);
+}
+
 .vp-btn[aria-pressed="true"] {
   background: var(--token-accent);
   color: var(--token-accent-ink);
@@ -1111,6 +1181,9 @@ html[data-motion="paused"] .exhibit-table-top {
 .mode-toggle-btn,
 .reload-live-btn,
 .remove-exhibit-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1125,10 +1198,22 @@ html[data-motion="paused"] .exhibit-table-top {
   transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
 }
 
+.mode-toggle-btn[hidden],
+.reload-live-btn[hidden],
+.remove-exhibit-btn[hidden] {
+  display: none;
+}
+
 .mode-toggle-btn:hover,
 .reload-live-btn:hover {
   border-color: var(--token-accent);
   color: var(--token-accent);
+}
+
+.mode-toggle-btn:active,
+.reload-live-btn:active,
+.remove-exhibit-btn:active {
+  transform: scale(0.98);
 }
 
 .mode-toggle-btn[data-live-active="true"] {
@@ -1410,6 +1495,9 @@ html[data-motion="paused"] .diorama-svg { animation-play-state: paused; }
 .btn-enter-work:hover { opacity: 0.9; }
 
 .btn-dossier {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   padding: 10px 14px;
   background: var(--token-surface-elevated);
   border: 1px solid var(--token-hairline);
@@ -1424,6 +1512,13 @@ html[data-motion="paused"] .diorama-svg { animation-play-state: paused; }
 .btn-dossier:hover {
   border-color: var(--token-accent);
   color: var(--token-accent);
+}
+
+.btn-enter-work[hidden],
+.btn-dossier[hidden],
+.quick-exhibit-link[hidden],
+.quick-mode-link[hidden] {
+  display: none;
 }
 
 /* ==================== SINGLE-COLUMN ARCHITECTURAL PEDESTAL BASE ==================== */
@@ -1541,6 +1636,9 @@ html[data-motion="paused"] .diorama-svg { animation-play-state: paused; }
 }
 
 .btn-replay-motion {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1555,10 +1653,15 @@ html[data-motion="paused"] .diorama-svg { animation-play-state: paused; }
 }
 
 .btn-replay-motion:hover { border-color: var(--token-accent); color: var(--token-accent); }
+.btn-replay-motion:active { transform: scale(0.98); }
+.btn-replay-motion[hidden] { display: none; }
 
 .easing-tracks { display: flex; flex-direction: column; gap: 10px; }
 
 .easing-track-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   width: 100%;
   text-align: left;
   background: var(--token-surface-elevated);
@@ -1573,7 +1676,10 @@ html[data-motion="paused"] .diorama-svg { animation-play-state: paused; }
   transition: border-color 180ms ease;
 }
 
+.easing-track-btn[hidden] { display: none; }
+
 .easing-track-btn:hover { border-color: var(--token-accent); }
+.easing-track-btn:active { transform: scale(0.99); }
 
 .track-meta {
   display: flex;
@@ -1759,6 +1865,9 @@ html[data-motion="paused"] .diorama-svg { animation-play-state: paused; }
 }
 
 .theme-pill-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   background: var(--token-surface-elevated);
   border: 1px solid var(--token-hairline);
   color: var(--token-ink-muted);
@@ -1768,6 +1877,15 @@ html[data-motion="paused"] .diorama-svg { animation-play-state: paused; }
   padding: 7px 6px;
   cursor: pointer;
   transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.theme-pill-btn:hover {
+  border-color: var(--g-accent);
+  color: var(--token-ink);
+}
+
+.theme-pill-btn:active {
+  transform: scale(0.98);
 }
 
 .theme-pill-btn.active {
@@ -1986,15 +2104,20 @@ html[data-motion="paused"] .tile-entity {
 }
 
 .dpad-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   height: 38px;
   background: var(--token-surface-elevated);
   border: 1px solid var(--token-hairline);
   color: var(--token-ink);
+  font-family: var(--font-sans);
   font-weight: 700;
   cursor: pointer;
 }
 
 .dpad-btn:hover { border-color: var(--token-accent); color: var(--token-accent); }
+.dpad-btn:active { transform: scale(0.96); }
 .dpad-empty { visibility: hidden; }
 
 .game-sidebar { display: flex; flex-direction: column; gap: var(--token-space-3); min-width: 0; max-width: 100%; }
@@ -2237,9 +2360,13 @@ dialog.museum-dialog::backdrop {
 .dialog-title { font-family: var(--font-display); font-size: var(--token-step-2); font-weight: 500; line-height: 1.2; }
 
 .dialog-close-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   background: var(--token-surface);
   border: 1px solid var(--token-hairline);
   color: var(--token-ink);
+  font-family: var(--font-sans);
   width: 34px;
   height: 34px;
   display: grid;
@@ -2248,6 +2375,8 @@ dialog.museum-dialog::backdrop {
 }
 
 .dialog-close-btn:hover { border-color: var(--token-accent); color: var(--token-accent); }
+.dialog-close-btn:active { transform: scale(0.96); }
+.dialog-close-btn[hidden] { display: none; }
 
 .dialog-body {
   padding: 24px;
@@ -2422,8 +2551,11 @@ dialog.museum-dialog::backdrop {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(10, 9, 8, 0.72);
-  backdrop-filter: blur(4px);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: hidden;
+  pointer-events: auto;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -2432,6 +2564,85 @@ dialog.museum-dialog::backdrop {
 
 .museum-tutorial-backdrop[hidden] {
   display: none;
+}
+
+.tutorial-pointer-arrow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  z-index: 2015;
+  color: var(--token-accent);
+  will-change: transform;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+.tutorial-pointer-arrow[hidden] {
+  display: none;
+}
+
+.tutorial-pointer-rotator {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  transform: rotate(var(--arrow-angle, 0deg));
+  transition: transform 280ms var(--ease-architectural);
+}
+
+.tutorial-pointer-bob {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+  opacity: 0.94;
+}
+
+.tutorial-pointer-svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+@keyframes tutorialArrowGlide {
+  0%, 100% {
+    transform: translate3d(0, 5px, 0);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutorial-pointer-bob {
+    animation: tutorialArrowGlide 2.4s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-pointer-rotator {
+    transition: none;
+  }
+  .tutorial-pointer-bob {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+html[data-motion="paused"] .tutorial-pointer-rotator {
+  transition: none;
+}
+
+html[data-motion="paused"] .tutorial-pointer-bob {
+  animation: none;
+  transform: none;
+  opacity: 1;
 }
 
 .museum-tutorial-card {
@@ -2445,6 +2656,10 @@ dialog.museum-dialog::backdrop {
   padding: 20px 22px;
   cursor: pointer;
   animation: tutorialCardIn 280ms var(--ease-architectural) both;
+}
+
+.museum-tutorial-card:focus:not(:focus-visible) {
+  outline: none;
 }
 
 @keyframes tutorialCardIn {
@@ -2469,6 +2684,9 @@ dialog.museum-dialog::backdrop {
 }
 
 .tutorial-skip-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
   background: var(--token-surface-elevated);
   border: 1px solid var(--token-hairline);
   color: var(--token-ink-muted);
@@ -2483,6 +2701,14 @@ dialog.museum-dialog::backdrop {
 .tutorial-skip-btn:hover {
   border-color: var(--token-accent);
   color: var(--token-ink);
+}
+
+.tutorial-skip-btn:active {
+  transform: scale(0.98);
+}
+
+.tutorial-skip-btn[hidden] {
+  display: none;
 }
 
 .tutorial-title {
@@ -2520,4 +2746,8 @@ dialog.museum-dialog::backdrop {
   z-index: 2005 !important;
   outline: 2px solid var(--token-accent);
   outline-offset: 6px;
+}
+
+section.tutorial-spotlight-target {
+  outline-offset: -4px;
 }

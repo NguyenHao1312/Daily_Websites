@@ -22,27 +22,47 @@ function parseTomlViaPython(relPath) {
   return JSON.parse(out);
 }
 
-function createSwSandbox(origin) {
+function createSwSandbox(origin, initialCacheNames = []) {
   const listeners = new Map();
+  const store = new Map(initialCacheNames.map((name) => [name, new Map()]));
   const sandbox = {
     URL,
     Request,
     Response,
     Promise,
     caches: {
-      async open() {
+      async open(name) {
+        if (!store.has(name)) store.set(name, new Map());
+        const bucket = store.get(name);
         return {
-          async addAll() {},
-          async put() {}
+          async addAll(urls) {
+            for (const u of urls) {
+              bucket.set(new URL(u, origin).href, new Response('precached', { status: 200 }));
+            }
+          },
+          async put(req, res) {
+            const key = typeof req === 'string' ? new URL(req, origin).href : req.url;
+            bucket.set(key, res);
+          }
         };
       },
       async keys() {
-        return [];
+        return Array.from(store.keys());
       },
-      async delete() {
-        return true;
+      async delete(name) {
+        return store.delete(name);
       },
-      async match() {
+      async match(req, opts = {}) {
+        const reqUrl = typeof req === 'string' ? new URL(req, origin) : new URL(req.url, origin);
+        for (const bucket of store.values()) {
+          if (bucket.has(reqUrl.href)) return bucket.get(reqUrl.href);
+          if (opts.ignoreSearch) {
+            for (const [k, v] of bucket.entries()) {
+              const ku = new URL(k);
+              if (ku.origin === reqUrl.origin && ku.pathname === reqUrl.pathname) return v;
+            }
+          }
+        }
         return undefined;
       }
     },
@@ -56,7 +76,7 @@ function createSwSandbox(origin) {
       }
     }
   };
-  return { sandbox, listeners };
+  return { sandbox, listeners, store };
 }
 
 function dispatchFetch(listeners, url, { method = 'GET', mode = 'cors' } = {}) {
@@ -138,22 +158,22 @@ test('Service Workers (all 3): bumped CACHE_NAME and bypasses /api/*, /.netlify/
     {
       file: 'sw.js',
       origin: 'https://museum-frontend-1305.netlify.app',
-      oldCache: 'daily-websites-museum-v5.1',
-      expectedCache: 'daily-websites-museum-v5.2',
+      oldCache: 'daily-websites-museum-v5.2',
+      expectedCache: 'daily-websites-museum-v5.3',
       handleOpenMeteo: false
     },
     {
       file: 'Day Night Website/sw.js',
       origin: 'https://clock-time-1305.netlify.app',
-      oldCache: 'clocktime33-offline-v4.1',
-      expectedCache: 'clocktime33-offline-v4.3',
+      oldCache: 'clocktime33-offline-v4.3',
+      expectedCache: 'clocktime33-offline-v4.4',
       handleOpenMeteo: true
     },
     {
       file: 'Happy Birthday Website/sw.js',
       origin: 'https://birthday-magic-1305.netlify.app',
-      oldCache: 'birthday-magic-offline-v4.2',
-      expectedCache: 'birthday-magic-offline-v4.3',
+      oldCache: 'birthday-magic-offline-v4.3',
+      expectedCache: 'birthday-magic-offline-v4.4',
       handleOpenMeteo: false
     }
   ];
@@ -163,8 +183,24 @@ test('Service Workers (all 3): bumped CACHE_NAME and bypasses /api/*, /.netlify/
     assert.equal(code.includes(spec.oldCache), false, `${spec.file} must bump CACHE_NAME past ${spec.oldCache}`);
     assert.equal(code.includes(spec.expectedCache), true, `${spec.file} must define ${spec.expectedCache}`);
 
-    const { sandbox, listeners } = createSwSandbox(spec.origin);
+    const { sandbox, listeners, store } = createSwSandbox(spec.origin, [spec.oldCache]);
     vm.runInNewContext(code, sandbox, { filename: spec.file });
+
+    const waitPromises = [];
+    const makeLifecycleEvent = () => ({ waitUntil(p) { waitPromises.push(p); } });
+    const installHandler = listeners.get('install');
+    const activateHandler = listeners.get('activate');
+    assert.equal(typeof installHandler, 'function', `${spec.file} must register an install listener`);
+    assert.equal(typeof activateHandler, 'function', `${spec.file} must register an activate listener`);
+    installHandler(makeLifecycleEvent());
+    await Promise.all(waitPromises.splice(0));
+    activateHandler(makeLifecycleEvent());
+    await Promise.all(waitPromises.splice(0));
+    assert.deepEqual(
+      Array.from(store.keys()),
+      [spec.expectedCache],
+      `${spec.file} activate must purge ${spec.oldCache} while retaining ${spec.expectedCache}`
+    );
 
     const bypassPaths = [
       `${spec.origin}/api/records`,
