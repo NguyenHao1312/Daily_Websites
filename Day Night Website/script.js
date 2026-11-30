@@ -1071,8 +1071,10 @@ const I18N = {
     en: {
         brandSubtitle: 'YOUR QUIET SPACE',
         museumLinkLabel: 'Museum',
-        motionPause: 'Pause motion',
-        motionResume: 'Resume motion',
+        motionPause: 'Motion',
+        motionResume: 'Paused',
+        motionTitlePause: 'Pause background motion',
+        motionTitleResume: 'Resume background motion',
         focusBtnLabel: 'Focus',
         todoBtnLabel: 'To-Do',
         settingsBtnLabel: 'Settings',
@@ -1156,8 +1158,10 @@ const I18N = {
     vi: {
         brandSubtitle: 'KHÔNG GIAN YÊN TĨNH CỦA BẠN',
         museumLinkLabel: 'Bảo tàng',
-        motionPause: 'Dừng motion',
-        motionResume: 'Bật motion',
+        motionPause: 'Hiệu ứng',
+        motionResume: 'Tạm dừng',
+        motionTitlePause: 'Tạm dừng chuyển động nền',
+        motionTitleResume: 'Bật lại chuyển động nền',
         focusBtnLabel: 'Tập trung',
         todoBtnLabel: 'Việc làm',
         settingsBtnLabel: 'Cài đặt',
@@ -1241,8 +1245,10 @@ const I18N = {
     th: {
         brandSubtitle: 'พื้นที่เงียบสงบของคุณ',
         museumLinkLabel: 'พิพิธภัณฑ์',
-        motionPause: 'หยุดภาพเคลื่อนไหว',
-        motionResume: 'เล่นภาพเคลื่อนไหว',
+        motionPause: 'เคลื่อนไหว',
+        motionResume: 'หยุดพัก',
+        motionTitlePause: 'หยุดภาพเคลื่อนไหวพื้นหลัง',
+        motionTitleResume: 'เล่นภาพเคลื่อนไหวพื้นหลัง',
         focusBtnLabel: 'โฟกัส',
         todoBtnLabel: 'สิ่งที่ต้องทำ',
         settingsBtnLabel: 'ตั้งค่า',
@@ -1328,7 +1334,13 @@ const I18N = {
 function updateMotionButtonLabel() {
     const dict = I18N[settings.language || 'en'] || I18N.en;
     const lbl = document.getElementById('motionToggleLabel');
+    const btn = document.getElementById('motionToggleBtn');
     if (lbl) lbl.textContent = motionPaused ? dict.motionResume : dict.motionPause;
+    if (btn) {
+        const desc = motionPaused ? (dict.motionTitleResume || 'Resume background motion') : (dict.motionTitlePause || 'Pause background motion');
+        btn.title = desc;
+        btn.setAttribute('aria-label', desc);
+    }
 }
 
 function applyLanguage(lang) {
@@ -1759,6 +1771,47 @@ const ResponsiveLayoutGuard = (() => {
             }
         }
 
+        // Verify top menu bar items stay inside #topBtnGroup without overlapping each other or #brandHeader
+        const menuContainer = document.getElementById('topBtnGroup');
+        const menuItems = ['#fpsStatusPill', '#motionToggleBtn', '#focusBtn', '#todoBtn', '#settingsBtn']
+            .map(sel => [sel, document.querySelector(sel)])
+            .filter(([, el]) => isShown(el));
+        if (isShown(menuContainer)) {
+            const mr = menuContainer.getBoundingClientRect();
+            for (const [sel, el] of menuItems) {
+                const r = el.getBoundingClientRect();
+                if (r.left < mr.left - 0.5 || r.right > mr.right + 0.5 || r.top < mr.top - 0.5 || r.bottom > mr.bottom + 0.5) {
+                    outOfBounds.push({ sel: `${sel} (outside #topBtnGroup)`, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
+                }
+            }
+            for (let i = 0; i < menuItems.length; i++) {
+                for (let j = i + 1; j < menuItems.length; j++) {
+                    const ra = menuItems[i][1].getBoundingClientRect();
+                    const rb = menuItems[j][1].getBoundingClientRect();
+                    const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+                    const oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+                    if (ox > 0.5 && oy > 0.5) {
+                        overlaps.push({ selA: menuItems[i][0], selB: menuItems[j][0], ox: Number(ox.toFixed(1)), oy: Number(oy.toFixed(1)) });
+                    }
+                }
+            }
+        }
+
+        const brand = document.getElementById('brandHeader');
+        if (isShown(brand)) {
+            const br = brand.getBoundingClientRect();
+            for (const sel of ['.hud-top-left', '#topBtnGroup']) {
+                const el = document.querySelector(sel);
+                if (!isShown(el)) continue;
+                const r = el.getBoundingClientRect();
+                const ox = Math.min(br.right, r.right) - Math.max(br.left, r.left);
+                const oy = Math.min(br.bottom, r.bottom) - Math.max(br.top, r.top);
+                if (ox > 0.5 && oy > 0.5) {
+                    overlaps.push({ selA: '#brandHeader', selB: sel, ox: Number(ox.toFixed(1)), oy: Number(oy.toFixed(1)) });
+                }
+            }
+        }
+
         return {
             ok: !overflowX && outOfBounds.length === 0 && overlaps.length === 0,
             vw,
@@ -2036,7 +2089,9 @@ function update(ts) {
         const avgMs = avgMsNum.toFixed(1);
         fpsFrameCount = 0;
         fpsLastSampleTs = ts;
-        if (fpsValueDisplay) fpsValueDisplay.textContent = `${currentFps} FPS · ${avgMs}ms`;
+        if (fpsValueDisplay) fpsValueDisplay.textContent = `${currentFps} FPS`;
+        const fpsPillEl = document.getElementById('fpsStatusPill');
+        if (fpsPillEl) fpsPillEl.title = `Frame Rate: ${currentFps} FPS (${avgMs}ms) • Offline Service Worker Telemetry`;
 
         if (settings.fpsMode === 'auto' || settings.fpsMode === 'eco') {
             if (elapsed < 2200 && (avgMsNum > 26 && currentFps < 44)) {

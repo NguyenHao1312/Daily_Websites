@@ -756,6 +756,48 @@ export async function launchChromeSession(options = {}) {
       });
     }
 
+    async function drag(selector, dx, dy, steps = 8) {
+      const { x, y } = await getCenterForSelector(selector);
+      await pageSend('Input.dispatchMouseEvent', {
+        type: 'mouseMoved',
+        x,
+        y
+      });
+      await pageSend('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x,
+        y,
+        button: 'left',
+        clickCount: 1
+      });
+      const count = Math.max(1, steps);
+      for (let i = 1; i <= count; i += 1) {
+        await pageSend('Input.dispatchMouseEvent', {
+          type: 'mouseMoved',
+          x: x + (dx * i) / count,
+          y: y + (dy * i) / count,
+          button: 'left',
+          buttons: 1
+        });
+      }
+      await pageSend('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: x + dx,
+        y: y + dy,
+        button: 'left',
+        clickCount: 1
+      });
+    }
+
+    async function dblclick(selector) {
+      const { x, y } = await getCenterForSelector(selector);
+      await pageSend('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      await pageSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+      await pageSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+      await pageSend('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 2 });
+      await pageSend('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 2 });
+    }
+
     async function tap(x, y) {
       await pageSend('Input.dispatchTouchEvent', {
         type: 'touchStart',
@@ -1010,6 +1052,8 @@ export async function launchChromeSession(options = {}) {
       setViewport,
       evaluate,
       click,
+      drag,
+      dblclick,
       tap,
       tapSelector,
       type,

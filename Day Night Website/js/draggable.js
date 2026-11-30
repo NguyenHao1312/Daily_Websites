@@ -19,7 +19,9 @@
         let activePointerId = null;
 
         function applyTransform(x, y) {
-            el.style.transform = (x === 0 && y === 0) ? '' : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+            const moved = x !== 0 || y !== 0;
+            el.style.transform = moved ? `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)` : '';
+            el.classList.toggle('has-drag-offset', moved);
         }
 
         function computeBounds() {
@@ -42,8 +44,10 @@
             startClientY = e.clientY;
             baseX = offsetX;
             baseY = offsetY;
+            el.style.animation = 'none';
             computeBounds();
             isDragging = true;
+            el.classList.add('is-dragging');
             el.style.willChange = 'transform';
             document.body.style.userSelect = 'none';
         });
@@ -72,6 +76,7 @@
                 rafId = 0;
             }
             applyTransform(offsetX, offsetY);
+            el.classList.remove('is-dragging');
             el.style.willChange = 'auto';
             document.body.style.userSelect = '';
         }

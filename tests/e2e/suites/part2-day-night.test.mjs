@@ -786,14 +786,89 @@ describe('Part 2 — Day Night Cycle E2E', () => {
         return !anims.some((a) => a.playState === 'running');
       }, 2000);
 
-      // 3. Exhaustive Mobile Portrait & Landscape (plus Tablet & Desktop) Overflow + Bounds + Non-Overlap Matrix
-      const allViewports = ['desktop', 'tablet', 'phoneCompact', 'phonePortrait', 'phoneLandscapeCompact', 'phoneLandscape'];
+      // 3. Exhaustive Mobile Portrait & Landscape (plus Tablet & Desktop/DesktopCompact) Overflow + Menu Containment + Non-Overlap Matrix
+      async function assertTopMenusClean(label) {
+        const audit = await page.evaluate(() => {
+          const isVisible = (el) => {
+            if (!el) return false;
+            const st = getComputedStyle(el);
+            if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0.05) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+          };
+          const issues = [];
+          const menu = document.getElementById('topBtnGroup');
+          const menuItems = ['#fpsStatusPill', '#motionToggleBtn', '#focusBtn', '#todoBtn', '#settingsBtn']
+            .map((s) => [s, document.querySelector(s)])
+            .filter(([, el]) => isVisible(el));
+          if (isVisible(menu)) {
+            const mr = menu.getBoundingClientRect();
+            for (const [sel, el] of menuItems) {
+              const r = el.getBoundingClientRect();
+              if (r.left < mr.left - 0.5 || r.right > mr.right + 0.5 || r.top < mr.top - 0.5 || r.bottom > mr.bottom + 0.5) {
+                issues.push(`${sel} outside #topBtnGroup: item=${JSON.stringify(r)} menu=${JSON.stringify(mr)}`);
+              }
+            }
+            for (let i = 0; i < menuItems.length; i += 1) {
+              for (let j = i + 1; j < menuItems.length; j += 1) {
+                const a = menuItems[i][1].getBoundingClientRect();
+                const b = menuItems[j][1].getBoundingClientRect();
+                const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                if (ox > 0.5 && oy > 0.5) {
+                  issues.push(`${menuItems[i][0]} overlaps ${menuItems[j][0]} by ${ox.toFixed(1)}x${oy.toFixed(1)}px`);
+                }
+              }
+            }
+          }
+          const leftBox = document.querySelector('.hud-top-left');
+          const leftItems = ['#exhibitionHubLink', '#weatherWidget']
+            .map((s) => [s, document.querySelector(s)])
+            .filter(([, el]) => isVisible(el));
+          if (isVisible(leftBox)) {
+            const lr = leftBox.getBoundingClientRect();
+            for (const [sel, el] of leftItems) {
+              const r = el.getBoundingClientRect();
+              if (r.left < lr.left - 0.5 || r.right > lr.right + 0.5 || r.top < lr.top - 0.5 || r.bottom > lr.bottom + 0.5) {
+                issues.push(`${sel} outside .hud-top-left`);
+              }
+            }
+            if (leftItems.length === 2) {
+              const a = leftItems[0][1].getBoundingClientRect();
+              const b = leftItems[1][1].getBoundingClientRect();
+              const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (ox > 0.5 && oy > 0.5) {
+                issues.push(`${leftItems[0][0]} overlaps ${leftItems[1][0]} by ${ox.toFixed(1)}x${oy.toFixed(1)}px`);
+              }
+            }
+          }
+          const brand = document.getElementById('brandHeader');
+          if (isVisible(brand)) {
+            const br = brand.getBoundingClientRect();
+            for (const [sel, el] of [['.hud-top-left', leftBox], ['#topBtnGroup', menu]]) {
+              if (!isVisible(el)) continue;
+              const r = el.getBoundingClientRect();
+              const ox = Math.min(br.right, r.right) - Math.max(br.left, r.left);
+              const oy = Math.min(br.bottom, r.bottom) - Math.max(br.top, r.top);
+              if (ox > 0.5 && oy > 0.5) {
+                issues.push(`#brandHeader overlaps ${sel} by ${ox.toFixed(1)}x${oy.toFixed(1)}px`);
+              }
+            }
+          }
+          return issues;
+        });
+        assert.deepEqual(audit, [], `${label} top menu bar issues: ${audit.join('; ')}`);
+      }
+
+      const allViewports = ['desktop', 'desktopCompact', 'tablet', 'phoneCompact', 'phonePortrait', 'phoneLandscapeCompact', 'phoneLandscape'];
       for (const vp of allViewports) {
         await page.setViewport(vp);
         await new Promise((r) => setTimeout(r, 180));
 
         // Expanded state
         await assertNoHorizontalOverflow(page, `R4 expanded ${vp}`);
+        await assertTopMenusClean(`R4 expanded ${vp}`);
         const guardExpanded = await page.evaluate(() => window.__dayNightLayoutGuard.checkLayout());
         assert.equal(guardExpanded.ok, true, `R4 expanded ${vp} LayoutGuard failed: ${JSON.stringify(guardExpanded)}`);
         await assertStrictlyInViewport(page, '#clockPanel', `R4 ${vp} expanded #clockPanel`);
@@ -804,11 +879,45 @@ describe('Part 2 — Day Night Cycle E2E', () => {
         await assertElementsDoNotOverlap(page, '#clockPanel', '#lofiWidget', `R4 ${vp} expanded clock vs lofi`);
         await assertElementsDoNotOverlap(page, '#pomodoroWidget', '#lofiWidget', `R4 ${vp} expanded pomo vs lofi`);
 
+        if (vp === 'desktop') {
+          const dragBefore = await page.evaluate(() => ({
+            pomo: document.getElementById('pomodoroWidget').getBoundingClientRect().toJSON(),
+            lofi: document.getElementById('lofiWidget').getBoundingClientRect().toJSON()
+          }));
+          await page.drag('#pomoHeader .drag-title-wrap', 140, -120);
+          await page.drag('#lofiHeader .drag-title-wrap', -140, -120);
+          await new Promise((r) => setTimeout(r, 100));
+          const dragAfter = await page.evaluate(() => ({
+            pomo: document.getElementById('pomodoroWidget').getBoundingClientRect().toJSON(),
+            lofi: document.getElementById('lofiWidget').getBoundingClientRect().toJSON(),
+            pomoTransform: document.getElementById('pomodoroWidget').style.transform,
+            lofiTransform: document.getElementById('lofiWidget').style.transform
+          }));
+          assert.ok(
+            dragAfter.pomo.left - dragBefore.pomo.left >= 80 && dragBefore.pomo.top - dragAfter.pomo.top >= 80,
+            `#pomodoroWidget failed to drag freely: before=${JSON.stringify(dragBefore.pomo)} after=${JSON.stringify(dragAfter.pomo)} transform=${dragAfter.pomoTransform}`
+          );
+          assert.ok(
+            dragBefore.lofi.left - dragAfter.lofi.left >= 80 && dragBefore.lofi.top - dragAfter.lofi.top >= 80,
+            `#lofiWidget failed to drag freely: before=${JSON.stringify(dragBefore.lofi)} after=${JSON.stringify(dragAfter.lofi)} transform=${dragAfter.lofiTransform}`
+          );
+          await page.dblclick('#pomoHeader .drag-title-wrap');
+          await page.dblclick('#lofiHeader .drag-title-wrap');
+          await new Promise((r) => setTimeout(r, 80));
+          const dragReset = await page.evaluate(() => ({
+            pomo: document.getElementById('pomodoroWidget').getBoundingClientRect().toJSON(),
+            lofi: document.getElementById('lofiWidget').getBoundingClientRect().toJSON()
+          }));
+          assert.ok(Math.abs(dragReset.pomo.left - dragBefore.pomo.left) <= 1, 'Double-click should reset Pomodoro dock');
+          assert.ok(Math.abs(dragReset.lofi.left - dragBefore.lofi.left) <= 1, 'Double-click should reset Lofi dock');
+        }
+
         // Minimized state
         await page.click('#pomoMinimize');
         await page.click('#lofiMinimizeBtn');
         await new Promise((r) => setTimeout(r, 120));
         await assertNoHorizontalOverflow(page, `R4 minimized ${vp}`);
+        await assertTopMenusClean(`R4 minimized ${vp}`);
         const guardMin = await page.evaluate(() => window.__dayNightLayoutGuard.checkLayout());
         assert.equal(guardMin.ok, true, `R4 minimized ${vp} LayoutGuard failed: ${JSON.stringify(guardMin)}`);
         await assertStrictlyInViewport(page, '#pomodoroWidget', `R4 ${vp} min #pomodoroWidget`);
@@ -824,7 +933,7 @@ describe('Part 2 — Day Night Cycle E2E', () => {
         await new Promise((r) => setTimeout(r, 100));
 
         // Open Settings & To-Do drawers and verify zero horizontal overflow + strict viewport bounds on portrait & landscape
-        if (vp !== 'desktop') {
+        if (vp !== 'desktop' && vp !== 'desktopCompact') {
           await page.click('#settingsBtn');
           await page.waitFor(() => {
             const d = document.getElementById('settingsDrawer');
@@ -885,6 +994,7 @@ describe('Part 2 — Day Night Cycle E2E', () => {
           }, lang);
           await new Promise((r) => setTimeout(r, 120));
           await assertNoHorizontalOverflow(page, `R4 ${vp} lang=${lang}`);
+          await assertTopMenusClean(`R4 ${vp} lang=${lang}`);
           const guardLang = await page.evaluate(() => window.__dayNightLayoutGuard.checkLayout());
           assert.equal(guardLang.ok, true, `R4 ${vp} lang=${lang} LayoutGuard failed: ${JSON.stringify(guardLang)}`);
         }

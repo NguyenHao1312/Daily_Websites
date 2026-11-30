@@ -8,12 +8,12 @@
    ══════════════════════════════════════════ */
 .top-btn-group {
     display: inline-flex;
-    gap: 6px;
+    gap: 5px;
     align-items: center;
     justify-content: flex-end;
     justify-self: end;
     flex-wrap: nowrap;
-    min-width: 0;
+    width: fit-content;
     max-width: 100%;
     padding: 4px 6px;
     background: var(--glass-bg);
@@ -30,8 +30,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-width: 0;
-    flex-shrink: 0;
+    flex: 0 0 auto;
 }
 
 .menu-sep {
@@ -355,6 +354,14 @@ body.focus-mode .exit-focus-banner {
 
 .pomodoro-widget:hover,
 .lofi-widget:hover { border-color: var(--glass-border-strong); }
+.pomodoro-widget.has-drag-offset,
+.lofi-widget.has-drag-offset { z-index: 30; }
+.pomodoro-widget.is-dragging,
+.lofi-widget.is-dragging {
+    z-index: 35;
+    border-color: rgba(125, 211, 252, 0.62);
+    box-shadow: var(--glass-inset-light), 0 24px 52px -10px rgba(0, 0, 0, 0.68);
+}
 .lofi-widget.playing {
     border-color: rgba(56, 189, 248, 0.45);
     box-shadow: var(--glass-inset-light), 0 18px 42px -10px rgba(14, 165, 233, 0.25);
@@ -374,6 +381,11 @@ body.focus-mode .exit-focus-banner {
 .drag-handle {
     touch-action: none;
     user-select: none;
+    cursor: grab;
+}
+.pomodoro-widget.is-dragging .drag-handle,
+.lofi-widget.is-dragging .drag-handle {
+    cursor: grabbing;
 }
 
 .drag-title-wrap {
@@ -1419,20 +1431,34 @@ html[data-motion="paused"] .eq-bar { animation: none !important; transform: scal
     .drag-grip { display: none; }
 }
 
+@media (max-width: 960px) {
+    .top-btn-group {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        row-gap: 4px;
+    }
+}
+
 @media (max-width: 720px) {
     .top-btn-group {
         width: 100%;
-        justify-content: space-between;
-        gap: 3px;
-        padding: 3px 5px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        row-gap: 4px;
+        padding: 4px 5px;
     }
-    .menu-compartment { gap: 3px; flex-shrink: 1; }
-    .menu-sep { height: 15px; }
+    .menu-compartment {
+        gap: 4px;
+        flex: 0 0 auto;
+    }
+    .menu-sep { height: 14px; }
     .hud-ctrl-btn, .fps-status-pill {
-        padding: 3px 6px;
-        font-size: 0.6rem;
-        gap: 3px;
-        min-block-size: 30px;
+        flex: 0 0 auto;
+        padding: 3px 7px;
+        font-size: 0.62rem;
+        gap: 4px;
+        min-block-size: 28px;
     }
     .hud-btn-icon { width: 11px; height: 11px; }
     .fps-sep, #netStatusText { display: none; }
@@ -1604,15 +1630,20 @@ html[data-motion="paused"] .eq-bar { animation: none !important; transform: scal
 
 @media (orientation: landscape) and (max-height: 540px), (max-height: 500px) {
     .top-btn-group {
+        flex-wrap: nowrap;
+        justify-content: flex-end;
         gap: 4px;
-        padding: 2px 5px;
+        padding: 3px 5px;
     }
-    .menu-compartment { gap: 3px; }
+    .menu-compartment { gap: 3px; flex: 0 0 auto; }
     .menu-sep { height: 14px; }
     .hud-ctrl-btn, .fps-status-pill {
+        flex: 0 0 auto;
         padding: 3px 6px;
         font-size: 0.6rem;
         gap: 3px;
+        min-block-size: 26px;
+    }
         min-block-size: 26px;
     }
     .hud-btn-icon { width: 11px; height: 11px; }

@@ -42,6 +42,13 @@ export const VIEWPORTS = Object.freeze({
     mobile: false,
     hasTouch: false
   }),
+  desktopCompact: Object.freeze({
+    width: 1280,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false,
+    hasTouch: false
+  }),
   tablet: Object.freeze({
     width: 820,
     height: 1180,
