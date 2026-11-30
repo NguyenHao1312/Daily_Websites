@@ -2443,6 +2443,8 @@ function init() {
     renderStaticFrame();
     setMotionPaused(motionPaused, false);
     requestAnimationFrame(() => ResponsiveLayoutGuard.autoRemediate());
+    document.fonts?.ready?.then(() => ResponsiveLayoutGuard.autoRemediate()).catch(() => {});
+    setTimeout(() => ResponsiveLayoutGuard.autoRemediate(), 380);
 
     const host = window.location.hostname.toLowerCase();
     const isStandaloneNetlify = /\.netlify\.app$/i.test(host) && host !== 'museum-frontend-1305.netlify.app';
@@ -2485,6 +2487,7 @@ function init() {
     };
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
+    window.visualViewport?.addEventListener('resize', () => ResponsiveLayoutGuard.autoRemediate());
 
     fetchWeather(weatherLat, weatherLon);
     setInterval(() => {
@@ -2493,6 +2496,7 @@ function init() {
 
     // One-time cleanup of any injected Netlify badge without heavy ongoing observer
     window.addEventListener('load', () => {
+        ResponsiveLayoutGuard.autoRemediate();
         document.querySelectorAll('#netlify-drawer, #netlify-drawer-iframe, netlify-drawer, .netlify-badge, [data-netlify-drawer]').forEach(el => el.remove());
     });
 }

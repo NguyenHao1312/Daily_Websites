@@ -576,6 +576,8 @@ html[data-motion="paused"] .shooting-star {
 }
 
 .hud-top-bar {
+    position: relative;
+    z-index: 4;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
@@ -613,6 +615,8 @@ html[data-embedded="true"] .hud-divider {
 }
 
 .hud-poem-row {
+    position: relative;
+    z-index: 3;
     display: flex;
     justify-content: center;
     min-width: 0;
@@ -749,8 +753,11 @@ html[data-embedded="true"] .museum-return-link {
 
 /* Center Clock Stage */
 .hud-center-stage {
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
+    place-items: safe center center;
     min-height: 0;
     min-width: 0;
     max-width: 100%;
@@ -967,6 +974,8 @@ html[data-embedded="true"] .museum-return-link {
 }
 
 .hud-bottom-dock {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -1077,6 +1086,39 @@ html[data-embedded="true"] .museum-return-link {
     html:not([data-motion="paused"]) .clock-panel { animation: hudEnter 280ms var(--ease-spring) 40ms backwards; }
     html:not([data-motion="paused"]) .pomodoro-widget { animation: hudEnter 280ms var(--ease-spring) 50ms backwards; }
     html:not([data-motion="paused"]) .lofi-widget { animation: hudEnter 280ms var(--ease-spring) 60ms backwards; }
+}
+
+/* Desktop & High-DPI Scaled PC Shared Stage (Stops bottom dock from pushing Clock over Poetry bar) */
+@media (min-width: 960px) and (min-height: 541px) {
+    .hud-frame {
+        grid-template-rows: auto auto minmax(0, 1fr);
+    }
+    .hud-center-stage {
+        grid-row: 3;
+        grid-column: 1;
+        align-self: center;
+    }
+    .hud-bottom-dock {
+        grid-row: 3;
+        grid-column: 1;
+        align-self: end;
+    }
+}
+@media (min-width: 1181px) and (min-height: 541px) {
+    .clock-panel {
+        width: min(520px, calc(100% - 564px));
+    }
+}
+@media (min-width: 960px) and (max-width: 1180px) and (min-height: 541px) {
+    .hud-bottom-dock .pomodoro-widget:not(.minimized) {
+        width: 212px;
+    }
+    .hud-bottom-dock .lofi-widget:not(.minimized) {
+        width: 240px;
+    }
+    .clock-panel {
+        width: min(460px, calc(100% - 504px));
+    }
 }
 
 /* ══════════════════════════════════════════
@@ -1388,6 +1430,17 @@ html[data-density="ultra-compact"] .lofi-mood-quote {
 }
 html[data-density="ultra-compact"] .clock-panel {
     padding: 6px 8px;
+}
+html[data-density="ultra-compact"] .clock-date {
+    margin-bottom: 6px;
+}
+html[data-density="ultra-compact"] .clock-bottom-bar {
+    padding-top: 6px;
+}
+html[data-density="ultra-compact"] .phase-cycle-strip {
+    margin-top: 6px;
+    padding-top: 6px;
+    gap: 4px;
 }
 html[data-density="ultra-compact"] .clock-time {
     font-size: clamp(1.2rem, 8.5cqi, 1.85rem);

@@ -1,75 +1,58 @@
-# 🌤️ ClockTime33 — Day Night Cycle Dashboard
+# ClockTime33 — Day Night Cycle Dashboard (v4.4)
 
-> An aesthetic ambient dashboard featuring dynamic 24-hour day/night cycles, photorealistic lunar visualization, 4-season climate particle simulations, Pomodoro focus timer, Lofi radio with animated rhythm equalizer, 50 luminary poems, and full multilingual support.
+> An aesthetic, 100% static 60–120FPS ambient dashboard featuring dynamic 7-phase day/night sky cycles, seamless layered alpine mountain vistas, seasonal meadow/snowfield scenery (`js/landscape.js`), a tranquil left-side waterfall gorge, smooth motion-driven firefly background illumination, realistic Canvas shooting stars, Pomodoro timer, Lofi Radio visualizer, To-Do drawer, and EN/VI/TH localization.
 
-[![Netlify Deploy](https://img.shields.io/badge/Hosted_on-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://clock-time-33.netlify.app/)
-[![QA Test Suite](https://img.shields.io/badge/QA_Tests-24%2F24_PASS-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white)](./test_daynight.py)
+[![Netlify Deploy](https://img.shields.io/badge/Hosted_on-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://clock-time-1305.netlify.app/)
+[![Museum Hub](https://img.shields.io/badge/AUG_Museum-Exhibit_01-C99C5B?style=for-the-badge)](https://museum-frontend-1305.netlify.app/Day%20Night%20Website/index.html)
+[![Design System](https://img.shields.io/badge/Spec-DESIGN__SYSTEM.md-2B5B84?style=for-the-badge)](./DESIGN_SYSTEM.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](../LICENSE)
 
 ---
 
-## 🔗 Live Production Demo
-- **URL:** [https://clock-time-33.netlify.app/](https://clock-time-33.netlify.app/)
-- **Hosting Partner:** **Netlify**
+## Live Production URLs
+- **Standalone ClockTime33:** https://clock-time-1305.netlify.app/
+- **AUG Museum Exhibit 01:** https://museum-frontend-1305.netlify.app/Day%20Night%20Website/index.html
 
 ---
 
-## ✨ Features
+## Key Features (v4.4)
 
-- 🌓 **Dynamic Day / Night Cycles:**
-  - Smooth background gradient transitions corresponding to local time: Dawn, Day, Noon, Sunset, Night, and Midnight.
-  - Photorealistic SVG moon with surface crater topology and atmospheric soft halo.
-- 🕒 **Adaptive Clock Card (Desktop Bottom / Mobile Centered):**
-  - **Desktop / PC:** Positioned gracefully near the bottom (`bottom: 26px`), keeping the upper sky and mountain vistas wide open.
-  - **Mobile & Tablet Portrait:** Elevated to the **vertical center** (`top: 48% / 50%`, `transform: translate(-50%, -50%)`), acting as the primary hero focal point.
-  - Neon cyan LED display with 12H/24H formats and worldwide regional timezone selector.
-  - Responsive `fitClockTime()` auto-scaler with dynamic padding measurement preventing typography frame overflow.
-- 🍅 **Pomodoro Timer Widget:**
-  - Work & Break interval steppers with quick controls.
-  - Collapsible Minimized Mode with ultra-compact `130px` readout and hidden redundant labels.
-  - Zero-lag 60–120fps draggable anywhere on the screen with touch Double-Tap / mouse Double-Click reset.
-- 🎵 **Lofi Radio Widget:**
-  - Multiple curated chill streams (Chillhop, Morning Coffee, Midnight Lofi, Rainy Days, Study Focus).
-  - 18-bar dynamic rhythm spectrum equalizer in minimized mode (`138px` footprint).
-  - Flex child protection (`min-width: 0`) and track name ellipsis truncation.
-- 📜 **Top Poem Banner:**
-  - 50 timeless literary masterpieces from world-renowned thinkers and poets.
-  - Subtle fade-in every 5 minutes (visible for 30s or dismiss on tap).
-- 🌐 **Multilingual Interface (i18n):**
-  - Instant reactive DOM language switching for **English (EN)**, **Tiếng Việt (VI)**, and **ไทย (TH)**.
-- 📱 **Deep Mobile & Tablet UX & Landscape Support:**
-  - **Portrait Layout:** Centered clock hero with Pomodoro (`min(136px)`) and Lofi Radio (`min(144px)`) docked at bottom corners with safe-area insets.
-  - **Landscape Layout:** Mathematically calibrated 3-column layout (22vw / 40vw / 24vw) guaranteeing 0px horizontal collision between clock and companion widgets.
-  - Complete safe area insets (`env(safe-area-inset-*)`) support via `viewport-fit=cover`.
-- ⚡ **Full-Stack REST Backend:**
-  - Python FastAPI + SQLAlchemy + SQLite with automated database schema migration.
-  - Production-ready SQL Server (SSMS 22) T-SQL migration script.
-  - Full XSS input sanitization.
+- **7-Phase Dynamic Sky & Photorealistic Celestial Bodies:**
+  - Smooth real-time sky interpolation across `Dawn -> Day -> Noon -> Afternoon -> Dusk -> Night -> Late Night` + `Auto` mode & `Cycle 7 Phases`.
+  - Multi-stop radial Sun glow with SVG turbulence granulation and realistic SVG Moon with lunar maria, terminator shading, and crater rims.
+- **Seamless Alpine Mountains & Realistic Landscape (`js/landscape.js`):**
+  - 5-layer alpine mountain silhouettes with 3-stop atmospheric gradients, sunlit `.ridge-lit` / shaded `.ridge-shadow` slopes, snow caps, and double-feathered `.horizon-glow` & `.valley-mist` (`0%` and `100%` transparent edges + `#starsCanvas` vertical fade mask) for zero mid-mountain seams.
+  - **Seasonal Field Transformation:** Lush green meadows (`Spring`, `Summer`, `Autumn`) and sculpted wind-swept snowfields with holly/winterberry tufts (`Winter`).
+  - **Tranquil Left-Side Waterfall Gorge & Flora:** Multi-tier terraced basalt gorge anchored near bottom-left (`1:1` CSS-to-backing resolution via `getBoundingClientRect()`), sparse slow-flowing filaments/ripples, pine/deciduous trees, and 5 botanical wildflower species.
+  - **Smooth Firefly Terrain Lighting & Canvas Meteors:** Offscreen-cached fireflies cast warm motion-driven illumination across mountain slopes and meadows without blocky mosaic artifacts (`smoothLighting: true`), while Canvas meteors (`spawnMeteor`) render curved multi-layer plasma trails, terminal flares, and ablation sparks.
+- **Translucent Glass HUD & Companion Widgets:**
+  - Segmented glass top menus (`.menu-compartment` separated by `.menu-sep` hairlines), Focus Mode (hides `.hud-top-left` cleanly), Poetry Ribbon (`18` poems in `POEMS_50`), To-Do drawer (`#todoPanel`), Settings drawer (`#settingsDrawer`), and `Alt+F/T/S/M/P/L` shortcuts.
+  - GPU `translate3d` draggable **Pomodoro Timer** (`05:00` default, presets, steppers with centered SVGs, session badge) and **LOFI Radio** (`IDLE`/`MP3`/`SYNTH` status, 7 local MP3 tracks + WebAudio synth fallback, 18-bar visualizer).
+- **High-DPI PC & Mobile Portrait / Landscape Synchronization:**
+  - Desktop shared-stage HUD grid (`@media (min-width: 960px) and (min-height: 541px)`) keeps `#clockPanel` safely centered without covering `#topPoemBar` on `125%–175%` scaled PC displays.
+  - Tested across `320×568`, `375×667`, `390×844` (portrait), `568×320`, `667×375`, `844×390` (mobile landscape), tablets, and High-DPI desktops (`1024×580`–`1440×900`), reinforced by `ResponsiveLayoutGuard` (`document.fonts.ready` + `visualViewport` resize listeners).
+- **Offline PWA Support:** Cached via `sw.js` (`clocktime33-offline-v4.4`) and multilingual UI (**EN**, **VI**, **TH**).
 
 ---
 
-## 🚀 Deployment
+## Architecture & Design Rules
 
-The static frontend is configured for deployment on **Netlify** via [`netlify.toml`](./netlify.toml):
-```toml
-[build]
-  publish = "."
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options = "DENY"
-    X-XSS-Protection = "1; mode=block"
-    X-Content-Type-Options = "nosniff"
-```
+- [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) — CSS tokens, Figma MCP integration rules, compositor `backdrop-filter` guidelines, and icon-axis alignment standards.
+- Static deployment configured in [`netlify.toml`](./netlify.toml) (`publish = "."`, explicit `ignore = 'git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- .'` for spaced directory monorepo CI, strict CSP, and `X-Frame-Options = "SAMEORIGIN"` for Museum iframe embedding).
 
 ---
 
-## 🧪 Testing & Verification
+## Testing & Verification
 
-Run the full automated QA verification suite (24 tests covering database migrations, API endpoints, DOM structure, CSS tokens, landscape layout, and drag performance):
+Run from the repository root (`Daily_Websites/`):
 
 ```bash
-python test_daynight.py
+# Backend security, Netlify TOML & Service Worker checks (26 tests)
+npm run test:backend
+
+# Day Night E2E suite: F5-F10, R3-R6 (6 tests)
+node --test tests/e2e/suites/part2-day-night.test.mjs
+
+# Cross-site FPS, JS heap & 5-viewport responsive check (2 tests)
+node --test tests/e2e/suites/part5-perf-responsive.test.mjs
 ```
-*(All 24 test cases pass with 100% success rate)*

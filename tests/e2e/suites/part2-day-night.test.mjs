@@ -1410,6 +1410,28 @@ describe('Part 2 — Day Night Cycle E2E', () => {
         await new Promise((r) => setTimeout(r, 100));
       }
 
+      // 3.5 Verify High-DPI / Scaled PC viewports keep #topPoemBar clear above #clockPanel with zero HUD overlaps
+      const scaledPcMatrix = [
+        { name: 'pc150Dpi', width: 1280, height: 580, deviceScaleFactor: 1.5, mobile: false, hasTouch: false },
+        { name: 'pc175Dpi', width: 1024, height: 580, deviceScaleFactor: 1.75, mobile: false, hasTouch: false },
+        { name: 'pcLaptopScaled', width: 1366, height: 620, deviceScaleFactor: 1.25, mobile: false, hasTouch: false }
+      ];
+      for (const vp of scaledPcMatrix) {
+        await page.setViewport(vp);
+        await new Promise((r) => setTimeout(r, 150));
+
+        await assertNoHorizontalOverflow(page, `R6 ${vp.name}`);
+        await assertStrictlyInViewport(page, '#topPoemBar', `R6 ${vp.name} #topPoemBar`);
+        await assertStrictlyInViewport(page, '#clockPanel', `R6 ${vp.name} #clockPanel`);
+        await assertStrictlyInViewport(page, '#pomodoroWidget', `R6 ${vp.name} #pomodoroWidget`);
+        await assertStrictlyInViewport(page, '#lofiWidget', `R6 ${vp.name} #lofiWidget`);
+        await assertStrictlyInViewport(page, '#topBtnGroup', `R6 ${vp.name} #topBtnGroup`);
+        await assertElementsDoNotOverlap(page, '#topPoemBar', '#clockPanel', `R6 ${vp.name} poem vs clock`);
+        await assertElementsDoNotOverlap(page, '#clockPanel', '#pomodoroWidget', `R6 ${vp.name} clock vs pomo`);
+        await assertElementsDoNotOverlap(page, '#clockPanel', '#lofiWidget', `R6 ${vp.name} clock vs lofi`);
+        await assertElementsDoNotOverlap(page, '#pomodoroWidget', '#lofiWidget', `R6 ${vp.name} pomo vs lofi`);
+      }
+
       // 4. Verify Focus Mode hides .hud-top-left container completely (no empty glass pill left behind)
       await page.setViewport('desktop');
       await new Promise((r) => setTimeout(r, 120));
