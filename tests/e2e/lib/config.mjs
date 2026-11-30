@@ -69,6 +69,13 @@ export const VIEWPORTS = Object.freeze({
     deviceScaleFactor: 3,
     mobile: true,
     hasTouch: true
+  }),
+  phoneLandscapeCompact: Object.freeze({
+    width: 667,
+    height: 375,
+    deviceScaleFactor: 2,
+    mobile: true,
+    hasTouch: true
   })
 });
 

@@ -17,6 +17,8 @@
     const ambientTagEl = document.getElementById('lofiAmbientTag');
     const moodQuoteEl = document.getElementById('lofiMoodQuote');
     const equalizerEl = document.getElementById('lofiEqualizer');
+    const signalBadge = document.getElementById('lofiSignalBadge');
+    const muteBtn = document.getElementById('lofiMuteBtn');
 
     const minimizeBtn = document.getElementById('lofiMinimizeBtn');
     const fullBody = document.getElementById('lofiFullBody');
@@ -41,6 +43,7 @@
     let synthNodes = [];
     let synthMasterGain = null;
     let usingOfflineSynth = false;
+    let lastNonZeroVol = 65;
 
     const fullBars = fullVisualizerEl ? [...fullVisualizerEl.querySelectorAll('.rhythm-bar')] : [];
     const miniBars = miniVisualizerEl ? [...miniVisualizerEl.querySelectorAll('.rhythm-bar')] : [];
@@ -115,12 +118,22 @@
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
+    function updateSignalBadge() {
+        if (!signalBadge) return;
+        if (!isPlaying) {
+            signalBadge.textContent = 'IDLE';
+        } else {
+            signalBadge.textContent = usingOfflineSynth ? 'SYNTH' : 'MP3';
+        }
+    }
+
     function setPlayingState(playing) {
         isPlaying = playing;
         widget?.classList.toggle('playing', playing);
         equalizerEl?.classList.toggle('playing', playing);
         if (playLabel) playLabel.textContent = playing ? 'Pause' : 'Play';
         syncButtonIcon(miniPlayBtn, !playing);
+        updateSignalBadge();
 
         if (playing && !isMotionPaused() && !document.hidden) {
             startSpectrumAnimation();
@@ -169,8 +182,14 @@
 
     function applyVolume(valNum) {
         const clamped = Math.max(0, Math.min(100, valNum));
+        if (clamped > 0) lastNonZeroVol = clamped;
         audio.volume = clamped / 100;
         if (volPercent) volPercent.textContent = String(clamped);
+        if (muteBtn) {
+            const muted = clamped === 0;
+            muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+            muteBtn.textContent = muted ? 'MUTE' : 'VOL';
+        }
         if (usingOfflineSynth && synthMasterGain && synthCtx) {
             synthMasterGain.gain.setTargetAtTime((clamped / 100) * 0.18, synthCtx.currentTime, 0.03);
         }
@@ -287,6 +306,7 @@
         }
         if (isPlaying && !isMotionPaused() && !document.hidden) startSpectrumAnimation();
         else stopSpectrumAnimation();
+        requestAnimationFrame(() => window.__dayNightLayoutGuard?.autoRemediate());
     }
 
     minimizeBtn?.addEventListener('click', toggleMinimize);
@@ -294,6 +314,15 @@
     miniPlayBtn?.addEventListener('click', () => (isPlaying ? pause() : play()));
     prevBtn?.addEventListener('click', prevTrack);
     nextBtn?.addEventListener('click', nextTrack);
+
+    muteBtn?.addEventListener('click', () => {
+        if (!volumeSlider) return;
+        const cur = parseInt(volumeSlider.value, 10) || 0;
+        const nextVol = cur > 0 ? 0 : (lastNonZeroVol > 0 ? lastNonZeroVol : 65);
+        volumeSlider.value = String(nextVol);
+        applyVolume(nextVol);
+        savePrefs();
+    });
 
     channelSelect.addEventListener('change', () => loadTrack(channelSelect.value, isPlaying));
     miniSelect?.addEventListener('change', () => {

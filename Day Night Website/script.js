@@ -34,7 +34,8 @@ const DEFAULTS = {
     theme: 'night',
     seasonOverride: 'auto',
     language: 'en',
-    fpsMode: 'auto'
+    fpsMode: 'auto',
+    glassMode: 'vibrant'
 };
 let settings = { ...DEFAULTS };
 let motionPaused = false;
@@ -1132,7 +1133,25 @@ const I18N = {
         lblSeasonTitle: 'Seasonal Atmosphere',
         lblSeasonDesc: 'Auto follows months (3–5 Spring, 6–8 Summer, 9–11 Autumn, 12–2 Winter).',
         cycleBtnIdle: 'Cycle 7 Phases',
-        cycleBtnActive: 'Cycling 7 Phases…'
+        cycleBtnActive: 'Cycling 7 Phases…',
+        lblGlassModeTitle: 'Frosted Glass Intensity',
+        lblGlassModeDesc: 'Adjust translucent blur saturation across HUD panels.',
+        lblGlassVibrant: 'Vibrant Glass',
+        lblGlassSubtle: 'Subtle Frost',
+        lblShortcutsTitle: 'Keyboard Shortcuts',
+        lblShortcutsDesc: 'Quick controls when using a physical keyboard.',
+        scFocus: 'Focus',
+        scTodo: 'To-Do',
+        scSettings: 'Settings',
+        scMotion: 'Motion',
+        scPomo: 'Pomodoro',
+        scLofi: 'Lofi',
+        settingsResetBtn: 'Reset',
+        toastWeatherRefreshed: 'Weather telemetry refreshed',
+        toastSettingsReset: 'Preferences restored to defaults',
+        toastFocusOn: 'Focus mode enabled · Press ESC to exit',
+        toastFocusOff: 'Returned to full space',
+        toastTodoCleared: 'Completed tasks cleared'
     },
     vi: {
         brandSubtitle: 'KHÔNG GIAN YÊN TĨNH CỦA BẠN',
@@ -1199,7 +1218,25 @@ const I18N = {
         lblSeasonTitle: 'Hiệu ứng bốn mùa',
         lblSeasonDesc: 'Tự động theo tháng (3–5 Xuân, 6–8 Hạ, 9–11 Thu, 12–2 Đông).',
         cycleBtnIdle: 'Chạy 7 pha',
-        cycleBtnActive: 'Đang chuyển 7 pha…'
+        cycleBtnActive: 'Đang chuyển 7 pha…',
+        lblGlassModeTitle: 'Độ mờ kính bão hoà',
+        lblGlassModeDesc: 'Điều chỉnh độ trong suốt & bão hoà màu trên các khối HUD.',
+        lblGlassVibrant: 'Kính bão hoà',
+        lblGlassSubtle: 'Mờ dịu nhẹ',
+        lblShortcutsTitle: 'Phím tắt nhanh',
+        lblShortcutsDesc: 'Thao tác nhanh khi dùng bàn phím vật lý.',
+        scFocus: 'Tập trung',
+        scTodo: 'Việc làm',
+        scSettings: 'Cài đặt',
+        scMotion: 'Chuyển động',
+        scPomo: 'Pomodoro',
+        scLofi: 'Đài Lofi',
+        settingsResetBtn: 'Đặt lại',
+        toastWeatherRefreshed: 'Đã cập nhật thời tiết mới nhất',
+        toastSettingsReset: 'Đã khôi phục cài đặt mặc định',
+        toastFocusOn: 'Đã bật chế độ tập trung · Nhấn ESC để thoát',
+        toastFocusOff: 'Đã thoát chế độ tập trung',
+        toastTodoCleared: 'Đã dọn sạch việc hoàn thành'
     },
     th: {
         brandSubtitle: 'พื้นที่เงียบสงบของคุณ',
@@ -1266,7 +1303,25 @@ const I18N = {
         lblSeasonTitle: 'บรรยากาศตามฤดูกาล',
         lblSeasonDesc: 'อิงตามเดือนอัตโนมัติ (3–5 ใบไม้ผลิ, 6–8 ฤดูร้อน, 9–11 ใบไม้ร่วง, 12–2 ฤดูหนาว)',
         cycleBtnIdle: 'วน 7 ช่วงเวลา',
-        cycleBtnActive: 'กำลังวน 7 ช่วงเวลา…'
+        cycleBtnActive: 'กำลังวน 7 ช่วงเวลา…',
+        lblGlassModeTitle: 'ความเข้มของกระจกฝ้า',
+        lblGlassModeDesc: 'ปรับความโปร่งใสและความอิ่มตัวของพื้นผิว HUD',
+        lblGlassVibrant: 'กระจกโปร่งใสชัด',
+        lblGlassSubtle: 'กระจกฝ้านุ่มนวล',
+        lblShortcutsTitle: 'คีย์ลัดแป้นพิมพ์',
+        lblShortcutsDesc: 'ควบคุมอย่างรวดเร็วเมื่อใช้คีย์บอร์ด',
+        scFocus: 'โฟกัส',
+        scTodo: 'สิ่งที่ต้องทำ',
+        scSettings: 'ตั้งค่า',
+        scMotion: 'แอนิเมชัน',
+        scPomo: 'โพโมโดโร',
+        scLofi: 'วิทยุโลไฟ',
+        settingsResetBtn: 'รีเซ็ต',
+        toastWeatherRefreshed: 'อัปเดตข้อมูลสภาพอากาศแล้ว',
+        toastSettingsReset: 'รีเซ็ตการตั้งค่าเป็นค่าเริ่มต้นแล้ว',
+        toastFocusOn: 'เปิดโหมดโฟกัสแล้ว · กด ESC เพื่อออก',
+        toastFocusOff: 'ออกจากโหมดโฟกัสแล้ว',
+        toastTodoCleared: 'ล้างงานที่เสร็จสิ้นแล้ว'
     }
 };
 
@@ -1388,6 +1443,9 @@ function applySettingsToUI() {
     document.querySelectorAll('input[name="tempUnit"]').forEach(r => { r.checked = r.value === settings.tempUnit; });
     document.querySelectorAll('input[name="fpsMode"]').forEach(r => { r.checked = r.value === (settings.fpsMode || 'auto'); });
     document.querySelectorAll('input[name="appLang"]').forEach(r => { r.checked = r.value === (settings.language || 'en'); });
+    const glassMode = settings.glassMode === 'subtle' ? 'subtle' : 'vibrant';
+    root.dataset.glass = glassMode;
+    document.querySelectorAll('input[name="glassMode"]').forEach(r => { r.checked = r.value === glassMode; });
 
     const setFireflies = document.getElementById('setFireflies');
     if (setFireflies) setFireflies.checked = settings.showFireflies;
@@ -1470,6 +1528,17 @@ function initSettingsListeners() {
                 lastRenderedSecond = '';
                 renderClockAndSky(1);
                 saveLocalSettings();
+                requestAnimationFrame(() => window.__dayNightLayoutGuard?.autoRemediate());
+            }
+        });
+    });
+
+    document.querySelectorAll('input[name="glassMode"]').forEach(r => {
+        r.addEventListener('change', () => {
+            if (r.checked) {
+                settings.glassMode = r.value === 'subtle' ? 'subtle' : 'vibrant';
+                root.dataset.glass = settings.glassMode;
+                saveLocalSettings();
             }
         });
     });
@@ -1487,6 +1556,10 @@ function initSettingsListeners() {
     const settingsOverlay = document.getElementById('settingsOverlay');
     const settingsDrawer = document.getElementById('settingsDrawer');
     const settingsClose = document.getElementById('settingsClose');
+    const settingsResetBtn = document.getElementById('settingsResetBtn');
+    const tzPillBtn = document.getElementById('tzPillBtn');
+    const tzSelectWrap = document.getElementById('tzSelectWrap');
+    const weatherWidget = document.getElementById('weatherWidget');
 
     const openSettings = () => {
         settingsDrawer?.classList.add('open');
@@ -1503,12 +1576,210 @@ function initSettingsListeners() {
     settingsOverlay?.addEventListener('click', closeSettings);
     settingsClose?.addEventListener('click', closeSettings);
 
+    tzPillBtn?.addEventListener('click', () => {
+        openSettings();
+        if (setTimezoneSelect) {
+            setTimezoneSelect.scrollIntoView({ behavior: 'auto', block: 'center' });
+            setTimezoneSelect.focus({ preventScroll: true });
+        }
+        if (tzSelectWrap) {
+            tzSelectWrap.classList.remove('pulse-highlight');
+            void tzSelectWrap.offsetWidth;
+            tzSelectWrap.classList.add('pulse-highlight');
+            setTimeout(() => tzSelectWrap.classList.remove('pulse-highlight'), 1200);
+        }
+    });
+
+    const refreshWeatherAction = () => {
+        if (weatherWidget) {
+            weatherWidget.classList.add('refreshing');
+            setTimeout(() => weatherWidget.classList.remove('refreshing'), 600);
+        }
+        fetchWeather(weatherLat, weatherLon);
+        const dict = I18N[settings.language || 'en'] || I18N.en;
+        window.showHudToast?.(dict.toastWeatherRefreshed || 'Weather telemetry refreshed');
+    };
+    weatherWidget?.addEventListener('click', refreshWeatherAction);
+    weatherWidget?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            refreshWeatherAction();
+        }
+    });
+
+    settingsResetBtn?.addEventListener('click', () => {
+        settings = { ...DEFAULTS };
+        autoCycleActive = false;
+        applySettingsToUI();
+        initStars();
+        initParts();
+        if (currentSeason) initSeasonParticles(currentSeason);
+        saveLocalSettings();
+        const dict = I18N[settings.language || 'en'] || I18N.en;
+        window.showHudToast?.(dict.toastSettingsReset || 'Preferences restored to defaults');
+    });
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && settingsDrawer?.classList.contains('open')) {
             closeSettings();
         }
     });
 }
+
+/* ══════════════════════════════════════════
+   TOAST, GLASS SHEEN, KEYBOARD SHORTCUTS & RESPONSIVE GUARD
+   ══════════════════════════════════════════ */
+let hudToastTimer = 0;
+window.showHudToast = (message) => {
+    const toast = document.getElementById('hudToast');
+    if (!toast || !message) return;
+    toast.textContent = message;
+    toast.classList.add('visible');
+    clearTimeout(hudToastTimer);
+    hudToastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+    }, 2200);
+};
+window.getAppToastText = (key, fallback) => {
+    const dict = I18N[settings.language || 'en'] || I18N.en;
+    return dict[key] || fallback;
+};
+
+function initInteractiveGlassSheen() {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    const targets = document.querySelectorAll('.clock-panel, .pomodoro-widget, .lofi-widget');
+    targets.forEach((panel) => {
+        let pending = false;
+        let lastX = 0;
+        let lastY = 0;
+        panel.addEventListener('pointermove', (e) => {
+            if (motionPaused) return;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            if (pending) return;
+            pending = true;
+            requestAnimationFrame(() => {
+                pending = false;
+                const r = panel.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                    panel.style.setProperty('--mx', `${(lastX - r.left).toFixed(1)}px`);
+                    panel.style.setProperty('--my', `${(lastY - r.top).toFixed(1)}px`);
+                }
+            });
+        }, { passive: true });
+    });
+}
+
+function initKeyboardShortcuts() {
+    document.addEventListener('keydown', (e) => {
+        if (!e.altKey || e.ctrlKey || e.metaKey) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+
+        const key = e.key.toLowerCase();
+        if (key === 'f') {
+            e.preventDefault();
+            document.getElementById('focusBtn')?.click();
+        } else if (key === 't') {
+            e.preventDefault();
+            document.getElementById('todoBtn')?.click();
+        } else if (key === 's') {
+            e.preventDefault();
+            const sd = document.getElementById('settingsDrawer');
+            if (sd?.classList.contains('open')) document.getElementById('settingsClose')?.click();
+            else document.getElementById('settingsBtn')?.click();
+        } else if (key === 'm') {
+            e.preventDefault();
+            document.getElementById('motionToggleBtn')?.click();
+        } else if (key === 'p') {
+            e.preventDefault();
+            const mini = document.getElementById('pomoMiniPlay');
+            const widget = document.getElementById('pomodoroWidget');
+            if (widget?.classList.contains('minimized') && mini) {
+                mini.click();
+            } else {
+                const pauseBtn = document.getElementById('pomoPause');
+                const playBtn = document.getElementById('pomoPlay');
+                if (pauseBtn && getComputedStyle(pauseBtn).display !== 'none') pauseBtn.click();
+                else playBtn?.click();
+            }
+        } else if (key === 'l') {
+            e.preventDefault();
+            document.getElementById('lofiToggle')?.click();
+        }
+    });
+}
+
+const ResponsiveLayoutGuard = (() => {
+    const PAIRS = [
+        ['#clockPanel', '#pomodoroWidget'],
+        ['#clockPanel', '#lofiWidget'],
+        ['#pomodoroWidget', '#lofiWidget'],
+        ['#exhibitionHubLink', '#weatherWidget'],
+        ['#topBtnGroup', '#topPoemBar'],
+        ['#topPoemBar', '#clockPanel']
+    ];
+    const STRICT_IDS = ['#clockPanel', '#pomodoroWidget', '#lofiWidget', '#topBtnGroup'];
+
+    function isShown(el) {
+        if (!el) return false;
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0.05) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+    }
+
+    function checkLayout() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const overflowX = (document.documentElement?.scrollWidth || 0) > vw + 1 ||
+            (document.body?.scrollWidth || 0) > vw + 1;
+
+        const outOfBounds = [];
+        for (const sel of STRICT_IDS) {
+            const el = document.querySelector(sel);
+            if (!isShown(el)) continue;
+            const r = el.getBoundingClientRect();
+            if (r.left < -0.5 || r.top < -0.5 || r.right > vw + 0.5 || r.bottom > vh + 0.5) {
+                outOfBounds.push({ sel, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
+            }
+        }
+
+        const overlaps = [];
+        for (const [selA, selB] of PAIRS) {
+            const a = document.querySelector(selA);
+            const b = document.querySelector(selB);
+            if (!isShown(a) || !isShown(b)) continue;
+            const ra = a.getBoundingClientRect();
+            const rb = b.getBoundingClientRect();
+            const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+            const oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+            if (ox > 1 && oy > 1) {
+                overlaps.push({ selA, selB, ox: Number(ox.toFixed(1)), oy: Number(oy.toFixed(1)) });
+            }
+        }
+
+        return {
+            ok: !overflowX && outOfBounds.length === 0 && overlaps.length === 0,
+            vw,
+            vh,
+            overflowX,
+            outOfBounds,
+            overlaps,
+            density: root.dataset.density || 'normal'
+        };
+    }
+
+    function autoRemediate() {
+        root.removeAttribute('data-density');
+        const first = checkLayout();
+        if (first.ok) return first;
+        root.dataset.density = 'ultra-compact';
+        return checkLayout();
+    }
+
+    return { checkLayout, autoRemediate };
+})();
 
 /* ══════════════════════════════════════════
    POETRY BAR ENGINE
@@ -1540,12 +1811,19 @@ let poemReappearTimer = null;
 const poemBar = document.getElementById('topPoemBar');
 const poemText = document.getElementById('topPoemText');
 const poemAuthor = document.getElementById('topPoemAuthor');
+const poemCounter = document.getElementById('poemCounter');
+const poemCycleBtn = document.getElementById('poemCycleBtn');
+const poemNextBtn = document.getElementById('poemNextBtn');
+const poemDismissBtn = document.getElementById('poemDismissBtn');
 
 function setPoemDisplay(idx) {
     poemIndex = (idx + POEMS_50.length) % POEMS_50.length;
     const p = POEMS_50[poemIndex];
     if (poemText) poemText.textContent = `"${p.text}"`;
     if (poemAuthor) poemAuthor.textContent = `— ${p.author}`;
+    if (poemCounter) {
+        poemCounter.textContent = `${String(poemIndex + 1).padStart(2, '0')}/${String(POEMS_50.length).padStart(2, '0')}`;
+    }
 }
 
 function hidePoemAndSchedule() {
@@ -1565,12 +1843,32 @@ function showNextPoem() {
     poemDisappearTimer = setTimeout(hidePoemAndSchedule, 30 * 1000);
 }
 
+function cyclePoemImmediate() {
+    if (!poemBar) return;
+    clearTimeout(poemDisappearTimer);
+    clearTimeout(poemReappearTimer);
+    poemBar.classList.add('swapping');
+    setTimeout(() => {
+        setPoemDisplay(poemIndex + 1);
+        poemBar.classList.remove('swapping', 'fading-out');
+    }, 120);
+    poemDisappearTimer = setTimeout(hidePoemAndSchedule, 30 * 1000);
+}
+
 function initPoemBar() {
     if (!poemBar) return;
     setPoemDisplay(0);
     poemBar.classList.remove('fading-out');
     poemDisappearTimer = setTimeout(hidePoemAndSchedule, 30 * 1000);
-    poemBar.addEventListener('click', (e) => {
+    poemCycleBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cyclePoemImmediate();
+    });
+    poemNextBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cyclePoemImmediate();
+    });
+    poemDismissBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
         hidePoemAndSchedule();
     });
@@ -1813,12 +2111,15 @@ function init() {
     initSettingsListeners();
     applySettingsToUI();
     initPoemBar();
+    initInteractiveGlassSheen();
+    initKeyboardShortcuts();
     initOfflineAndNetworkTelemetry();
 
     initStars();
     initParts();
     renderStaticFrame();
     setMotionPaused(motionPaused, false);
+    requestAnimationFrame(() => ResponsiveLayoutGuard.autoRemediate());
 
     const host = window.location.hostname.toLowerCase();
     const isStandaloneNetlify = /\.netlify\.app$/i.test(host) && host !== 'museum-frontend-1305.netlify.app';
@@ -1856,6 +2157,7 @@ function init() {
         if (currentSeason) initSeasonParticles(currentSeason);
         lastRenderedSecond = '';
         renderStaticFrame();
+        requestAnimationFrame(() => ResponsiveLayoutGuard.autoRemediate());
     };
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
@@ -1918,6 +2220,8 @@ window.__dayNightDebug = {
         fireflyPartsAllocated: parts.length
     })
 };
+
+window.__dayNightLayoutGuard = ResponsiveLayoutGuard;
 
 init();
 })();

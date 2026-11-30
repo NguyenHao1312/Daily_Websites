@@ -24,6 +24,8 @@
     const presetBtns = document.querySelectorAll('.pomo-preset-btn');
     const workMinVal = document.getElementById('pomoWorkMinVal');
     const workSecVal = document.getElementById('pomoWorkSecVal');
+    const sessionBadge = document.getElementById('pomoSessionBadge');
+    const progressFill = document.getElementById('pomoProgressFill');
 
     if (!display) return;
 
@@ -33,8 +35,13 @@
     let running = false;
     let timerId = null;
     let chimeCtx = null;
+    let sessionsCompleted = 0;
 
     window.__pomoChimeCount = window.__pomoChimeCount || 0;
+
+    function getTodayDateKey() {
+        return new Date().toISOString().slice(0, 10);
+    }
 
     function loadPrefs() {
         try {
@@ -46,12 +53,23 @@
             if (Number.isInteger(d.breakMin) && d.breakMin >= 0 && d.breakMin <= 99) breakMin = d.breakMin;
             if (Number.isInteger(d.breakSec) && d.breakSec >= 0 && d.breakSec < 60) breakSec = d.breakSec;
             if (d.mode === 'work' || d.mode === 'break') mode = d.mode;
+            if (d.sessionsDate === getTodayDateKey() && Number.isInteger(d.sessionsCompleted) && d.sessionsCompleted >= 0) {
+                sessionsCompleted = d.sessionsCompleted;
+            }
         } catch {}
     }
 
     function savePrefs() {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ workMin, workSec, breakMin, breakSec, mode }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                workMin,
+                workSec,
+                breakMin,
+                breakSec,
+                mode,
+                sessionsCompleted,
+                sessionsDate: getTodayDateKey()
+            }));
         } catch {}
     }
 
@@ -114,6 +132,12 @@
         if (minInput && document.activeElement !== minInput) minInput.value = mmStr;
         if (secInput && document.activeElement !== secInput) secInput.value = ssStr;
         if (miniTime) miniTime.textContent = formatted;
+        if (sessionBadge) sessionBadge.textContent = String(sessionsCompleted).padStart(2, '0');
+        if (progressFill) {
+            const target = getTargetDuration(mode);
+            const ratio = target > 0 ? Math.max(0, Math.min(1, 1 - clamped / target)) : 0;
+            progressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        }
 
         const lang = window.appLanguage || 'en';
         const labels = {
@@ -173,7 +197,17 @@
         if (timeLeft === 0) {
             stop();
             widget?.classList.add('pomo-finished');
+            if (mode === 'work') {
+                sessionsCompleted += 1;
+                savePrefs();
+                updateDisplay();
+            }
             playCompletionChime();
+            const lang = window.appLanguage || 'en';
+            const msg = lang === 'vi'
+                ? 'Hoàn thành phiên Pomodoro!'
+                : (lang === 'th' ? 'เสร็จสิ้นรอบโฟกัสแล้ว!' : 'Pomodoro session complete!');
+            window.showHudToast?.(msg);
         }
     }
 
@@ -327,6 +361,7 @@
         const isMin = widget.classList.toggle('minimized');
         syncButtonIcon(minimizeBtn, !isMin);
         minimizeBtn.title = isMin ? 'Maximize Pomodoro' : 'Minimize Pomodoro';
+        requestAnimationFrame(() => window.__dayNightLayoutGuard?.autoRemediate());
     });
 
     modeBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));

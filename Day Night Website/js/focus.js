@@ -17,6 +17,11 @@
                 s.focusMode = active;
                 localStorage.setItem('daynight_settings', JSON.stringify(s));
             } catch {}
+            const msg = window.getAppToastText?.(
+                active ? 'toastFocusOn' : 'toastFocusOff',
+                active ? 'Focus mode enabled · Press ESC to exit' : 'Returned to full space'
+            );
+            if (msg) window.showHudToast?.(msg);
         }
     }
 

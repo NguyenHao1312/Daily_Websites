@@ -677,4 +677,222 @@ describe('Part 2 — Day Night Cycle E2E', () => {
       await Promise.all([session.close(), srv.close()]);
     }
   });
+
+  test('R4 [Tier 1][Tier 2][Tier 3][Tier 4]: Glassmorphic UI, segmented menus, detailed controls, and exhaustive Mobile Portrait & Landscape overflow matrix', async () => {
+    const srv = await startTestServer({ mode: 'day-night' });
+    const session = await launchChromeSession();
+
+    try {
+      const page = await session.newPage({ viewport: 'desktop' });
+      await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
+      await page.waitFor(() => Boolean(window.__dayNightDebug && window.__dayNightLayoutGuard), 6000);
+      await assertPageHealthy(page, { sameOriginOnly: true }, 'day-night R4 initial');
+
+      // 1. Verify translucent glass backdropFilter & segmented menu dividers
+      const glassAndMenu = await page.evaluate(() => {
+        const panel = document.getElementById('clockPanel');
+        const menu = document.getElementById('topBtnGroup');
+        const pomo = document.getElementById('pomodoroWidget');
+        const pStyle = getComputedStyle(panel);
+        const mStyle = getComputedStyle(menu);
+        const wStyle = getComputedStyle(pomo);
+        const seps = document.querySelectorAll('#topBtnGroup .menu-sep');
+        return {
+          panelBackdrop: pStyle.backdropFilter || pStyle.webkitBackdropFilter || '',
+          menuBackdrop: mStyle.backdropFilter || mStyle.webkitBackdropFilter || '',
+          widgetBackdrop: wStyle.backdropFilter || wStyle.webkitBackdropFilter || '',
+          menuSepCount: seps.length,
+          settingsGroupCount: document.querySelectorAll('#settingsDrawer .settings-group').length
+        };
+      });
+      assert.ok(/blur\(/i.test(glassAndMenu.panelBackdrop), `Expected blur backdropFilter on #clockPanel, got "${glassAndMenu.panelBackdrop}"`);
+      assert.ok(/blur\(/i.test(glassAndMenu.menuBackdrop), `Expected blur backdropFilter on #topBtnGroup, got "${glassAndMenu.menuBackdrop}"`);
+      assert.ok(/blur\(/i.test(glassAndMenu.widgetBackdrop), `Expected blur backdropFilter on #pomodoroWidget, got "${glassAndMenu.widgetBackdrop}"`);
+      assert.ok(glassAndMenu.menuSepCount >= 2, `Expected >= 2 segmented .menu-sep dividers in #topBtnGroup, got ${glassAndMenu.menuSepCount}`);
+      assert.ok(glassAndMenu.settingsGroupCount >= 4, `Expected >= 4 sectioned .settings-group cards, got ${glassAndMenu.settingsGroupCount}`);
+
+      // 2. Verify detailed controls: Poetry next, Lofi mute & signal badge, Pomodoro progress & session badge, To-Do filter & clear
+      const poemBefore = await page.evaluate(() => ({
+        text: document.getElementById('topPoemText').textContent,
+        counter: document.getElementById('poemCounter').textContent
+      }));
+      await page.click('#poemNextBtn');
+      await new Promise((r) => setTimeout(r, 180));
+      const poemAfter = await page.evaluate(() => ({
+        text: document.getElementById('topPoemText').textContent,
+        counter: document.getElementById('poemCounter').textContent
+      }));
+      assert.notEqual(poemAfter.text, poemBefore.text, '#poemNextBtn should cycle poem text');
+      assert.equal(poemAfter.counter, '02/18', `Expected #poemCounter 02/18, got ${poemAfter.counter}`);
+
+      // Lofi mute toggle & signal badge
+      await page.click('#lofiMuteBtn');
+      const mutedState = await page.evaluate(() => ({
+        pressed: document.getElementById('lofiMuteBtn').getAttribute('aria-pressed'),
+        vol: document.getElementById('lofiVolume').value,
+        percent: document.getElementById('volPercent').textContent
+      }));
+      assert.equal(mutedState.pressed, 'true');
+      assert.equal(mutedState.vol, '0');
+      assert.equal(mutedState.percent, '0');
+      await page.click('#lofiMuteBtn');
+      const unmutedState = await page.evaluate(() => ({
+        pressed: document.getElementById('lofiMuteBtn').getAttribute('aria-pressed'),
+        vol: document.getElementById('lofiVolume').value
+      }));
+      assert.equal(unmutedState.pressed, 'false');
+      assert.notEqual(unmutedState.vol, '0');
+
+      await page.click('#lofiToggle');
+      await page.waitFor(() => document.getElementById('lofiWidget').classList.contains('playing'), 3000);
+      const lofiBadgePlaying = await page.evaluate(() => document.getElementById('lofiSignalBadge').textContent);
+      assert.ok(lofiBadgePlaying === 'MP3' || lofiBadgePlaying === 'SYNTH', `Expected MP3/SYNTH badge, got ${lofiBadgePlaying}`);
+      await page.click('#lofiToggle');
+
+      // Pomodoro progress bar & session badge on natural completion
+      await page.type('#pomoMinInput', '00', { clear: true });
+      await page.type('#pomoSecInput', '02', { clear: true });
+      const chimesBefore = await page.evaluate(() => window.__pomoChimeCount || 0);
+      await page.click('#pomoPlay');
+      await waitForWithArgs(page, (prev) => (window.__pomoChimeCount || 0) > prev, [chimesBefore], 5000);
+      const pomoAfter = await page.evaluate(() => ({
+        badge: document.getElementById('pomoSessionBadge').textContent,
+        fillTransform: document.getElementById('pomoProgressFill').style.transform
+      }));
+      assert.ok(parseInt(pomoAfter.badge, 10) >= 1, `Expected #pomoSessionBadge >= 01, got ${pomoAfter.badge}`);
+      assert.ok(/scaleX\(1(\.0+)?\)/i.test(pomoAfter.fillTransform), `Expected #pomoProgressFill scaleX(1) at completion, got ${pomoAfter.fillTransform}`);
+      await page.click('#pomoReset');
+
+      // To-Do filter & clear completed
+      await page.click('#todoBtn');
+      await page.waitFor(() => {
+        const d = document.getElementById('todoPanel');
+        if (!d || !d.classList.contains('open')) return false;
+        const anims = typeof d.getAnimations === 'function' ? d.getAnimations() : [];
+        return !anims.some((a) => a.playState === 'running') && d.getBoundingClientRect().right <= window.innerWidth + 0.5;
+      }, 2000);
+      await page.click('.todo-filter-btn[data-filter="Design"]');
+      const filteredCount = await page.evaluate(() => document.querySelectorAll('#todoListUpNext .task-card').length);
+      assert.equal(filteredCount, 1, `Expected 1 Design task in Up Next, got ${filteredCount}`);
+      await page.click('.todo-filter-btn[data-filter="all"]');
+      await page.click('#todoClearDone');
+      const completedAfterClear = await page.evaluate(() => document.querySelectorAll('#todoListCompleted .task-card').length);
+      assert.equal(completedAfterClear, 0, 'Expected 0 completed task cards after #todoClearDone');
+      await page.click('#todoClose');
+      await page.waitFor(() => {
+        const d = document.getElementById('todoPanel');
+        if (!d || d.classList.contains('open')) return false;
+        const anims = typeof d.getAnimations === 'function' ? d.getAnimations() : [];
+        return !anims.some((a) => a.playState === 'running');
+      }, 2000);
+
+      // 3. Exhaustive Mobile Portrait & Landscape (plus Tablet & Desktop) Overflow + Bounds + Non-Overlap Matrix
+      const allViewports = ['desktop', 'tablet', 'phoneCompact', 'phonePortrait', 'phoneLandscapeCompact', 'phoneLandscape'];
+      for (const vp of allViewports) {
+        await page.setViewport(vp);
+        await new Promise((r) => setTimeout(r, 180));
+
+        // Expanded state
+        await assertNoHorizontalOverflow(page, `R4 expanded ${vp}`);
+        const guardExpanded = await page.evaluate(() => window.__dayNightLayoutGuard.checkLayout());
+        assert.equal(guardExpanded.ok, true, `R4 expanded ${vp} LayoutGuard failed: ${JSON.stringify(guardExpanded)}`);
+        await assertStrictlyInViewport(page, '#clockPanel', `R4 ${vp} expanded #clockPanel`);
+        await assertStrictlyInViewport(page, '#pomodoroWidget', `R4 ${vp} expanded #pomodoroWidget`);
+        await assertStrictlyInViewport(page, '#lofiWidget', `R4 ${vp} expanded #lofiWidget`);
+        await assertStrictlyInViewport(page, '#topBtnGroup', `R4 ${vp} expanded #topBtnGroup`);
+        await assertElementsDoNotOverlap(page, '#clockPanel', '#pomodoroWidget', `R4 ${vp} expanded clock vs pomo`);
+        await assertElementsDoNotOverlap(page, '#clockPanel', '#lofiWidget', `R4 ${vp} expanded clock vs lofi`);
+        await assertElementsDoNotOverlap(page, '#pomodoroWidget', '#lofiWidget', `R4 ${vp} expanded pomo vs lofi`);
+
+        // Minimized state
+        await page.click('#pomoMinimize');
+        await page.click('#lofiMinimizeBtn');
+        await new Promise((r) => setTimeout(r, 120));
+        await assertNoHorizontalOverflow(page, `R4 minimized ${vp}`);
+        const guardMin = await page.evaluate(() => window.__dayNightLayoutGuard.checkLayout());
+        assert.equal(guardMin.ok, true, `R4 minimized ${vp} LayoutGuard failed: ${JSON.stringify(guardMin)}`);
+        await assertStrictlyInViewport(page, '#pomodoroWidget', `R4 ${vp} min #pomodoroWidget`);
+        await assertStrictlyInViewport(page, '#lofiWidget', `R4 ${vp} min #lofiWidget`);
+        await assertNoClippedIcon(page, '#pomoMinimize', '#pomoMinimize svg.icon-max', `R4 ${vp} pomo min icon-max`);
+        await assertNoClippedIcon(page, '#pomoMiniPlay', '#pomoMiniPlay svg.icon-play', `R4 ${vp} pomo mini-play`);
+        await assertNoClippedIcon(page, '#lofiMinimizeBtn', '#lofiMinimizeBtn svg.icon-max', `R4 ${vp} lofi min icon-max`);
+        await assertNoClippedIcon(page, '#lofiMiniPlayBtn', '#lofiMiniPlayBtn svg.icon-play', `R4 ${vp} lofi mini-play`);
+
+        // Restore expanded
+        await page.click('#pomoMinimize');
+        await page.click('#lofiMinimizeBtn');
+        await new Promise((r) => setTimeout(r, 100));
+
+        // Open Settings & To-Do drawers and verify zero horizontal overflow + strict viewport bounds on portrait & landscape
+        if (vp !== 'desktop') {
+          await page.click('#settingsBtn');
+          await page.waitFor(() => {
+            const d = document.getElementById('settingsDrawer');
+            if (!d || !d.classList.contains('open')) return false;
+            const anims = typeof d.getAnimations === 'function' ? d.getAnimations() : [];
+            const r = d.getBoundingClientRect();
+            return !anims.some((a) => a.playState === 'running') && r.left >= 0 && r.right <= window.innerWidth + 0.5;
+          }, 2000);
+          await assertNoHorizontalOverflow(page, `R4 settingsDrawer ${vp}`);
+          await assertStrictlyInViewport(page, '#settingsDrawer', `R4 ${vp} #settingsDrawer`);
+          await page.click('#settingsClose');
+          await page.waitFor(() => {
+            const d = document.getElementById('settingsDrawer');
+            if (!d || d.classList.contains('open')) return false;
+            const anims = typeof d.getAnimations === 'function' ? d.getAnimations() : [];
+            return !anims.some((a) => a.playState === 'running');
+          }, 2000);
+
+          await page.click('#todoBtn');
+          await page.waitFor(() => {
+            const d = document.getElementById('todoPanel');
+            if (!d || !d.classList.contains('open')) return false;
+            const anims = typeof d.getAnimations === 'function' ? d.getAnimations() : [];
+            const r = d.getBoundingClientRect();
+            return !anims.some((a) => a.playState === 'running') && r.left >= 0 && r.right <= window.innerWidth + 0.5;
+          }, 2000);
+          await assertNoHorizontalOverflow(page, `R4 todoPanel ${vp}`);
+          await assertStrictlyInViewport(page, '#todoPanel', `R4 ${vp} #todoPanel`);
+          await page.click('#todoClose');
+          await page.waitFor(() => {
+            const d = document.getElementById('todoPanel');
+            if (!d || d.classList.contains('open')) return false;
+            const anims = typeof d.getAnimations === 'function' ? d.getAnimations() : [];
+            return !anims.some((a) => a.playState === 'running');
+          }, 2000);
+
+          // Focus mode check
+          await page.click('#focusBtn');
+          await new Promise((r) => setTimeout(r, 340));
+          await assertNoHorizontalOverflow(page, `R4 focus ${vp}`);
+          await assertStrictlyInViewport(page, '#exitFocusBanner', `R4 ${vp} #exitFocusBanner`);
+          await page.click('#exitFocusBtn');
+          await new Promise((r) => setTimeout(r, 340));
+        }
+      }
+
+      // 4. Multilingual EN / VI / TH stress check on BOTH Portrait (375x667) AND Landscape (667x375)
+      for (const vp of ['phoneCompact', 'phoneLandscapeCompact']) {
+        await page.setViewport(vp);
+        await new Promise((r) => setTimeout(r, 120));
+        for (const lang of ['vi', 'th', 'en']) {
+          await page.evaluate((l) => {
+            const r = document.querySelector(`input[name="appLang"][value="${l}"]`);
+            if (r) {
+              r.checked = true;
+              r.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }, lang);
+          await new Promise((r) => setTimeout(r, 120));
+          await assertNoHorizontalOverflow(page, `R4 ${vp} lang=${lang}`);
+          const guardLang = await page.evaluate(() => window.__dayNightLayoutGuard.checkLayout());
+          assert.equal(guardLang.ok, true, `R4 ${vp} lang=${lang} LayoutGuard failed: ${JSON.stringify(guardLang)}`);
+        }
+      }
+
+      assertNoUnexpectedErrors(page, { sameOriginOnly: true }, 'day-night R4 exhaustive');
+    } finally {
+      await Promise.all([session.close(), srv.close()]);
+    }
+  });
 });

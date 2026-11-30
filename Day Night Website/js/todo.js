@@ -20,9 +20,12 @@
     const completedCountEl = document.getElementById('completedCount');
     const progressStatsEl = document.getElementById('todoProgressStats');
     const progressFillEl = document.getElementById('todoProgressFill');
+    const filterBar = document.getElementById('todoFilterBar');
+    const clearDoneBtn = document.getElementById('todoClearDone');
 
     if (!panel) return;
     let todos = [];
+    let activeFilter = 'all';
 
     function openPanel() {
         panel.classList.remove('minimized');
@@ -30,7 +33,9 @@
         panel.classList.add('open');
         panel.setAttribute('aria-hidden', 'false');
         overlay?.classList.add('open');
-        input?.focus();
+        setTimeout(() => {
+            try { input?.focus({ preventScroll: true }); } catch {}
+        }, 280);
     }
 
     function closePanel() {
@@ -161,15 +166,32 @@
         listUpNext.replaceChildren();
         listCompleted.replaceChildren();
 
-        const upNextTasks = todos.filter(t => !t.done);
-        const completedTasks = todos.filter(t => t.done);
+        const upNextTasks = todos.filter(t => !t.done && (activeFilter === 'all' || t.tag === activeFilter));
+        const completedTasks = todos.filter(t => t.done && (activeFilter === 'all' || t.tag === activeFilter));
+        const totalUpNextCount = todos.filter(t => !t.done).length;
+        const totalCompletedCount = todos.filter(t => t.done).length;
         const upCountStr = String(upNextTasks.length).padStart(2, '0');
 
         if (upNextCountEl) upNextCountEl.textContent = upCountStr;
-        if (todoCountBadge) todoCountBadge.textContent = upCountStr;
+        if (todoCountBadge) todoCountBadge.textContent = String(totalUpNextCount).padStart(2, '0');
         if (completedCountEl) completedCountEl.textContent = String(completedTasks.length).padStart(2, '0');
 
         const lang = window.appLanguage || 'en';
+        const filterDict = {
+            en: { all: 'All', Design: 'Design', Personal: 'Personal', Planning: 'Planning', Wellbeing: 'Wellbeing', Focus: 'Focus', clear: 'Clear' },
+            vi: { all: 'Tất cả', Design: 'Thiết kế', Personal: 'Cá nhân', Planning: 'Kế hoạch', Wellbeing: 'Thư giãn', Focus: 'Tập trung', clear: 'Dọn sạch' },
+            th: { all: 'ทั้งหมด', Design: 'ดีไซน์', Personal: 'ส่วนตัว', Planning: 'วางแผน', Wellbeing: 'พักผ่อน', Focus: 'โฟกัส', clear: 'ล้าง' }
+        };
+        const fLabels = filterDict[lang] || filterDict.en;
+        filterBar?.querySelectorAll('.todo-filter-btn').forEach(btn => {
+            const fKey = btn.dataset.filter || 'all';
+            if (fLabels[fKey]) btn.textContent = fLabels[fKey];
+            btn.classList.toggle('active', fKey === activeFilter);
+        });
+        if (clearDoneBtn) {
+            clearDoneBtn.textContent = fLabels.clear;
+            clearDoneBtn.disabled = totalCompletedCount === 0;
+        }
         const emptyUp = {
             en: 'All clear for now. Take a deep breath.',
             vi: 'Hiện không có việc gì. Hít một hơi thật sâu nào.',
@@ -200,7 +222,7 @@
         }
 
         const total = todos.length;
-        const done = completedTasks.length;
+        const done = totalCompletedCount;
         if (progressStatsEl) {
             if (lang === 'vi') progressStatsEl.textContent = `${done} / ${total} hoàn thành`;
             else if (lang === 'th') progressStatsEl.textContent = `เสร็จสิ้น ${done} จาก ${total}`;
@@ -217,6 +239,23 @@
     });
     input?.addEventListener('keydown', e => {
         if (e.key === 'Enter') { addTodo(input.value); input.value = ''; }
+    });
+
+    filterBar?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.todo-filter-btn');
+        if (!btn) return;
+        activeFilter = btn.dataset.filter || 'all';
+        render();
+    });
+
+    clearDoneBtn?.addEventListener('click', () => {
+        const hadCompleted = todos.some(t => t.done);
+        if (!hadCompleted) return;
+        todos = todos.filter(t => !t.done);
+        saveLocal();
+        render();
+        const msg = window.getAppToastText?.('toastTodoCleared', 'Completed tasks cleared');
+        if (msg) window.showHudToast?.(msg);
     });
 
     loadLocal();
