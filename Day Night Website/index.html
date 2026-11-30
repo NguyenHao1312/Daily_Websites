@@ -238,34 +238,81 @@
 
     <div class="horizon-glow" id="horizonGlow" aria-hidden="true"></div>
 
-    <!-- ========== LAYERED MOUNTAINS (SHARP CRISP PEAKS) ========== -->
+    <!-- ========== LAYERED ALPINE MOUNTAINS (NATURAL MASSIFS, RIDGES, SHADOW COULOIRS & FEATHERED MIST) ========== -->
     <svg class="land-layer l1" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="g-l1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="stop-p1"/><stop offset="100%" class="stop-b1"/></linearGradient></defs>
-        <path d="M-50,320 L-50,150 L80,50 L200,165 L320,40 L470,155 L650,25 L830,170 L1040,45 L1210,175 L1370,55 L1490,150 L1490,320 Z" fill="url(#g-l1)"/>
+        <defs>
+            <linearGradient id="g-l1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="stop-p1"/>
+                <stop offset="52%" class="stop-m1"/>
+                <stop offset="100%" class="stop-b1"/>
+            </linearGradient>
+        </defs>
+        <path d="M-40,320 L-40,202 L14,176 L58,158 L98,164 L138,118 L174,78 L196,62 L218,74 L256,112 L294,132 L334,114 L366,124 L402,150 L446,104 L484,68 L512,48 L538,64 L578,104 L622,126 L662,102 L704,138 L742,154 L788,96 L830,52 L858,34 L886,58 L926,102 L974,134 L1022,108 L1068,136 L1116,96 L1158,64 L1186,50 L1220,76 L1264,118 L1312,138 L1364,96 L1404,68 L1446,104 L1480,136 L1480,320 Z" fill="url(#g-l1)"/>
+        <path class="ridge-lit" d="M196,62 L218,74 L256,112 L294,132 L262,178 L216,146 L192,102 Z M512,48 L538,64 L578,104 L622,126 L582,184 L532,146 L504,98 Z M858,34 L886,58 L926,102 L974,134 L924,192 L874,148 L848,96 Z M1186,50 L1220,76 L1264,118 L1224,186 L1188,144 L1172,98 Z M1404,68 L1446,104 L1480,136 L1442,184 L1408,144 L1392,104 Z"/>
+        <path class="ridge-shadow" d="M196,62 L174,78 L138,118 L98,164 L148,182 L192,144 L182,102 Z M512,48 L484,68 L446,104 L402,150 L458,186 L516,144 L498,96 Z M858,34 L830,52 L788,96 L742,154 L802,190 L862,146 L844,94 Z M1186,50 L1158,64 L1116,96 L1068,136 L1128,184 L1182,142 L1168,96 Z M1404,68 L1364,96 L1312,138 L1366,180 L1408,144 L1390,104 Z"/>
+        <path class="snow-cap" d="M196,62 L222,80 L210,82 L202,94 L190,82 L178,92 L168,88 L178,76 Z M512,48 L544,72 L528,74 L518,88 L506,74 L492,86 L478,82 L492,64 Z M858,34 L894,64 L876,66 L864,84 L850,66 L836,78 L822,72 L836,52 Z M1186,50 L1222,78 L1206,80 L1194,94 L1180,78 L1166,88 L1154,82 L1166,64 Z M1404,68 L1436,96 L1420,94 L1408,108 L1396,94 L1382,102 L1374,94 L1388,78 Z"/>
     </svg>
+    <div class="valley-mist mist-1" aria-hidden="true"></div>
     <svg class="land-layer l2" viewBox="0 0 1440 280" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="g-l2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="stop-p2"/><stop offset="100%" class="stop-b2"/></linearGradient></defs>
-        <path d="M-50,280 L-50,130 L110,65 L260,175 L400,75 L540,185 L700,50 L870,165 L1020,60 L1170,180 L1340,70 L1490,145 L1490,280 Z" fill="url(#g-l2)"/>
+        <defs>
+            <linearGradient id="g-l2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="stop-p2"/>
+                <stop offset="52%" class="stop-m2"/>
+                <stop offset="100%" class="stop-b2"/>
+            </linearGradient>
+        </defs>
+        <path d="M-40,280 L-40,162 L24,132 L78,104 L126,76 L168,96 L218,132 L272,126 L326,96 L376,122 L428,154 L484,114 L536,80 L588,108 L644,142 L702,118 L758,86 L806,62 L856,94 L916,136 L972,114 L1028,90 L1086,126 L1144,150 L1202,106 L1256,74 L1310,104 L1368,134 L1426,102 L1480,128 L1480,280 Z" fill="url(#g-l2)"/>
+        <path class="ridge-lit" d="M126,76 L168,96 L218,132 L192,188 L140,152 L118,112 Z M326,96 L376,122 L416,152 L384,188 L338,148 Z M536,80 L588,108 L644,142 L604,192 L552,150 L526,116 Z M806,62 L856,94 L916,136 L872,190 L822,148 L796,108 Z M1028,90 L1086,126 L1128,150 L1092,186 L1042,146 Z M1256,74 L1310,104 L1368,134 L1322,186 L1272,146 L1246,110 Z"/>
+        <path class="ridge-shadow" d="M126,76 L78,104 L24,132 L76,174 L134,150 L114,112 Z M536,80 L484,114 L428,154 L486,184 L544,148 L522,116 Z M806,62 L758,86 L702,118 L758,176 L818,146 L792,108 Z M1256,74 L1202,106 L1144,150 L1206,182 L1266,144 L1242,110 Z"/>
+        <path class="snow-cap" d="M126,76 L154,94 L140,94 L130,104 L118,94 L106,100 L114,86 Z M536,80 L566,100 L550,98 L538,110 L526,98 L514,104 L522,90 Z M806,62 L840,86 L822,84 L810,98 L796,84 L782,92 L792,76 Z M1256,74 L1286,94 L1270,92 L1258,104 L1246,92 L1234,98 Z"/>
     </svg>
+    <div class="valley-mist mist-2" aria-hidden="true"></div>
     <svg class="land-layer l3" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="g-l3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="stop-p3"/><stop offset="100%" class="stop-b3"/></linearGradient></defs>
-        <path d="M-50,230 L-50,155 L130,75 L290,150 L430,65 L600,140 L770,50 L940,150 L1100,68 L1270,160 L1430,80 L1490,135 L1490,230 Z" fill="url(#g-l3)"/>
+        <defs>
+            <linearGradient id="g-l3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="stop-p3"/>
+                <stop offset="52%" class="stop-m3"/>
+                <stop offset="100%" class="stop-b3"/>
+            </linearGradient>
+        </defs>
+        <path d="M-40,230 L-40,136 L26,108 L86,86 L152,66 L208,82 L264,96 L328,128 L394,144 L462,104 L524,74 L588,104 L656,132 L724,108 L792,84 L864,62 L934,98 L1006,130 L1076,104 L1148,78 L1218,94 L1292,134 L1364,96 L1428,114 L1480,132 L1480,230 Z" fill="url(#g-l3)"/>
+        <path class="ridge-lit" d="M152,66 L208,82 L264,96 L232,162 L166,130 L142,98 Z M524,74 L588,104 L656,132 L614,176 L546,140 L514,108 Z M864,62 L934,98 L1006,130 L954,176 L884,138 L852,102 Z M1148,78 L1218,94 L1274,126 L1226,174 L1164,136 L1138,106 Z"/>
+        <path class="ridge-shadow" d="M152,66 L86,86 L26,108 L92,152 L162,128 L138,98 Z M524,74 L462,104 L394,144 L468,168 L540,138 L510,108 Z M864,62 L792,84 L724,108 L802,162 L878,136 L848,102 Z M1148,78 L1076,104 L1006,130 L1084,166 L1158,134 L1134,106 Z"/>
     </svg>
     <svg class="land-layer l4" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="g-l4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="stop-p4"/><stop offset="100%" class="stop-b4"/></linearGradient></defs>
-        <path d="M-50,180 L-50,105 L190,40 L370,125 L560,50 L735,120 L935,45 L1135,110 L1335,55 L1490,125 L1490,180 Z" fill="url(#g-l4)"/>
+        <defs>
+            <linearGradient id="g-l4" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="stop-p4"/>
+                <stop offset="52%" class="stop-m4"/>
+                <stop offset="100%" class="stop-b4"/>
+            </linearGradient>
+        </defs>
+        <path d="M-40,180 L-40,106 L34,82 L106,64 L182,78 L254,96 L332,114 L418,120 L504,90 L586,64 L668,88 L748,104 L828,82 L908,60 L996,88 L1082,108 L1168,82 L1254,58 L1342,88 L1422,104 L1480,118 L1480,180 Z" fill="url(#g-l4)"/>
+        <path class="ridge-lit" d="M106,64 L182,78 L254,96 L218,144 L126,120 L94,92 Z M586,64 L668,88 L748,104 L702,148 L612,122 L572,94 Z M908,60 L996,88 L1082,108 L1032,150 L934,120 L894,92 Z M1254,58 L1342,88 L1422,104 L1374,148 L1280,118 L1240,90 Z"/>
+        <path class="ridge-shadow" d="M106,64 L34,82 L-40,106 L28,138 L120,118 L90,92 Z M586,64 L504,90 L418,120 L506,144 L604,120 L568,94 Z M908,60 L828,82 L748,104 L836,140 L928,118 L890,92 Z M1254,58 L1168,82 L1082,108 L1176,142 L1274,116 L1236,90 Z"/>
     </svg>
     <svg class="land-layer l5" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="g-l5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="stop-p5"/><stop offset="100%" class="stop-b5"/></linearGradient></defs>
-        <path d="M-50,120 L-50,60 L210,25 L460,80 L690,30 L960,75 L1230,35 L1490,85 L1490,120 Z" fill="url(#g-l5)"/>
+        <defs>
+            <linearGradient id="g-l5" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="stop-p5"/>
+                <stop offset="52%" class="stop-m5"/>
+                <stop offset="100%" class="stop-b5"/>
+            </linearGradient>
+        </defs>
+        <path d="M-40,120 L-40,62 Q68,42 162,48 Q248,54 334,66 Q438,76 544,62 Q652,48 764,62 Q878,52 992,42 Q1112,36 1226,56 Q1352,66 1480,54 L1480,120 Z" fill="url(#g-l5)"/>
     </svg>
     <div class="ground-base" id="groundBase" aria-hidden="true"></div>
+
+    <!-- Seasonal Meadow/Snowfield, Left Waterfall Gorge, Trees, Flowers & Night Firefly Spotlights -->
+    <canvas id="landscapeBaseCanvas" class="landscape-canvas landscape-base" aria-hidden="true"></canvas>
+    <canvas id="mountainLightCanvas" class="landscape-canvas mountain-light" aria-hidden="true"></canvas>
+    <canvas id="landscapeFxCanvas" class="landscape-canvas landscape-fx" aria-hidden="true"></canvas>
 
     <!-- ========== ARCHITECTURAL 3-TIER HUD FRAME ========== -->
     <div class="hud-frame" id="hudFrame">
         <!-- Row 1: Top Architectural Bar -->
         <header class="hud-top-bar">
-            <div class="hud-top-left">
+            <div class="hud-top-left hideable" id="hudTopLeft">
                 <a href="../index.html" class="hud-link-pill museum-return-link hideable" id="exhibitionHubLink" aria-label="Return to Daily_Websites Museum">
                     <svg class="hud-btn-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5L6 8l4.5 4.5"/></svg>
                     <span id="museumLinkLabel">Museum</span>
@@ -387,7 +434,7 @@
                     <button type="button" class="tz-pill-btn" id="tzPillBtn" title="Click to change timezone">
                         <span class="tz-code-label">TZ</span>
                         <span class="tz-pill-text" id="tzPillText">Ha Noi, GMT+7</span>
-                        <span class="tz-chevron" aria-hidden="true">⌄</span>
+                        <svg class="tz-chevron ui-chevron" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2L8 10l3.8-3.8"/></svg>
                     </button>
                 </div>
 
@@ -458,14 +505,14 @@
 
                     <div class="pomo-time-adjust">
                         <div class="pomo-stepper">
-                            <button type="button" class="pomo-step-btn" data-target="min" data-dir="-1" aria-label="Decrease minutes">−</button>
+                            <button type="button" class="pomo-step-btn" data-target="min" data-dir="-1" aria-label="Decrease minutes"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg></button>
                             <span class="pomo-val-display tabular-nums" id="pomoWorkMinVal">05 m</span>
-                            <button type="button" class="pomo-step-btn" data-target="min" data-dir="1" aria-label="Increase minutes">+</button>
+                            <button type="button" class="pomo-step-btn" data-target="min" data-dir="1" aria-label="Increase minutes"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
                         </div>
                         <div class="pomo-stepper">
-                            <button type="button" class="pomo-step-btn" data-target="sec" data-dir="-1" aria-label="Decrease seconds">−</button>
+                            <button type="button" class="pomo-step-btn" data-target="sec" data-dir="-1" aria-label="Decrease seconds"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg></button>
                             <span class="pomo-val-display tabular-nums" id="pomoWorkSecVal">00 s</span>
-                            <button type="button" class="pomo-step-btn" data-target="sec" data-dir="1" aria-label="Increase seconds">+</button>
+                            <button type="button" class="pomo-step-btn" data-target="sec" data-dir="1" aria-label="Increase seconds"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
                         </div>
                     </div>
 
@@ -543,7 +590,7 @@
                             <option value="assets/music/Loop Lofi.mp3" data-ambient="Waves" data-quote="Endless ocean wave focus loop.">Loop Lofi - Flow State</option>
                             <option value="assets/music/Tech Lofi.mp3" data-ambient="Cosmos" data-quote="Electric stars across the horizon.">Tech Lofi - Neon Coding</option>
                         </select>
-                        <span class="channel-chevron" aria-hidden="true">⌄</span>
+                        <svg class="channel-chevron ui-chevron" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2L8 10l3.8-3.8"/></svg>
                     </div>
                 </div>
 
@@ -608,8 +655,13 @@
                 <p class="drawer-subtitle" id="lblTodoSub">One thing at a time. You've got this.</p>
             </div>
             <div class="drawer-header-btns">
-                <button type="button" class="drawer-minimize" id="todoMinimize" title="Minimize To-Do" aria-label="Minimize To-Do">−</button>
-                <button type="button" class="drawer-close" id="todoClose" aria-label="Close to-do panel">×</button>
+                <button type="button" class="drawer-minimize" id="todoMinimize" title="Minimize To-Do" aria-label="Minimize To-Do">
+                    <svg class="icon-min" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>
+                    <svg class="icon-max" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><path d="M8 3.5v9M3.5 8h9"/></svg>
+                </button>
+                <button type="button" class="drawer-close" id="todoClose" aria-label="Close to-do panel">
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                </button>
             </div>
         </div>
 
@@ -673,7 +725,9 @@
                 <h2 class="drawer-title" id="lblSettingsTitle">Settings</h2>
                 <p class="drawer-subtitle" id="lblSettingsSub">Small details. Your kind of calm.</p>
             </div>
-            <button type="button" class="drawer-close" id="settingsClose" aria-label="Close settings">×</button>
+            <button type="button" class="drawer-close" id="settingsClose" aria-label="Close settings">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            </button>
         </div>
 
         <div class="drawer-scroll-body">
@@ -747,7 +801,7 @@
                             <option value="Autumn">Autumn (Sep–Nov)</option>
                             <option value="Winter">Winter Snow (Dec–Feb)</option>
                         </select>
-                        <span class="select-chevron" aria-hidden="true">⌄</span>
+                        <svg class="select-chevron ui-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2L8 10l3.8-3.8"/></svg>
                     </div>
                     <div class="tz-sub-caption" id="seasonActiveCaption">Current: Auto</div>
                 </div>
@@ -801,7 +855,7 @@
                     </div>
                     <div class="custom-select-wrap" id="tzSelectWrap">
                         <select id="setTimezone" class="settings-select-field" aria-label="Regional timezone"></select>
-                        <span class="select-chevron" aria-hidden="true">⌄</span>
+                        <svg class="select-chevron ui-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2L8 10l3.8-3.8"/></svg>
                     </div>
                     <div class="tz-sub-caption" id="tzSubCaption">Ha Noi, Viet Nam • GMT+7</div>
                 </div>
@@ -884,6 +938,7 @@
 </div>
 
 <!-- Scripts (modular) -->
+<script src="js/landscape.js"></script>
 <script src="script.js"></script>
 <script src="js/focus.js"></script>
 <script src="js/draggable.js"></script>

@@ -781,9 +781,12 @@ function getC(hf) {
     };
 }
 
-/* ── Stars Canvas (Offscreen Sprite Cached) ── */
+/* ── Stars & Realistic Meteors Canvas (Offscreen Sprite Cached) ── */
 let stars = [];
 let starSprite = null;
+let meteorHeadSprite = null;
+let meteors = [];
+let nextMeteorTs = 0;
 
 function buildStarSprite() {
     const sc = document.createElement('canvas');
@@ -799,14 +802,31 @@ function buildStarSprite() {
     starSprite = sc;
 }
 
+function buildMeteorHeadSprite() {
+    const sc = document.createElement('canvas');
+    sc.width = 48;
+    sc.height = 48;
+    const gctx = sc.getContext('2d');
+    const g = gctx.createRadialGradient(24, 24, 0, 24, 24, 23);
+    g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    g.addColorStop(0.22, 'rgba(224, 246, 255, 0.85)');
+    g.addColorStop(0.50, 'rgba(186, 230, 253, 0.34)');
+    g.addColorStop(0.76, 'rgba(253, 224, 148, 0.12)');
+    g.addColorStop(1, 'rgba(253, 224, 148, 0)');
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 48, 48);
+    meteorHeadSprite = sc;
+}
+
 function initStars() {
     const dpr = getDpr();
     starsW = sCvs.offsetWidth || window.innerWidth;
-    starsH = sCvs.offsetHeight || Math.floor(window.innerHeight * 0.65);
+    starsH = sCvs.offsetHeight || Math.floor(window.innerHeight * 0.70);
     sCvs.width = Math.floor(starsW * dpr);
     sCvs.height = Math.floor(starsH * dpr);
     sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!starSprite) buildStarSprite();
+    if (!meteorHeadSprite) buildMeteorHeadSprite();
 
     stars = [];
     const maxStars = settings.fpsMode === 'eco' ? 130 : 260;
@@ -822,7 +842,180 @@ function initStars() {
     }
 }
 
-function drawStars(t) {
+function spawnMeteor(t, opts = {}) {
+    if (!starsW || !starsH || meteors.length >= 3) return null;
+    const now = Number.isFinite(t) ? t : performance.now();
+    const delayMs = opts.delayMs || 0;
+    const dir = opts.dir !== undefined ? opts.dir : (Math.random() < 0.78 ? -1 : 1);
+    const angleDeg = opts.angleDeg !== undefined ? opts.angleDeg : (18 + Math.random() * 24);
+    const rad = (angleDeg * Math.PI) / 180;
+    const speed = opts.speed !== undefined ? opts.speed : (420 + Math.random() * 360); // px/s
+    const startX = opts.x !== undefined ? opts.x : starsW * (dir < 0 ? (0.30 + Math.random() * 0.62) : (0.08 + Math.random() * 0.50));
+    const startY = opts.y !== undefined ? opts.y : starsH * (0.04 + Math.random() * 0.30);
+    const durationMs = opts.durationMs !== undefined ? opts.durationMs : (680 + Math.random() * 670);
+    const bright = opts.bright !== undefined ? opts.bright : (Math.random() < 0.42);
+
+    const meteor = {
+        x: startX,
+        y: startY,
+        vx: dir * Math.cos(rad) * speed,
+        vy: Math.sin(rad) * speed * (0.85 + Math.random() * 0.28),
+        ay: 28 + Math.random() * 36,
+        bornAt: now + delayMs,
+        durationMs,
+        wakeHoldMs: 280 + Math.random() * 180,
+        size: bright ? (1.9 + Math.random() * 0.9) : (1.2 + Math.random() * 0.6),
+        flickerSeed: Math.random() * 20,
+        hasTerminalFlare: bright && Math.random() < 0.65,
+        trail: [],
+        sparks: [],
+        sparkBudget: bright ? (3 + Math.floor(Math.random() * 3)) : 0
+    };
+    meteors.push(meteor);
+
+    // Subtle 12% companion meteor along nearly parallel radiant vector
+    if (!opts.isCompanion && Math.random() < 0.12 && meteors.length < 3) {
+        spawnMeteor(now, {
+            isCompanion: true,
+            delayMs: 250 + Math.random() * 400,
+            dir,
+            angleDeg: angleDeg + (Math.random() - 0.5) * 3.5,
+            speed: speed * (0.82 + Math.random() * 0.22),
+            x: Math.max(starsW * 0.06, Math.min(starsW * 0.94, startX + (Math.random() - 0.5) * starsW * 0.14)),
+            y: Math.max(starsH * 0.03, Math.min(starsH * 0.36, startY + (Math.random() - 0.5) * starsH * 0.08)),
+            durationMs: durationMs * 0.85,
+            bright: false
+        });
+    }
+    return meteor;
+}
+
+function drawMeteors(t, dt, sOp) {
+    if (!meteors.length) return;
+    const sec = dt > 0 ? (dt * 16.6667) / 1000 : 0;
+    const visMul = Math.min(1, Math.max(0.25, sOp));
+
+    for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        if (t < m.bornAt) continue;
+
+        const ageMs = t - m.bornAt;
+        const p = ageMs / m.durationMs;
+
+        if (ageMs > m.durationMs + m.wakeHoldMs) {
+            meteors.splice(i, 1);
+            continue;
+        }
+
+        const isActive = p <= 1;
+        if (isActive && sec > 0) {
+            m.vy += m.ay * sec;
+            m.x += m.vx * sec;
+            m.y += m.vy * sec;
+            m.trail.push({ x: m.x, y: m.y, bornAt: t });
+            if (m.trail.length > 26) m.trail.shift();
+
+            if (m.sparkBudget > 0 && p > 0.22 && p < 0.86 && Math.random() < 0.34) {
+                m.sparkBudget--;
+                m.sparks.push({
+                    x: m.x,
+                    y: m.y,
+                    vx: m.vx * 0.16 + (Math.random() - 0.5) * 44,
+                    vy: m.vy * 0.16 + (Math.random() - 0.5) * 38,
+                    life: 1,
+                    r: 0.9 + Math.random() * 0.9
+                });
+            }
+        } else if (m.trail.length === 0 && isActive) {
+            m.trail.push({ x: m.x, y: m.y, bornAt: t });
+        }
+
+        // Physical atmospheric ablation curve: ignition -> flicker incandescence -> terminal flare -> burnout
+        let headAlpha = 0;
+        if (isActive) {
+            if (p < 0.16) headAlpha = p / 0.16;
+            else if (p < 0.68) headAlpha = 1;
+            else headAlpha = Math.pow(Math.max(0, 1 - (p - 0.68) / 0.32), 1.65);
+
+            const flicker = 0.88 + 0.12 * Math.sin(t * 0.045 + m.flickerSeed) * Math.cos(t * 0.023);
+            const flare = m.hasTerminalFlare && p > 0.66 && p < 0.80
+                ? 1 + 0.38 * Math.sin(((p - 0.66) / 0.14) * Math.PI)
+                : 1;
+            headAlpha = Math.min(1, headAlpha * flicker * flare) * visMul;
+        }
+
+        const wakeDecay = isActive ? visMul : Math.max(0, 1 - (ageMs - m.durationMs) / m.wakeHoldMs) * visMul * 0.72;
+
+        // Multi-layer tapered curved trail
+        if (m.trail.length >= 2 && wakeDecay > 0.01) {
+            sCtx.lineCap = 'round';
+            const nPts = m.trail.length;
+            for (let k = 1; k < nPts; k++) {
+                const pt0 = m.trail[k - 1];
+                const pt1 = m.trail[k];
+                const u = k / (nPts - 1);
+                const ptFade = Math.max(0, 1 - (t - pt1.bornAt) / 360);
+                const segAlpha = u * u * ptFade * wakeDecay;
+                if (segAlpha <= 0.008) continue;
+
+                // Soft outer ionized plasma wake (cool cyan-blue blending to warm trail)
+                sCtx.strokeStyle = u > 0.45
+                    ? `rgba(186, 230, 253, ${(segAlpha * 0.36).toFixed(3)})`
+                    : `rgba(253, 224, 148, ${(segAlpha * 0.26).toFixed(3)})`;
+                sCtx.lineWidth = Math.max(0.8, (1.4 + u * 3.8) * m.size * 0.55);
+                sCtx.beginPath();
+                sCtx.moveTo(pt0.x, pt0.y);
+                sCtx.lineTo(pt1.x, pt1.y);
+                sCtx.stroke();
+
+                // Crisp tapering incandescent core
+                sCtx.strokeStyle = `rgba(255, 255, 255, ${(segAlpha * 0.88).toFixed(3)})`;
+                sCtx.lineWidth = Math.max(0.5, u * m.size * 1.15);
+                sCtx.beginPath();
+                sCtx.moveTo(pt0.x, pt0.y);
+                sCtx.lineTo(pt1.x, pt1.y);
+                sCtx.stroke();
+            }
+        }
+
+        // Fading ablation spark droplets
+        for (let spIdx = m.sparks.length - 1; spIdx >= 0; spIdx--) {
+            const sp = m.sparks[spIdx];
+            if (sec > 0) {
+                sp.x += sp.vx * sec;
+                sp.y += sp.vy * sec + 18 * sec;
+                sp.life -= sec * 2.4;
+            }
+            if (sp.life <= 0) {
+                m.sparks.splice(spIdx, 1);
+                continue;
+            }
+            sCtx.globalAlpha = sp.life * 0.78 * visMul;
+            sCtx.fillStyle = '#fde68a';
+            sCtx.beginPath();
+            sCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+            sCtx.fill();
+        }
+        sCtx.globalAlpha = 1;
+
+        // Glowing meteoroid coma & pinpoint nucleus
+        if (isActive && headAlpha > 0.02) {
+            if (meteorHeadSprite) {
+                const haloSz = (16 + m.size * 8) * (m.hasTerminalFlare && p > 0.66 && p < 0.80 ? 1.25 : 1);
+                sCtx.globalAlpha = Math.min(1, headAlpha * 0.92);
+                sCtx.drawImage(meteorHeadSprite, m.x - haloSz * 0.5, m.y - haloSz * 0.5, haloSz, haloSz);
+            }
+            sCtx.globalAlpha = Math.min(1, headAlpha);
+            sCtx.fillStyle = '#ffffff';
+            sCtx.beginPath();
+            sCtx.arc(m.x, m.y, m.size * 0.95, 0, Math.PI * 2);
+            sCtx.fill();
+            sCtx.globalAlpha = 1;
+        }
+    }
+}
+
+function drawStars(t, dt = 0, sOp = 1) {
     sCtx.clearRect(0, 0, starsW, starsH);
     for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
@@ -838,6 +1031,7 @@ function drawStars(t) {
         sCtx.fillRect(s.x - s.r * 0.5, s.y - s.r * 0.5, s.r * 1.4, s.r * 1.4);
     }
     sCtx.globalAlpha = 1;
+    drawMeteors(t, dt, sOp);
 }
 
 /* ── Fireflies Particles Canvas (Offscreen Sprite + Delta-Time) ── */
@@ -850,14 +1044,15 @@ function buildFireflySprite() {
     sc.height = 64;
     const sctx = sc.getContext('2d');
     const g = sctx.createRadialGradient(32, 32, 0, 32, 32, 28);
-    g.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
-    g.addColorStop(0.45, 'rgba(180, 255, 120, 0.28)');
-    g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    g.addColorStop(0, 'rgba(255, 249, 214, 0.96)');
+    g.addColorStop(0.28, 'rgba(217, 249, 157, 0.58)');
+    g.addColorStop(0.62, 'rgba(163, 230, 53, 0.22)');
+    g.addColorStop(1, 'rgba(163, 230, 53, 0)');
     sctx.fillStyle = g;
     sctx.fillRect(0, 0, 64, 64);
     sctx.beginPath();
-    sctx.arc(32, 32, 3.2, 0, Math.PI * 2);
-    sctx.fillStyle = 'rgba(235, 255, 215, 0.95)';
+    sctx.arc(32, 32, 3.0, 0, Math.PI * 2);
+    sctx.fillStyle = 'rgba(255, 252, 232, 0.98)';
     sctx.fill();
     fireflySprite = sc;
 }
@@ -923,6 +1118,7 @@ function drawParts(t, sOp, dt) {
         if (p.y > partsH + 20) p.y = -20;
 
         const gl = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 0.0018 + p.ph));
+        p.gl = gl;
         const a = gl * bOp;
         if (isN && fireflySprite) {
             const drawSize = p.r * 16;
@@ -939,19 +1135,12 @@ function drawParts(t, sOp, dt) {
     pCtx.globalAlpha = 1;
 }
 
-let lastSh = 0;
 function maybeShoot(t, sOp) {
-    if (motionPaused || sOp < 0.3) return;
-    if (t - lastSh < 5000 + Math.random() * 9000) return;
-    lastSh = t;
-    const container = document.getElementById('shootingStars');
-    if (!container) return;
-    const el = document.createElement('div');
-    el.className = 'shooting-star';
-    el.style.top = `${(Math.random() * 32).toFixed(1)}%`;
-    el.style.left = `${(35 + Math.random() * 50).toFixed(1)}%`;
-    container.appendChild(el);
-    setTimeout(() => el.remove(), 1100);
+    if (motionPaused || sOp < 0.25) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (t < nextMeteorTs) return;
+    nextMeteorTs = t + 3600 + Math.random() * 6400;
+    spawnMeteor(t);
 }
 
 /* ── Celestial Positioning (GPU translate3d only) ── */
@@ -1559,6 +1748,9 @@ function initSettingsListeners() {
     setFireflies?.addEventListener('change', () => {
         settings.showFireflies = setFireflies.checked;
         saveLocalSettings();
+        const { c, dayFade } = renderClockAndSky(1);
+        drawParts(performance.now(), c.star, 0);
+        window.DayNightLandscape?.renderDynamic(performance.now(), 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused);
     });
 
     themeCardSelector?.addEventListener('click', cycleTheme);
@@ -1812,6 +2004,33 @@ const ResponsiveLayoutGuard = (() => {
             }
         }
 
+        const leftBox = document.querySelector('.hud-top-left');
+        if (isShown(leftBox)) {
+            const lr = leftBox.getBoundingClientRect();
+            for (const sel of ['#exhibitionHubLink', '#weatherWidget']) {
+                const el = document.querySelector(sel);
+                if (!isShown(el)) continue;
+                const r = el.getBoundingClientRect();
+                if (r.left < lr.left - 0.5 || r.right > lr.right + 0.5 || r.top < lr.top - 0.5 || r.bottom > lr.bottom + 0.5) {
+                    outOfBounds.push({ sel: `${sel} (outside .hud-top-left)`, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
+                }
+            }
+        }
+
+        // Verify icon-only square buttons keep their active SVG icons cleanly inside bounds
+        const iconBtns = ['#pomoMinimize', '#pomoMiniPlay', '#lofiMinimizeBtn', '#lofiMiniPlayBtn', '#poemNextBtn', '#poemDismissBtn'];
+        for (const sel of iconBtns) {
+            const btn = document.querySelector(sel);
+            if (!isShown(btn)) continue;
+            const br = btn.getBoundingClientRect();
+            const activeSvg = Array.from(btn.querySelectorAll('svg')).find((svg) => getComputedStyle(svg).display !== 'none');
+            if (!activeSvg) continue;
+            const sr = activeSvg.getBoundingClientRect();
+            if (sr.left < br.left - 1 || sr.right > br.right + 1 || sr.top < br.top - 1 || sr.bottom > br.bottom + 1) {
+                outOfBounds.push({ sel: `${sel} svg (clipped)`, rect: { left: sr.left, top: sr.top, right: sr.right, bottom: sr.bottom } });
+            }
+        }
+
         return {
             ok: !overflowX && outOfBounds.length === 0 && overlaps.length === 0,
             vw,
@@ -1941,37 +2160,82 @@ const fpsValueDisplay = document.getElementById('fpsValueDisplay');
 
 function applySkyVisuals(c, dayFade, season, visualHour) {
     let tintC = 'transparent', tintO = 0;
-    if (season === 'Autumn') { tintC = '#FFB300'; tintO = 0.15; }
+    if (season === 'Autumn') { tintC = '#FFB300'; tintO = 0.14; }
     if (season === 'Winter') { tintC = '#FFFFFF'; tintO = 0.22; }
     seasonTint.style.background = tintC;
     seasonTint.style.opacity = String(season === 'Winter' ? Math.max(0.08, tintO * (0.4 + 0.6 * dayFade)) : tintO * dayFade);
 
+    const blendS = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    const isGolden = (visualHour >= 4.8 && visualHour < 7.6) || (visualHour >= 16.8 && visualHour < 19.6);
     if (season === 'Winter') {
-        const blendS = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-        const snowC = blendS([45, 58, 92], [240, 248, 255], dayFade);
-        c.l1[0] = blendS(c.l1[0], snowC, 0.85);
-        c.l2[0] = blendS(c.l2[0], snowC, 0.88);
-        c.l3[0] = blendS(c.l3[0], snowC, 0.91);
-        c.l4[0] = blendS(c.l4[0], snowC, 0.94);
-        c.l5[0] = blendS(c.l5[0], snowC, 0.98);
+        const baseSnow = blendS([48, 60, 96], [240, 248, 255], dayFade);
+        const snowC = isGolden ? blendS(baseSnow, [246, 186, 152], 0.42) : baseSnow;
+        c.l1[0] = blendS(c.l1[0], snowC, 0.80);
+        c.l2[0] = blendS(c.l2[0], snowC, 0.84);
+        c.l3[0] = blendS(c.l3[0], snowC, 0.88);
+        c.l4[0] = blendS(c.l4[0], snowC, 0.90);
+        c.l5[0] = blendS(c.l5[0], snowC, 0.94);
+        const snowBody = isGolden ? blendS([68, 54, 88], [218, 166, 152], 0.42) : blendS([32, 44, 78], [186, 206, 232], dayFade);
+        c.l1[1] = blendS(c.l1[1], snowBody, 0.48);
+        c.l2[1] = blendS(c.l2[1], snowBody, 0.44);
+        c.l3[1] = blendS(c.l3[1], snowBody, 0.40);
+        c.l4[1] = blendS(c.l4[1], snowBody, 0.36);
+    } else if (season === 'Spring') {
+        c.l4[0] = blendS(c.l4[0], [44, 108, 74], 0.28 * dayFade);
+        c.l5[0] = blendS(c.l5[0], [52, 134, 72], 0.44 * dayFade);
+    } else if (season === 'Summer') {
+        c.l4[0] = blendS(c.l4[0], [34, 96, 60], 0.30 * dayFade);
+        c.l5[0] = blendS(c.l5[0], [42, 122, 62], 0.46 * dayFade);
+    } else if (season === 'Autumn') {
+        c.l4[0] = blendS(c.l4[0], [88, 106, 52], 0.28 * dayFade);
+        c.l5[0] = blendS(c.l5[0], [92, 124, 54], 0.42 * dayFade);
     }
 
-    scene.style.background = `linear-gradient(180deg, ${rgb(c.skyT)} 0%, ${rgb(c.skyM)} 48%, ${rgb(c.skyB)} 100%)`;
+    const skyLower = blendS(c.skyB, c.hor, Math.min(0.45, c.horOp * 0.55));
+    scene.style.background = `linear-gradient(180deg, ${rgb(c.skyT)} 0%, ${rgb(c.skyM)} 42%, ${rgb(c.skyB)} 74%, ${rgb(skyLower)} 100%)`;
     document.getElementById('skyRadial').style.background = c.rad;
     document.getElementById('skyHaze').style.background = c.haze;
 
+    const ridgeRgb = isGolden ? [255, 206, 146] : (dayFade > 0.35 ? [228, 242, 255] : [148, 184, 248]);
+    const ridgeOp = dayFade > 0.35 ? (isGolden ? 0.28 : 0.19) : 0.14;
+    const ridgeShadowRgb = isGolden ? [36, 18, 42] : (dayFade > 0.35 ? [14, 34, 62] : [6, 8, 24]);
+    const ridgeShadowOp = dayFade > 0.35 ? (isGolden ? 0.20 : 0.15) : 0.24;
+    const snowCapRgb = isGolden ? [255, 224, 198] : (dayFade > 0.35 ? [246, 250, 255] : [172, 200, 238]);
+    const snowCapOp = season === 'Winter' ? (0.52 + 0.38 * dayFade) : (0.16 + 0.24 * dayFade);
+    const mistRgb = season === 'Winter'
+        ? (isGolden ? blendS([160, 118, 140], [244, 186, 152], 0.55) : blendS([76, 98, 144], [228, 240, 255], dayFade))
+        : (isGolden ? [248, 174, 134] : blendS([68, 54, 140], [206, 226, 248], dayFade));
+    const mistOp = isGolden ? 0.42 : (0.24 + 0.14 * dayFade);
+
+    const midStop = (pair) => blendS(pair[0], pair[1], 0.50);
+    const horRgbStr = `${c.hor[0] | 0}, ${c.hor[1] | 0}, ${c.hor[2] | 0}`;
+    const mistRgbStr = `${mistRgb[0] | 0}, ${mistRgb[1] | 0}, ${mistRgb[2] | 0}`;
+
     const s = root.style;
+    root.dataset.season = season.toLowerCase();
     s.setProperty('--star-opacity', c.star);
     s.setProperty('--ray-color', c.rayC);
     s.setProperty('--ray-opacity', c.rayOp);
     s.setProperty('--horizon-color', rgb(c.hor));
+    s.setProperty('--horizon-rgb', horRgbStr);
     s.setProperty('--horizon-opacity', c.horOp);
-    s.setProperty('--l1-peak', rgb(c.l1[0])); s.setProperty('--l1-body', rgb(c.l1[1]));
-    s.setProperty('--l2-peak', rgb(c.l2[0])); s.setProperty('--l2-body', rgb(c.l2[1]));
-    s.setProperty('--l3-peak', rgb(c.l3[0])); s.setProperty('--l3-body', rgb(c.l3[1]));
-    s.setProperty('--l4-peak', rgb(c.l4[0])); s.setProperty('--l4-body', rgb(c.l4[1]));
-    s.setProperty('--l5-peak', rgb(c.l5[0])); s.setProperty('--l5-body', rgb(c.l5[1]));
+    s.setProperty('--l1-peak', rgb(c.l1[0])); s.setProperty('--l1-mid', rgb(midStop(c.l1))); s.setProperty('--l1-body', rgb(c.l1[1]));
+    s.setProperty('--l2-peak', rgb(c.l2[0])); s.setProperty('--l2-mid', rgb(midStop(c.l2))); s.setProperty('--l2-body', rgb(c.l2[1]));
+    s.setProperty('--l3-peak', rgb(c.l3[0])); s.setProperty('--l3-mid', rgb(midStop(c.l3))); s.setProperty('--l3-body', rgb(c.l3[1]));
+    s.setProperty('--l4-peak', rgb(c.l4[0])); s.setProperty('--l4-mid', rgb(midStop(c.l4))); s.setProperty('--l4-body', rgb(c.l4[1]));
+    s.setProperty('--l5-peak', rgb(c.l5[0])); s.setProperty('--l5-mid', rgb(midStop(c.l5))); s.setProperty('--l5-body', rgb(c.l5[1]));
     s.setProperty('--gnd-color', rgb(c.gnd));
+    s.setProperty('--ridge-lit', `rgba(${ridgeRgb[0]},${ridgeRgb[1]},${ridgeRgb[2]},1)`);
+    s.setProperty('--ridge-lit-op', ridgeOp.toFixed(2));
+    s.setProperty('--ridge-shadow', `rgba(${ridgeShadowRgb[0]},${ridgeShadowRgb[1]},${ridgeShadowRgb[2]},1)`);
+    s.setProperty('--ridge-shadow-op', ridgeShadowOp.toFixed(2));
+    s.setProperty('--snow-cap-color', `rgba(${snowCapRgb[0]},${snowCapRgb[1]},${snowCapRgb[2]},1)`);
+    s.setProperty('--snow-cap-op', snowCapOp.toFixed(2));
+    s.setProperty('--mist-color', `rgba(${mistRgbStr},0.34)`);
+    s.setProperty('--mist-rgb', mistRgbStr);
+    s.setProperty('--mist-op', mistOp.toFixed(2));
+
+    window.DayNightLandscape?.renderStatic(season, dayFade, visualHour);
 
     const phaseId = getPhaseId(visualHour);
     if (phaseId !== lastPhaseId) {
@@ -2065,9 +2329,11 @@ function renderClockAndSky(dt = 1) {
 
 function renderStaticFrame() {
     const { c, dayFade } = renderClockAndSky(1);
-    drawStars(performance.now());
-    drawParts(performance.now(), c.star, 0);
-    drawSeasonParticles(performance.now(), dayFade, 0);
+    const now = performance.now();
+    drawStars(now, 0, c.star);
+    drawParts(now, c.star, 0);
+    drawSeasonParticles(now, dayFade, 0);
+    window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused);
     if (fpsValueDisplay) fpsValueDisplay.textContent = 'PAUSED';
 }
 
@@ -2107,10 +2373,11 @@ function update(ts) {
     const { c, dayFade } = renderClockAndSky(dt);
 
     if (settings.fpsMode !== 'eco' || (fpsFrameCount % 2 === 0)) {
-        drawStars(ts);
-        drawParts(ts, c.star, dt);
         maybeShoot(ts, c.star);
+        drawStars(ts, dt, c.star);
+        drawParts(ts, c.star, dt);
         drawSeasonParticles(ts, dayFade, dt);
+        window.DayNightLandscape?.renderDynamic(ts, dt, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused);
     }
 
     rafId = requestAnimationFrame(update);
@@ -2164,6 +2431,7 @@ function init() {
     applyUrlOverrides();
     initTimezoneUI();
     initSettingsListeners();
+    window.DayNightLandscape?.init();
     applySettingsToUI();
     initPoemBar();
     initInteractiveGlassSheen();
@@ -2209,6 +2477,7 @@ function init() {
     const handleResize = () => {
         initStars();
         initParts();
+        window.DayNightLandscape?.resize();
         if (currentSeason) initSeasonParticles(currentSeason);
         lastRenderedSecond = '';
         renderStaticFrame();
@@ -2262,6 +2531,7 @@ window.__dayNightDebug = {
         const { dayFade } = renderClockAndSky(1);
         drawSeasonParticles(performance.now(), dayFade, 0);
     },
+    spawnShootingStar: () => Boolean(spawnMeteor(performance.now())),
     getTelemetry: () => ({
         phase: root.dataset.phase || '',
         theme: settings.theme,
@@ -2272,7 +2542,9 @@ window.__dayNightDebug = {
         latencyUnitScale,
         seasonPartsAllocated: seasonParts.length,
         activeSeasonUnits,
-        fireflyPartsAllocated: parts.length
+        fireflyPartsAllocated: parts.length,
+        activeMeteors: meteors.length,
+        landscape: window.DayNightLandscape?.getTelemetry() || null
     })
 };
 

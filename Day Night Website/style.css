@@ -20,15 +20,25 @@
     --ray-color: rgba(255, 220, 100, 0);
     --ray-opacity: 0;
     --horizon-color: rgba(75, 48, 130, 0.35);
+    --horizon-rgb: 75, 48, 130;
     --horizon-opacity: 0.2;
 
-    /* Crisp Multi-layered Mountain Colors */
-    --l1-peak: #472b84; --l1-body: #321c64;
-    --l2-peak: #39206f; --l2-body: #281454;
-    --l3-peak: #2c165a; --l3-body: #1c0d40;
-    --l4-peak: #1e0e41; --l4-body: #13082e;
-    --l5-peak: #13072d; --l5-body: #0a041b;
+    /* Crisp Multi-layered Alpine Mountain Colors (3-Stop Atmospheric Perspective) */
+    --l1-peak: #472b84; --l1-mid: #3c2374; --l1-body: #321c64;
+    --l2-peak: #39206f; --l2-mid: #301a61; --l2-body: #281454;
+    --l3-peak: #2c165a; --l3-mid: #24114d; --l3-body: #1c0d40;
+    --l4-peak: #1e0e41; --l4-mid: #180b37; --l4-body: #13082e;
+    --l5-peak: #13072d; --l5-mid: #0e0524; --l5-body: #0a041b;
     --gnd-color: #070314;
+    --ridge-lit: rgba(185, 210, 255, 0.22);
+    --ridge-lit-op: 0.26;
+    --ridge-shadow: rgba(6, 8, 24, 0.42);
+    --ridge-shadow-op: 0.24;
+    --snow-cap-color: rgba(215, 232, 255, 0.45);
+    --snow-cap-op: 0.42;
+    --mist-color: rgba(95, 78, 175, 0.24);
+    --mist-rgb: 95, 78, 175;
+    --mist-op: 0.32;
 
     /* Architectural Surface & Hairline Tokens */
     --text-primary: #f4f2ee;
@@ -174,18 +184,18 @@ html[data-phase="noon"] .sky-aurora {
 }
 .ray {
     position: absolute;
-    bottom: 35%;
-    background: var(--ray-color);
+    bottom: 18%;
+    background: linear-gradient(to top, transparent 0%, var(--ray-color) 32%, transparent 100%);
     transform-origin: bottom center;
-    border-radius: 0 0 50% 50%;
-    filter: blur(8px);
+    border-radius: 50%;
+    filter: blur(10px);
 }
-.r1 { left: 38%; width: 4px; height: 35dvh; transform: rotate(-12deg); opacity: .7; }
-.r2 { left: 44%; width: 3px; height: 42dvh; transform: rotate(-5deg); opacity: .5; }
-.r3 { left: 50%; width: 5px; height: 50dvh; transform: rotate(0); opacity: .8; }
-.r4 { left: 56%; width: 3px; height: 40dvh; transform: rotate(6deg); opacity: .5; }
-.r5 { left: 62%; width: 4px; height: 33dvh; transform: rotate(14deg); opacity: .6; }
-.r6 { left: 68%; width: 3px; height: 38dvh; transform: rotate(20deg); opacity: .5; }
+.r1 { left: 38%; width: 5px; height: 48dvh; transform: rotate(-12deg); opacity: .65; }
+.r2 { left: 44%; width: 4px; height: 55dvh; transform: rotate(-5deg); opacity: .48; }
+.r3 { left: 50%; width: 6px; height: 62dvh; transform: rotate(0); opacity: .75; }
+.r4 { left: 56%; width: 4px; height: 54dvh; transform: rotate(6deg); opacity: .48; }
+.r5 { left: 62%; width: 5px; height: 46dvh; transform: rotate(14deg); opacity: .55; }
+.r6 { left: 68%; width: 4px; height: 50dvh; transform: rotate(20deg); opacity: .45; }
 
 #starsCanvas, #particlesCanvas, #shootingStars, #seasonCanvas {
     position: absolute;
@@ -195,14 +205,16 @@ html[data-phase="noon"] .sky-aurora {
     pointer-events: none;
 }
 #starsCanvas {
-    height: 65%;
+    height: 70%;
     opacity: var(--star-opacity);
     transition: opacity 1.5s ease;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
     z-index: 4;
 }
-#particlesCanvas { height: 100%; z-index: 15; }
+#particlesCanvas { height: 100%; z-index: 19; }
 #shootingStars { height: 50%; z-index: 5; overflow: hidden; }
-.season-canvas { height: 100%; z-index: 8; transition: opacity 1s ease; }
+.season-canvas { height: 100%; z-index: 18; transition: opacity 1s ease; }
 
 .shooting-star {
     position: absolute;
@@ -408,15 +420,23 @@ html[data-motion="paused"] .shooting-star {
 }
 .moon-svg { width: 100%; height: 100%; display: block; transform: rotate(-15deg); }
 
+/* Seamless Double-Feathered Atmospheric Horizon Glow (Zero Hard Cut Through Mountains) */
 .horizon-glow {
     position: absolute;
-    bottom: 38%;
+    bottom: 8%;
     left: 0;
     width: 100%;
-    height: 220px;
-    background: linear-gradient(to top, var(--horizon-color), transparent);
+    height: 58%;
+    background: linear-gradient(
+        to top,
+        rgba(var(--horizon-rgb), 0) 0%,
+        rgba(var(--horizon-rgb), 0.34) 24%,
+        rgba(var(--horizon-rgb), 0.78) 44%,
+        rgba(var(--horizon-rgb), 0.36) 68%,
+        rgba(var(--horizon-rgb), 0) 100%
+    );
     opacity: var(--horizon-opacity);
-    transition: opacity 1.5s ease;
+    transition: opacity 220ms linear;
     z-index: 7;
     pointer-events: none;
 }
@@ -431,16 +451,21 @@ html[data-motion="paused"] .shooting-star {
     width: 100%;
     pointer-events: none;
 }
-.stop-p1 { stop-color: var(--l1-peak); transition: stop-color 1.5s ease; }
-.stop-b1 { stop-color: var(--l1-body); transition: stop-color 1.5s ease; }
-.stop-p2 { stop-color: var(--l2-peak); transition: stop-color 1.5s ease; }
-.stop-b2 { stop-color: var(--l2-body); transition: stop-color 1.5s ease; }
-.stop-p3 { stop-color: var(--l3-peak); transition: stop-color 1.5s ease; }
-.stop-b3 { stop-color: var(--l3-body); transition: stop-color 1.5s ease; }
-.stop-p4 { stop-color: var(--l4-peak); transition: stop-color 1.5s ease; }
-.stop-b4 { stop-color: var(--l4-body); transition: stop-color 1.5s ease; }
-.stop-p5 { stop-color: var(--l5-peak); transition: stop-color 1.5s ease; }
-.stop-b5 { stop-color: var(--l5-body); transition: stop-color 1.5s ease; }
+.stop-p1 { stop-color: var(--l1-peak); transition: stop-color 180ms linear; }
+.stop-m1 { stop-color: var(--l1-mid); transition: stop-color 180ms linear; }
+.stop-b1 { stop-color: var(--l1-body); transition: stop-color 180ms linear; }
+.stop-p2 { stop-color: var(--l2-peak); transition: stop-color 180ms linear; }
+.stop-m2 { stop-color: var(--l2-mid); transition: stop-color 180ms linear; }
+.stop-b2 { stop-color: var(--l2-body); transition: stop-color 180ms linear; }
+.stop-p3 { stop-color: var(--l3-peak); transition: stop-color 180ms linear; }
+.stop-m3 { stop-color: var(--l3-mid); transition: stop-color 180ms linear; }
+.stop-b3 { stop-color: var(--l3-body); transition: stop-color 180ms linear; }
+.stop-p4 { stop-color: var(--l4-peak); transition: stop-color 180ms linear; }
+.stop-m4 { stop-color: var(--l4-mid); transition: stop-color 180ms linear; }
+.stop-b4 { stop-color: var(--l4-body); transition: stop-color 180ms linear; }
+.stop-p5 { stop-color: var(--l5-peak); transition: stop-color 180ms linear; }
+.stop-m5 { stop-color: var(--l5-mid); transition: stop-color 180ms linear; }
+.stop-b5 { stop-color: var(--l5-body); transition: stop-color 180ms linear; }
 
 .l1 { height: 44%; z-index: 10; }
 .l2 { height: 37%; z-index: 11; }
@@ -448,16 +473,87 @@ html[data-motion="paused"] .shooting-star {
 .l4 { height: 23%; z-index: 13; }
 .l5 { height: 16%; z-index: 14; }
 
+.ridge-lit {
+    fill: var(--ridge-lit);
+    opacity: var(--ridge-lit-op);
+    transition: fill 180ms linear, opacity 180ms linear;
+}
+
+.ridge-shadow {
+    fill: var(--ridge-shadow);
+    opacity: var(--ridge-shadow-op);
+    transition: fill 180ms linear, opacity 180ms linear;
+}
+
+.snow-cap {
+    fill: var(--snow-cap-color);
+    opacity: var(--snow-cap-op);
+    transition: fill 180ms linear, opacity 180ms linear;
+}
+
+/* Soft Double-Feathered Valley Mist (Zero Hard Lower Cutoff Line) */
+.valley-mist {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+        to top,
+        rgba(var(--mist-rgb), 0) 0%,
+        rgba(var(--mist-rgb), 0.16) 28%,
+        rgba(var(--mist-rgb), 0.32) 50%,
+        rgba(var(--mist-rgb), 0.14) 76%,
+        rgba(var(--mist-rgb), 0) 100%
+    );
+    opacity: var(--mist-op);
+    transition: opacity 220ms linear;
+}
+.mist-1 { bottom: 14%; height: 28%; z-index: 10; }
+.mist-2 { bottom: 10%; height: 22%; z-index: 11; }
+
 .ground-base {
     position: absolute;
     bottom: 0;
     left: 0;
     width: 100%;
     height: 8.5%;
-    z-index: 15;
+    z-index: 14;
     background: var(--gnd-color);
-    transition: background 1.5s ease;
+    transition: background 180ms linear;
     pointer-events: none;
+}
+
+.landscape-canvas {
+    position: absolute;
+    pointer-events: none;
+}
+.landscape-base {
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 46%;
+    z-index: 15;
+}
+.mountain-light {
+    left: 0;
+    top: 46%;
+    width: 100%;
+    height: 54%;
+    z-index: 16;
+}
+.landscape-fx {
+    left: 0;
+    bottom: 0;
+    width: min(100%, max(160px, 44%));
+    height: 46%;
+    z-index: 17;
+}
+
+@media (max-width: 540px) and (orientation: portrait) {
+    .land-layer {
+        width: 164%;
+        left: -32%;
+    }
 }
 
 /* ══════════════════════════════════════════
@@ -528,6 +624,7 @@ html[data-embedded="true"] .hud-divider {
 .hud-link-pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     padding: 5px 10px;
     background: var(--glass-btn-bg);
@@ -538,6 +635,7 @@ html[data-embedded="true"] .hud-divider {
     text-decoration: none;
     font-size: 0.74rem;
     font-weight: 600;
+    line-height: 1;
     letter-spacing: 0.04em;
     white-space: nowrap;
     transition: transform 160ms var(--ease-spring), border-color 180ms ease, color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
@@ -553,7 +651,9 @@ html[data-embedded="true"] .hud-divider {
     transform: scale(0.96);
 }
 
-.hud-btn-icon {
+.hud-btn-icon,
+.ui-chevron {
+    display: block;
     flex-shrink: 0;
     opacity: 0.9;
 }
@@ -858,7 +958,13 @@ html[data-embedded="true"] .museum-return-link {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.tz-chevron { font-size: 0.78rem; color: var(--text-secondary); line-height: 1; flex-shrink: 0; }
+.tz-chevron {
+    width: 11px;
+    height: 11px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    display: block;
+}
 
 .hud-bottom-dock {
     display: flex;
@@ -1118,6 +1224,32 @@ html[data-embedded="true"] .museum-return-link {
     .phase-pill-btn { min-block-size: 23px; }
 }
 
+@media (max-width: 360px) {
+    .hud-frame {
+        padding: max(4px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+        gap: 3px;
+    }
+    .hud-top-bar { gap: 3px; }
+    .hud-link-pill {
+        padding: 3px 6px;
+        font-size: 0.62rem;
+        min-block-size: 26px;
+    }
+    .weather-widget { padding: 2px 5px; gap: 4px; }
+    .weather-sub { display: none; }
+    .clock-panel { padding: 5px 8px 5px; }
+    .clock-header { margin-bottom: 0; }
+    .clock-time { font-size: clamp(1.18rem, 8.8cqi, 1.8rem); margin: 1px 0; }
+    .clock-date { font-size: 0.64rem; margin-bottom: 3px; }
+    .clock-bottom-bar { padding-top: 4px; }
+    .seg-btn { padding: 2px 6px; font-size: 0.58rem; min-block-size: 21px; }
+    .tz-pill-btn { padding: 2px 6px; min-block-size: 21px; }
+    .tz-pill-text { font-size: 0.58rem; }
+    .phase-cycle-strip { margin-top: 4px; padding-top: 4px; gap: 3px; }
+    .phase-cycle-btn { min-block-size: 20px; font-size: 0.52rem; }
+    .phase-pill-btn { font-size: 0.52rem; min-block-size: 20px; padding: 2px 3px; }
+}
+
 @media (orientation: landscape) and (max-height: 540px), (max-height: 500px) {
     .hud-frame {
         padding: 5px max(10px, env(safe-area-inset-right, 0px)) 5px max(10px, env(safe-area-inset-left, 0px));
@@ -1132,6 +1264,9 @@ html[data-embedded="true"] .museum-return-link {
         gap: 5px;
         flex-wrap: nowrap;
         min-width: 0;
+        width: fit-content;
+        max-width: 100%;
+        justify-self: start;
         padding: 2px 5px;
         overflow: hidden;
     }
@@ -1168,22 +1303,34 @@ html[data-embedded="true"] .museum-return-link {
     .hud-poem-row { display: none; }
     .brand-header { display: none; }
     .clock-panel {
-        width: min(330px, 41vw);
+        width: min(330px, 40vw);
         padding: 6px 9px;
     }
     .clock-header { margin-bottom: 1px; }
     .clock-greeting { font-size: 0.58rem; }
-    .clock-time { font-size: clamp(1.28rem, 9.5cqi, 2.05rem); margin: 1px 0; }
+    .clock-time { font-size: clamp(1.24rem, 9.2cqi, 2.02rem); margin: 1px 0; }
     .clock-date { margin-bottom: 3px; font-size: 0.68rem; }
-    .clock-bottom-bar { padding-top: 4px; gap: 5px; }
+    .clock-bottom-bar { padding-top: 4px; gap: 5px; flex-wrap: nowrap; }
     .clock-bar-divider { display: none; }
     .seg-btn, .tz-pill-btn, .phase-cycle-btn { min-block-size: 22px; padding-top: 2px; padding-bottom: 2px; font-size: 0.58rem; }
     .phase-cycle-strip { margin-top: 4px; padding-top: 4px; gap: 3px; }
     .phase-current-label { font-size: 0.54rem; }
-    .phase-pill-btn { padding: 2px 4px; font-size: 0.52rem; min-block-size: auto !important; }
+    .phase-pills-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 3px;
+    }
+    .phase-pill-btn {
+        padding: 2px 3px;
+        font-size: 0.52rem;
+        min-block-size: 20px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }
 
-@media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
     .hud-frame {
         grid-template-rows: auto 0px minmax(0, 1fr);
     }
@@ -1216,6 +1363,17 @@ html[data-embedded="true"] .museum-return-link {
     }
     .weather-temp { font-size: 0.74rem; }
     .weather-sub { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 360px) {
+    .clock-panel {
+        width: min(296px, 38vw);
+        padding: 5px 7px;
+    }
+    .clock-time { font-size: clamp(1.1rem, 8.5cqi, 1.72rem); }
+    .clock-date { font-size: 0.62rem; margin-bottom: 2px; }
+    .phase-cycle-strip { margin-top: 3px; padding-top: 3px; gap: 2px; }
+    .phase-pill-btn { font-size: 0.48rem; min-block-size: 18px; }
 }
 
 /* Auto-Density Fallback (Activated automatically by ResponsiveLayoutGuard on overflow/overlap) */

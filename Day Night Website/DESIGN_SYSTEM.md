@@ -13,8 +13,8 @@ All design tokens are defined as CSS Custom Properties in `Day Night Website/sty
   - `--font-sans`: `'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif` (UI labels, EN/VI/TH)
   - `--font-mono`: `'JetBrains Mono', monospace` (tabular clock digits, telemetry, badges, phase pills)
 - **Atmosphere & Sky Tokens**:
-  - `--sky-top`, `--sky-mid`, `--sky-bottom`, `--sky-radial`, `--sky-haze-color`, `--star-opacity`, `--ray-color`, `--ray-opacity`, `--horizon-color`, `--horizon-opacity`
-  - Layered mountain stops: `--l1-peak`/`--l1-body` through `--l5-peak`/`--l5-body`, `--gnd-color`
+  - `--sky-top`, `--sky-mid`, `--sky-bottom`, `--sky-radial`, `--sky-haze-color`, `--star-opacity`, `--ray-color`, `--ray-opacity`, `--horizon-color`, `--horizon-rgb`, `--horizon-opacity`, `--mist-color`, `--mist-rgb`, `--mist-op`
+  - Layered 3-stop mountain gradients & alpine lighting: `--l1-peak`/`--l1-mid`/`--l1-body` through `--l5-peak`/`--l5-mid`/`--l5-body`, `--ridge-lit`/`--ridge-lit-op`, `--ridge-shadow`/`--ridge-shadow-op`, `--snow-cap-color`/`--snow-cap-op`, `--gnd-color`
 - **Saturated Translucent Glass & Surface Tokens** (`Day Night Website/style.css`):
 
 ```css
@@ -88,6 +88,9 @@ All components live in `Day Night Website/index.html` and are styled in `Day Nig
 ## 4. Asset Management
 
 - **Botanical & Snow Seasonal Particles**: Drawn procedurally onto offscreen 96×96 canvases (`seasonSpriteCache` in `Day Night Website/script.js`) for zero-CORS, 60–120FPS rendering on `#seasonCanvas`.
+- **Layered Alpine & Seasonal Landscape (`js/landscape.js`)**:
+  - `.horizon-glow` and `.valley-mist` use double-feathered vertical gradients (`alpha = 0` at both `0%` and `100%`) plus `#starsCanvas` vertical mask fade to eliminate mid-mountain cut seams, paired with `180ms–220ms linear` sky-mountain transition lock and portrait `.land-layer` relief (`width: 164%; left: -32%` at `max-width: 540px` portrait).
+  - `#landscapeBaseCanvas` (`landscape-base`) and `#landscapeFxCanvas` (`landscape-fx`) read exact `getBoundingClientRect()` bounds in `resize()` to lock CSS-vs-backing scale 1:1 across all viewports (`320×568`–`1440×900`), while `#mountainLightCanvas` (`0.35×`, ~30Hz) renders nighttime firefly pixel spotlights over pre-baked offscreen terrain sprites.
 - **Celestial Artwork**:
   - Sun (`#sunWrap`): Multi-stop CSS radial gradients + SVG fractalNoise granulation filter (no `conic-gradient`).
   - Moon (`#moonWrap`): Inline `<svg viewBox="0 0 200 200">` with multi-stop radial gradients, limb/terminator shading, lunar maria, and ≥10 crater primitives.
@@ -97,7 +100,7 @@ All components live in `Day Night Website/index.html` and are styled in `Day Nig
 
 ## 5. Icon System
 
-- **No Raw Emoji (`R-018`)**: All UI icons are crisp, inline monochrome `<svg>` vectors (`stroke="currentColor"` or `fill="currentColor"`) sized `11×11` to `14×14` so they inherit theme colors cleanly without OS glyph variance.
+- **No Raw Emoji or Misaligned Unicode Glyphs (`R-018`)**: All UI icons—including `.pomo-step-btn` (`−`/`+`) and `.task-delete-btn` (`×`)—are crisp inline monochrome `<svg>` vectors (`stroke="currentColor"` or `fill="currentColor"`) sized `10×10` to `14×14`, centered via `inline-flex` (`<= 1.6px` X/Y axis tolerance verified by `R6`).
 - **State-Toggle Icon Convention**: Dual-state action buttons embed `.icon-play` + `.icon-pause` or `.icon-min` + `.icon-max` SVG siblings toggled via `syncButtonIcon(btn, activeFirst)` in `js/pomodoro.js` and `js/lofi.js`.
 - **Favicon**: Inline SVG data-URI `<link rel="icon">` in `index.html` preventing `/favicon.ico` 404 errors (`R-037`).
 
@@ -119,12 +122,13 @@ All components live in `Day Night Website/index.html` and are styled in `Day Nig
 
 ```text
 Day Night Website/
-├── index.html          # Semantic 3-tier HUD, celestial SVGs, widgets, drawers, toast
-├── style.css           # Design tokens, sky/celestial layers, glass surfaces, layout grid & media queries
+├── index.html          # Semantic 3-tier HUD, celestial/alpine SVGs, landscape canvases, widgets, drawers
+├── style.css           # Design tokens, sky/celestial/alpine ridge layers, glass surfaces, layout grid & media queries
 ├── css/
 │   └── widgets.css     # Segmented menu bar, poetry ribbon, Pomodoro, Lofi, drawers, responsive overrides
 ├── script.js           # Time/sky engine, canvas particles, I18N (EN/VI/TH), toast, shortcuts, LayoutGuard
 ├── js/
+│   ├── landscape.js    # Seasonal meadow/snowfield, left waterfall, flora, nighttime firefly pixel spotlight
 │   ├── focus.js        # Focus mode toggle & URL/localStorage persistence
 │   ├── draggable.js    # Pointer-events GPU translate3d drag with viewport clamping
 │   ├── pomodoro.js     # Timer engine, presets, session badge, progress bar, chime

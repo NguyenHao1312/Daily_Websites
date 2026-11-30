@@ -1005,4 +1005,429 @@ describe('Part 2 — Day Night Cycle E2E', () => {
       await Promise.all([session.close(), srv.close()]);
     }
   });
+
+  test('R5 [Tier 1][Tier 2]: Seasonal meadow/snowfield, left-side animated waterfall, flora & nighttime firefly pixel-spotlight', async () => {
+    const srv = await startTestServer({ mode: 'day-night' });
+    const session = await launchChromeSession();
+
+    try {
+      const page = await session.newPage({ viewport: 'desktop' });
+      await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
+      await page.waitFor(() => Boolean(window.__dayNightDebug?.getTelemetry()?.landscape?.ready), 6000);
+      await assertPageHealthy(page, { sameOriginOnly: true }, 'day-night R5 initial');
+
+      // 1. Verify landscape canvases exist with non-zero dimensions
+      const dims = await page.evaluate(() => {
+        const b = document.getElementById('landscapeBaseCanvas');
+        const l = document.getElementById('mountainLightCanvas');
+        const f = document.getElementById('landscapeFxCanvas');
+        return {
+          base: b ? { w: b.width, h: b.height } : null,
+          light: l ? { w: l.width, h: l.height } : null,
+          fx: f ? { w: f.width, h: f.height } : null
+        };
+      });
+      assert.ok(dims.base && dims.base.w > 0 && dims.base.h > 0, 'landscapeBaseCanvas must have non-zero size');
+      assert.ok(dims.light && dims.light.w > 0 && dims.light.h > 0, 'mountainLightCanvas must have non-zero size');
+      assert.ok(dims.fx && dims.fx.w > 0 && dims.fx.h > 0, 'landscapeFxCanvas must have non-zero size');
+
+      // 2. Seasonal meadow (Spring green vs Winter snow-covered field) at noon
+      await page.evaluate(() => window.__dayNightDebug.setPhase('noon'));
+      await waitForWithArgs(page, () => {
+        const t = window.__dayNightDebug.getTelemetry();
+        let diff = Math.abs((t.displayedHour ?? -99) - 12.0);
+        if (diff > 12) diff = 24 - diff;
+        return document.documentElement.dataset.phase === 'noon' && diff < 0.35;
+      }, [], 4000);
+
+      async function sampleMeadowBand(monthIdx, expectedSeason) {
+        await page.evaluate((m) => window.__dayNightDebug.setMonth(m), monthIdx);
+        await waitForWithArgs(page, (s) => window.__dayNightDebug.getTelemetry().season === s, [expectedSeason], 2500);
+        await new Promise((r) => setTimeout(r, 120));
+        return page.evaluate(() => {
+          const cvs = document.getElementById('landscapeBaseCanvas');
+          const ctx = cvs.getContext('2d');
+          const x0 = Math.floor(cvs.width * 0.35);
+          const w = Math.floor(cvs.width * 0.30);
+          const y0 = Math.floor(cvs.height * 0.72);
+          const h = Math.max(4, Math.floor(cvs.height * 0.18));
+          const data = ctx.getImageData(x0, y0, w, h).data;
+          let sumR = 0, sumG = 0, sumB = 0, count = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] > 200) {
+              sumR += data[i];
+              sumG += data[i + 1];
+              sumB += data[i + 2];
+              count += 1;
+            }
+          }
+          const avgR = count ? sumR / count : 0;
+          const avgG = count ? sumG / count : 0;
+          const avgB = count ? sumB / count : 0;
+          return {
+            count,
+            avgR,
+            avgG,
+            avgB,
+            luma: 0.2126 * avgR + 0.7152 * avgG + 0.0722 * avgB
+          };
+        });
+      }
+
+      const springMeadow = await sampleMeadowBand(2, 'Spring');
+      assert.ok(springMeadow.count > 100, 'Spring meadow must have painted pixels');
+      assert.ok(
+        springMeadow.avgG > springMeadow.avgR && springMeadow.avgG > springMeadow.avgB,
+        `Spring meadow must be lush green (R=${springMeadow.avgR.toFixed(1)}, G=${springMeadow.avgG.toFixed(1)}, B=${springMeadow.avgB.toFixed(1)})`
+      );
+
+      const autumnMeadow = await sampleMeadowBand(8, 'Autumn');
+      assert.ok(autumnMeadow.avgG > autumnMeadow.avgB, 'Autumn meadow must retain green-gold field tones');
+
+      const winterField = await sampleMeadowBand(11, 'Winter');
+      assert.ok(winterField.count > 100, 'Winter snowfield must have painted pixels');
+      assert.ok(
+        winterField.luma > springMeadow.luma + 45 && winterField.avgB >= winterField.avgG - 5,
+        `Winter field must be bright snow-covered (winterLuma=${winterField.luma.toFixed(1)} vs springLuma=${springMeadow.luma.toFixed(1)}, B=${winterField.avgB.toFixed(1)})`
+      );
+
+      // 3. Left-side animated waterfall (#landscapeFxCanvas cropped bottom-left 32% x 42%)
+      const wfFrame1 = await page.evaluate(() => {
+        const cvs = document.getElementById('landscapeFxCanvas');
+        const ctx = cvs.getContext('2d');
+        const w = Math.floor(cvs.width * 0.85);
+        const y0 = Math.floor(cvs.height * 0.10);
+        const h = cvs.height - y0;
+        const d = ctx.getImageData(0, y0, w, h).data;
+        let active = 0, checksum = 0;
+        for (let i = 0; i < d.length; i += 16) {
+          if (d[i + 3] > 20) {
+            active += 1;
+            checksum = (checksum + d[i] + d[i + 1] + d[i + 2] + d[i + 3]) % 1000003;
+          }
+        }
+        return { active, checksum };
+      });
+      assert.ok(wfFrame1.active > 40, `Left-side waterfall must paint active pixels, got ${wfFrame1.active}`);
+      await new Promise((r) => setTimeout(r, 180));
+      const wfFrame2 = await page.evaluate(() => {
+        const cvs = document.getElementById('landscapeFxCanvas');
+        const ctx = cvs.getContext('2d');
+        const w = Math.floor(cvs.width * 0.85);
+        const y0 = Math.floor(cvs.height * 0.10);
+        const h = cvs.height - y0;
+        const d = ctx.getImageData(0, y0, w, h).data;
+        let checksum = 0;
+        for (let i = 0; i < d.length; i += 16) {
+          if (d[i + 3] > 20) checksum = (checksum + d[i] + d[i + 1] + d[i + 2] + d[i + 3]) % 1000003;
+        }
+        return { checksum };
+      });
+      assert.notEqual(wfFrame2.checksum, wfFrame1.checksum, 'Left-side waterfall animation must evolve across frames');
+
+      // 4. Nighttime firefly moving pixel-spotlight on mountains (#mountainLightCanvas)
+      await page.evaluate(() => window.__dayNightDebug.setPhase('night'));
+      await waitForWithArgs(page, () => {
+        const t = window.__dayNightDebug.getTelemetry();
+        let diff = Math.abs((t.displayedHour ?? -99) - 20.8);
+        if (diff > 12) diff = 24 - diff;
+        return document.documentElement.dataset.phase === 'night' && diff < 0.35;
+      }, [], 4000);
+      await waitForWithArgs(page, () => {
+        const cvs = document.getElementById('mountainLightCanvas');
+        const ctx = cvs.getContext('2d');
+        const d = ctx.getImageData(0, 0, cvs.width, cvs.height).data;
+        let lit = 0;
+        for (let i = 0; i < d.length; i += 16) {
+          if (d[i + 3] > 10) lit += 1;
+        }
+        return lit > 15;
+      }, [], 4000);
+
+      const nightVisualTelemetry = await page.evaluate(() => {
+        const spawned = window.__dayNightDebug.spawnShootingStar();
+        const tel = window.__dayNightDebug.getTelemetry();
+        return {
+          smoothLighting: Boolean(tel?.landscape?.smoothLighting),
+          spawned: Boolean(spawned),
+          activeMeteors: tel?.activeMeteors || 0
+        };
+      });
+      assert.equal(nightVisualTelemetry.smoothLighting, true, 'Landscape telemetry must report smooth motion-driven lighting mode');
+      assert.equal(nightVisualTelemetry.spawned, true, 'Realistic canvas meteor must spawn cleanly at night');
+      assert.ok(nightVisualTelemetry.activeMeteors >= 1, `Expected activeMeteors >= 1 after spawn, got ${nightVisualTelemetry.activeMeteors}`);
+
+      // Turning fireflies OFF must clear nighttime mountain spotlight pixels
+      await page.evaluate(() => {
+        const cb = document.getElementById('setFireflies');
+        if (cb) {
+          cb.checked = false;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      await new Promise((r) => setTimeout(r, 120));
+      const litWhenOff = await page.evaluate(() => {
+        const cvs = document.getElementById('mountainLightCanvas');
+        const ctx = cvs.getContext('2d');
+        const d = ctx.getImageData(0, 0, cvs.width, cvs.height).data;
+        let lit = 0;
+        for (let i = 0; i < d.length; i += 16) {
+          if (d[i + 3] > 5) lit += 1;
+        }
+        return lit;
+      });
+      assert.equal(litWhenOff, 0, `Disabling fireflies must clear #mountainLightCanvas, got ${litWhenOff} lit pixels`);
+
+      assertNoUnexpectedErrors(page, { sameOriginOnly: true }, 'day-night R5 landscape');
+    } finally {
+      await Promise.all([session.close(), srv.close()]);
+    }
+  });
+
+  test('R6 [Tier 1][Tier 2][Tier 4]: Seamless sky-mountain gradient (zero mid-mountain color cut), realistic multi-tier waterfall & wildflowers, and strict mobile portrait/landscape icon-axis alignment', async () => {
+    const srv = await startTestServer({ mode: 'day-night' });
+    const session = await launchChromeSession();
+
+    try {
+      const page = await session.newPage({ viewport: 'desktop' });
+      await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
+      await page.waitFor(() => Boolean(window.__dayNightDebug?.getTelemetry()?.landscape?.ready), 6000);
+      await assertPageHealthy(page, { sameOriginOnly: true }, 'day-night R6 initial');
+
+      // 1. Verify zero mid-mountain sky/mist cut seam across dusk, dawn, noon, and night
+      for (const phase of ['dusk', 'dawn', 'noon', 'night']) {
+        await page.evaluate((p) => window.__dayNightDebug.setPhase(p), phase);
+        await waitForWithArgs(page, (p) => document.documentElement.dataset.phase === p, [phase], 4000);
+
+        const seamAudit = await page.evaluate(() => {
+          const vh = window.innerHeight;
+          const hor = document.getElementById('horizonGlow');
+          const m1 = document.querySelector('.valley-mist.mist-1');
+          const m2 = document.querySelector('.valley-mist.mist-2');
+          const stars = document.getElementById('starsCanvas');
+
+          const inspectBand = (el) => {
+            const st = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            const bg = st.backgroundImage || '';
+            const zeroAlphaCount = (bg.match(/rgba\([^)]*,\s*0(?:\.0+)?\)|transparent/gi) || []).length;
+            return {
+              bottomGapPct: ((vh - r.bottom) / vh) * 100,
+              heightPct: (r.height / vh) * 100,
+              zeroAlphaCount,
+              bg
+            };
+          };
+
+          const layerStops = ['.l1', '.l2', '.l3', '.l4', '.l5'].map((sel) =>
+            document.querySelectorAll(`${sel} linearGradient stop`).length
+          );
+          const ridgeShadowCount = document.querySelectorAll('.land-layer .ridge-shadow').length;
+          const starsMask = getComputedStyle(stars).maskImage || getComputedStyle(stars).webkitMaskImage || '';
+
+          return {
+            horizon: inspectBand(hor),
+            mist1: inspectBand(m1),
+            mist2: inspectBand(m2),
+            layerStops,
+            ridgeShadowCount,
+            starsHasMask: /linear-gradient/i.test(starsMask)
+          };
+        });
+
+        assert.ok(
+          seamAudit.horizon.bottomGapPct <= 12 && seamAudit.horizon.zeroAlphaCount >= 2,
+          `[${phase}] .horizon-glow must anchor behind mountains (bottom <= 12%, got ${seamAudit.horizon.bottomGapPct.toFixed(1)}%) and feather both edges (zeroAlpha=${seamAudit.horizon.zeroAlphaCount})`
+        );
+        assert.ok(
+          seamAudit.mist1.bottomGapPct <= 16 && seamAudit.mist1.zeroAlphaCount >= 2,
+          `[${phase}] .mist-1 must feather both top and bottom edges (bottom=${seamAudit.mist1.bottomGapPct.toFixed(1)}%, zeroAlpha=${seamAudit.mist1.zeroAlphaCount})`
+        );
+        assert.ok(
+          seamAudit.mist2.bottomGapPct <= 12 && seamAudit.mist2.zeroAlphaCount >= 2,
+          `[${phase}] .mist-2 must feather both top and bottom edges (bottom=${seamAudit.mist2.bottomGapPct.toFixed(1)}%, zeroAlpha=${seamAudit.mist2.zeroAlphaCount})`
+        );
+        assert.ok(
+          seamAudit.layerStops.every((cnt) => cnt >= 3),
+          `[${phase}] All 5 alpine SVG layers must use >=3-stop atmospheric gradients, got ${JSON.stringify(seamAudit.layerStops)}`
+        );
+        assert.ok(seamAudit.ridgeShadowCount >= 4, `[${phase}] Expected sculpted .ridge-shadow facets across l1..l4, got ${seamAudit.ridgeShadowCount}`);
+        assert.equal(seamAudit.starsHasMask, true, `[${phase}] #starsCanvas must use vertical fade mask to prevent mid-mountain star cutoff`);
+      }
+
+      // 2. Verify realistic landscape telemetry & multi-tone flora/cliff richness
+      const landscapeRichness = await page.evaluate(() => {
+        const tel = window.__dayNightDebug.getTelemetry().landscape;
+        const cvs = document.getElementById('landscapeBaseCanvas');
+        const ctx = cvs.getContext('2d');
+        const data = ctx.getImageData(0, 0, cvs.width, cvs.height).data;
+        const buckets = new Set();
+        for (let i = 0; i < data.length; i += 16) {
+          if (data[i + 3] > 200) {
+            buckets.add(((data[i] >> 3) << 10) | ((data[i + 1] >> 3) << 5) | (data[i + 2] >> 3));
+          }
+        }
+        return {
+          flowerSpeciesCount: tel.flowerSpeciesCount,
+          waterfallTiers: tel.waterfallTiers,
+          distinctColorBuckets: buckets.size
+        };
+      });
+      assert.ok(landscapeRichness.flowerSpeciesCount >= 5, `Expected >=5 wildflower species, got ${landscapeRichness.flowerSpeciesCount}`);
+      assert.ok(landscapeRichness.waterfallTiers >= 3, `Expected >=3 waterfall tiers, got ${landscapeRichness.waterfallTiers}`);
+      assert.ok(landscapeRichness.distinctColorBuckets >= 45, `Expected rich realistic shading (>=45 color buckets), got ${landscapeRichness.distinctColorBuckets}`);
+
+      // 3. Mobile Portrait & Landscape synchronization + icon axis centering + zero CSS cascade regression
+      const mobileMatrix = [
+        { name: 'phoneUltraCompact', width: 320, height: 568, deviceScaleFactor: 2, mobile: true, hasTouch: true, isPortrait: true },
+        { name: 'phoneCompact', width: 375, height: 667, deviceScaleFactor: 2, mobile: true, hasTouch: true, isPortrait: true },
+        { name: 'phonePortrait', width: 390, height: 844, deviceScaleFactor: 3, mobile: true, hasTouch: true, isPortrait: true },
+        { name: 'phoneLandscapeUltra', width: 568, height: 320, deviceScaleFactor: 2, mobile: true, hasTouch: true, isPortrait: false },
+        { name: 'phoneLandscapeCompact', width: 667, height: 375, deviceScaleFactor: 2, mobile: true, hasTouch: true, isPortrait: false },
+        { name: 'phoneLandscape', width: 844, height: 390, deviceScaleFactor: 3, mobile: true, hasTouch: true, isPortrait: false }
+      ];
+
+      async function auditIconsAndContainment(label, expectBalancedPortraitWidgets) {
+        const report = await page.evaluate((checkPortraitBalance) => {
+          const isVis = (el) => {
+            if (!el) return false;
+            const st = getComputedStyle(el);
+            if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0.05) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+          };
+
+          const issues = [];
+          // Square icon buttons must center their active SVG on both X and Y axes (<= 1.6px tolerance)
+          const squareIconBtns = [
+            '#pomoMinimize', '#pomoMiniPlay', '#lofiMinimizeBtn', '#lofiMiniPlayBtn',
+            '#poemNextBtn', '#poemDismissBtn', '#todoMinimize', '#todoClose', '#settingsClose',
+            '.pomo-step-btn', '.task-delete-btn'
+          ];
+          for (const sel of squareIconBtns) {
+            const btns = Array.from(document.querySelectorAll(sel));
+            for (const btn of btns) {
+              if (!isVis(btn)) continue;
+              const br = btn.getBoundingClientRect();
+              const svg = Array.from(btn.querySelectorAll('svg')).find((el) => getComputedStyle(el).display !== 'none');
+              if (!svg) continue;
+              const sr = svg.getBoundingClientRect();
+              const dx = Math.abs((sr.left + sr.width / 2) - (br.left + br.width / 2));
+              const dy = Math.abs((sr.top + sr.height / 2) - (br.top + br.height / 2));
+              if (dx > 1.6 || dy > 1.6) {
+                issues.push(`${sel} icon off-axis (dx=${dx.toFixed(2)}, dy=${dy.toFixed(2)})`);
+              }
+              if (sr.left < br.left - 0.5 || sr.right > br.right + 0.5 || sr.top < br.top - 0.5 || sr.bottom > br.bottom + 0.5) {
+                issues.push(`${sel} icon clipped outside button`);
+              }
+            }
+          }
+
+          // Verify 1:1 CSS-vs-backing scale on landscape canvases (prevents waterfall X shift on 320px phones)
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          for (const cid of ['landscapeBaseCanvas', 'landscapeFxCanvas']) {
+            const cvs = document.getElementById(cid);
+            if (!cvs) continue;
+            const r = cvs.getBoundingClientRect();
+            const ratioX = (cvs.width / dpr) / r.width;
+            const ratioY = (cvs.height / dpr) / r.height;
+            if (Math.abs(ratioX - 1) > 0.03 || Math.abs(ratioY - 1) > 0.03) {
+              issues.push(`${cid} CSS-vs-backing scale mismatch (ratioX=${ratioX.toFixed(3)}, ratioY=${ratioY.toFixed(3)})`);
+            }
+          }
+
+          // Pill buttons with leading icons must center icons vertically (<= 2.2px)
+          const pillBtns = ['#exhibitionHubLink', '#focusBtn', '#todoBtn', '#settingsBtn', '#tzPillBtn'];
+          for (const sel of pillBtns) {
+            const btn = document.querySelector(sel);
+            if (!isVis(btn)) continue;
+            const br = btn.getBoundingClientRect();
+            const svg = btn.querySelector('svg');
+            if (!svg || !isVis(svg)) continue;
+            const sr = svg.getBoundingClientRect();
+            const dy = Math.abs((sr.top + sr.height / 2) - (br.top + br.height / 2));
+            if (dy > 2.2) {
+              issues.push(`${sel} leading/trailing icon off Y-axis (dy=${dy.toFixed(2)})`);
+            }
+          }
+
+          // Expanded widget controls must stay strictly inside their parent widget box
+          for (const wSel of ['#pomodoroWidget', '#lofiWidget']) {
+            const w = document.querySelector(wSel);
+            if (!isVis(w)) continue;
+            const wr = w.getBoundingClientRect();
+            const ctrls = w.querySelectorAll('button, input, select');
+            for (const c of ctrls) {
+              if (!isVis(c)) continue;
+              const cr = c.getBoundingClientRect();
+              if (cr.left < wr.left - 1 || cr.right > wr.right + 1 || cr.top < wr.top - 1 || cr.bottom > wr.bottom + 1) {
+                issues.push(`${wSel} child ${c.id || c.className} overflows parent box`);
+              }
+            }
+          }
+
+          if (checkPortraitBalance) {
+            const p = document.getElementById('pomodoroWidget').getBoundingClientRect();
+            const l = document.getElementById('lofiWidget').getBoundingClientRect();
+            const minExpectedW = Math.floor((window.innerWidth - 36) * 0.42);
+            if (p.width < minExpectedW || l.width < minExpectedW) {
+              issues.push(`Portrait widgets squished (pomo=${p.width.toFixed(1)}px, lofi=${l.width.toFixed(1)}px, expected >=${minExpectedW}px)`);
+            }
+          }
+
+          return issues;
+        }, expectBalancedPortraitWidgets);
+
+        assert.deepEqual(report, [], `[${label}] Icon/containment issues: ${report.join('; ')}`);
+      }
+
+      for (const vp of mobileMatrix) {
+        await page.setViewport(vp);
+        await new Promise((r) => setTimeout(r, 150));
+
+        await assertNoHorizontalOverflow(page, `R6 expanded ${vp.name}`);
+        await assertStrictlyInViewport(page, '#clockPanel', `R6 expanded ${vp.name} #clockPanel`);
+        await assertStrictlyInViewport(page, '#pomodoroWidget', `R6 expanded ${vp.name} #pomodoroWidget`);
+        await assertStrictlyInViewport(page, '#lofiWidget', `R6 expanded ${vp.name} #lofiWidget`);
+        await assertStrictlyInViewport(page, '#topBtnGroup', `R6 expanded ${vp.name} #topBtnGroup`);
+        await assertElementsDoNotOverlap(page, '#clockPanel', '#pomodoroWidget', `R6 expanded ${vp.name} clock vs pomo`);
+        await assertElementsDoNotOverlap(page, '#clockPanel', '#lofiWidget', `R6 expanded ${vp.name} clock vs lofi`);
+        await assertElementsDoNotOverlap(page, '#pomodoroWidget', '#lofiWidget', `R6 expanded ${vp.name} pomo vs lofi`);
+        await auditIconsAndContainment(`R6 expanded ${vp.name}`, vp.isPortrait);
+
+        // Minimized state
+        await page.click('#pomoMinimize');
+        await page.click('#lofiMinimizeBtn');
+        await new Promise((r) => setTimeout(r, 100));
+        await assertNoHorizontalOverflow(page, `R6 minimized ${vp.name}`);
+        await assertStrictlyInViewport(page, '#pomodoroWidget', `R6 minimized ${vp.name} #pomodoroWidget`);
+        await assertStrictlyInViewport(page, '#lofiWidget', `R6 minimized ${vp.name} #lofiWidget`);
+        await auditIconsAndContainment(`R6 minimized ${vp.name}`, false);
+
+        // Restore expanded
+        await page.click('#pomoMinimize');
+        await page.click('#lofiMinimizeBtn');
+        await new Promise((r) => setTimeout(r, 100));
+      }
+
+      // 4. Verify Focus Mode hides .hud-top-left container completely (no empty glass pill left behind)
+      await page.setViewport('desktop');
+      await new Promise((r) => setTimeout(r, 120));
+      await page.click('#focusBtn');
+      await new Promise((r) => setTimeout(r, 420));
+      const topLeftHiddenInFocus = await page.evaluate(() => {
+        const el = document.querySelector('.hud-top-left');
+        if (!el) return false;
+        const st = getComputedStyle(el);
+        return st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0.05;
+      });
+      assert.equal(topLeftHiddenInFocus, true, 'Focus mode must hide .hud-top-left container cleanly');
+      await page.click('#exitFocusBtn');
+      await new Promise((r) => setTimeout(r, 420));
+
+      assertNoUnexpectedErrors(page, { sameOriginOnly: true }, 'day-night R6');
+    } finally {
+      await Promise.all([session.close(), srv.close()]);
+    }
+  });
 });

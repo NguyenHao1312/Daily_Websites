@@ -27,9 +27,21 @@
     let todos = [];
     let activeFilter = 'all';
 
+    function syncTodoMinIcon(isMin) {
+        if (!minimizeBtn) return;
+        const minIc = minimizeBtn.querySelector('.icon-min');
+        const maxIc = minimizeBtn.querySelector('.icon-max');
+        if (minIc && maxIc) {
+            minIc.style.display = isMin ? 'none' : 'block';
+            maxIc.style.display = isMin ? 'block' : 'none';
+        } else {
+            minimizeBtn.textContent = isMin ? '+' : '−';
+        }
+    }
+
     function openPanel() {
         panel.classList.remove('minimized');
-        if (minimizeBtn) minimizeBtn.textContent = '−';
+        syncTodoMinIcon(false);
         panel.classList.add('open');
         panel.setAttribute('aria-hidden', 'false');
         overlay?.classList.add('open');
@@ -42,7 +54,7 @@
         panel.classList.remove('open', 'minimized');
         panel.setAttribute('aria-hidden', 'true');
         overlay?.classList.remove('open');
-        if (minimizeBtn) minimizeBtn.textContent = '−';
+        syncTodoMinIcon(false);
     }
 
     todoBtn?.addEventListener('click', openPanel);
@@ -56,7 +68,7 @@
     minimizeBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
         const isMin = panel.classList.toggle('minimized');
-        minimizeBtn.textContent = isMin ? '+' : '−';
+        syncTodoMinIcon(isMin);
         minimizeBtn.title = isMin ? 'Expand To-Do' : 'Minimize To-Do';
         overlay?.classList.toggle('open', !isMin);
     });
@@ -64,7 +76,7 @@
     panel.addEventListener('click', () => {
         if (panel.classList.contains('minimized')) {
             panel.classList.remove('minimized');
-            if (minimizeBtn) minimizeBtn.textContent = '−';
+            syncTodoMinIcon(false);
             overlay?.classList.add('open');
         }
     });
@@ -151,7 +163,20 @@
         delBtn.className = 'task-delete-btn';
         delBtn.title = 'Delete task';
         delBtn.setAttribute('aria-label', `Delete ${task.text}`);
-        delBtn.textContent = '×';
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 16 16');
+        svg.setAttribute('width', '12');
+        svg.setAttribute('height', '12');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.8');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M4 4l8 8M12 4l-8 8');
+        svg.appendChild(path);
+        delBtn.appendChild(svg);
         delBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             deleteTodo(task.id);
