@@ -1,8 +1,16 @@
 {
   "name": "aulvex-kinetic-museum",
+  "version": "5.3.0",
   "private": true,
   "type": "module",
   "description": "AULVEX — AI & Kinetic Technology showcase uniting Frontend Art & Kinetic Museum, ClockTime33, Birthday Magic, and 2048 Premium Live.",
+  "homepage": "https://museum-frontend-1305.netlify.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NguyenHao1312/kinetic-web-showcase.git"
+  },
+  "author": "Henry (@NguyenHao1312)",
+  "license": "MIT",
   "scripts": {
     "test:backend": "node --test tests/backend/*.test.mjs"
   },
