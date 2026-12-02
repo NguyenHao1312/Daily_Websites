@@ -31,35 +31,15 @@ Created and maintained by **Henry** ([`@NguyenHao1312`](https://github.com/Nguye
 
 ---
 
-## System Architecture & Cross-Site Topology
-
-Every exhibit operates independently as a deployable static site while connecting seamlessly back to the Museum Hub through shared motion state (`daily_websites_museum_motion_v4`), cross-iframe `postMessage` synchronization (`AUG_MOTION_SYNC`), and deep-linked mode URLs:
-
-```mermaid
-flowchart LR
-  Hub["Museum Hub (index.html v5.2)"] -->|"Scale Frame Vitrine + AUG_MOTION_SYNC"| DN["Day Night Cycle (ClockTime33 v4.4)"]
-  Hub -->|"Scale Frame Vitrine + AUG_MOTION_SYNC"| HB["Happy Birthday (Birthday Magic v4.0)"]
-  Hub -->|"Nav + Gallery Link"| G2048["2048 Premium Live (game-2048.html)"]
-  Hub -->|"Nav + Footer Link"| Cred["Creator & AUG Credits (credits.html)"]
-  DN -->|"Deep Links (?theme=&focus=&lang=) / Museum Return"| Hub
-  HB -->|"Museum Return (?guest, ?lang)"| Hub
-  Cred -->|"Clickable Colophon + Live URLs"| DN
-  Cred -->|"Clickable Colophon + Live URLs"| HB
-  G2048 -->|"POST/GET /api/records"| Fn["Netlify Function (records.mjs + @netlify/blobs)"]
-  HB -->|"POST/GET /api/cards (+ cakeConfig)"| FnCards["Netlify Function (cards.mjs + @netlify/blobs)"]
-```
-
----
-
 ## Exhibits & Live Entry Matrix
 
-| # | Exhibit / Wing | Local Entry | Production URL | Core Capabilities | Edition |
-|---|---|---|---|---|---|
-| 00 | [Frontend Art & Kinetic Museum](./index.html) | [`./index.html`](./index.html) | [museum-frontend-1305.netlify.app](https://museum-frontend-1305.netlify.app/) | `?` Mystery Diorama cards, Live Preview Vitrines (`Desktop`/`Tablet`/`Phone`), `.museum-nav` (`2048 Live`, live `Time`, `Tutorial`), 5-step cross-page Tutorial (interaction lock, `E`/Click/Phone tap anywhere, `Skip`) | Live (v5.2) |
-| 01 | [Day Night Cycle — ClockTime33](./Day%20Night%20Website/index.html) | [`./Day%20Night%20Website/index.html`](./Day%20Night%20Website/index.html) | [clock-time-1305.netlify.app](https://clock-time-1305.netlify.app/) | Translucent saturated glass HUD & segmented menus (`.menu-sep`), 7-phase Sun/Moon cycle, seamless 3-stop alpine mountains + `js/landscape.js` (Spring/Summer/Autumn meadow vs Winter snowfield, 5 wildflower species, serene left waterfall, smooth motion-driven firefly terrain illumination), realistic Canvas meteors, draggable Pomodoro (`05:00`) + LOFI FFT visualizer, High-DPI PC & Phone Portrait/Landscape sync (`ResponsiveLayoutGuard`) | Live (v4.4) |
-| 02 | [Happy Birthday — Birthday Magic](./Happy%20Birthday%20Website/index.html) | [`./Happy%20Birthday%20Website/index.html`](./Happy%20Birthday%20Website/index.html) | [birthday-magic-1305.netlify.app](https://birthday-magic-1305.netlify.app/) | 5 AI Music prompts & 5 playable WebAudio tracks, multilingual Gift Opening Voice (`speechSynthesis` + captions), Dual Cake Designer (Basic 75 options + Special Christmas 15 & Tet 15), `/api/cards` card+cake sync & Receiver Arrival Overlay/SFX, 6 languages | Live (v4.3) |
-| 03 | [2048 Premium Live](./game-2048.html) | [`./game-2048.html`](./game-2048.html) | [museum-frontend-1305.netlify.app/game-2048.html](https://museum-frontend-1305.netlify.app/game-2048.html) | 4×4 matrix with 4 themes, Undo stack, WebAudio SFX, hardened `/api/records` + `@netlify/blobs` leaderboard sync | Live (v3.2) |
-| 04 | [Creator & AULVEX Credits](./credits.html) | [`./credits.html`](./credits.html) | [museum-frontend-1305.netlify.app/credits.html](https://museum-frontend-1305.netlify.app/credits.html) | AULVEX emblem breakdown, author identity (`Henry` / `@NguyenHao1312`), triad principles, live Time/Tutorial nav, Colophon links | Live (v5.3) |
+| # | Exhibit / Wing | Live URL | Highlights | Edition |
+|---|---|---|---|---|
+| 00 | [Frontend Art & Kinetic Museum](./index.html) | [museum-frontend-1305.netlify.app](https://museum-frontend-1305.netlify.app/) | Scale Frame vitrines (`Desktop`/`Tablet`/`Phone`), `?` Diorama cards & 5-step Tutorial | v5.3 |
+| 01 | [ClockTime33 — Day Night Cycle](./Day%20Night%20Website/index.html) | [clock-time-1305.netlify.app](https://clock-time-1305.netlify.app/) | Glass HUD, 7-phase Sun/Moon, 4-season alpine Canvas, Pomodoro & Lofi FFT | v4.4 |
+| 02 | [Birthday Magic — Celebration](./Happy%20Birthday%20Website/index.html) | [birthday-magic-1305.netlify.app](https://birthday-magic-1305.netlify.app/) | 3D cake & mic candles, Dual Cake Designer, WebAudio tracks & `/api/cards` sync | v4.3 |
+| 03 | [2048 Premium Live](./game-2048.html) | [museum-frontend-1305.netlify.app/game-2048.html](https://museum-frontend-1305.netlify.app/game-2048.html) | 4 luxury themes, Undo stack, WebAudio SFX & `@netlify/blobs` leaderboard | v3.2 |
+| 04 | [Creator & AULVEX Credits](./credits.html) | [museum-frontend-1305.netlify.app/credits.html](https://museum-frontend-1305.netlify.app/credits.html) | AULVEX Triad identity (`Athenia · Ultima · Vex`), Colophon & Creator credits | v5.3 |
 
 ---
 
