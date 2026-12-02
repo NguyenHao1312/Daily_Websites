@@ -2302,6 +2302,7 @@ html[data-motion="paused"] .tile-entity {
 
 .philosophy-card[data-triad="genema"] .philosophy-letter { color: #f43f5e; }
 .philosophy-card[data-triad="ultima"] .philosophy-letter { color: #f59e0b; }
+.philosophy-card[data-triad="vex"] .philosophy-letter { color: #b6c0d2; }
 
 /* ==================== NATIVE <DIALOG> MODALS ==================== */
 dialog.museum-dialog {

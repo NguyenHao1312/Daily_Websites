@@ -14,7 +14,7 @@ const STATIC_ASSETS = [
   './game-2048.js?v=5.3',
   './security-guard.js?v=5.3',
   './manifest.json',
-  './assets/aug-logo.jpg',
+  './assets/brand/aulvex-mark.svg',
   './Day%20Night%20Website/index.html',
   './Happy%20Birthday%20Website/index.html'
 ];

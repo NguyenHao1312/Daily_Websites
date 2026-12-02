@@ -1,7 +1,8 @@
 {
-  "name": "daily-websites-museum",
+  "name": "aulvex-kinetic-museum",
   "private": true,
   "type": "module",
+  "description": "AULVEX — AI & Kinetic Technology showcase uniting Frontend Art & Kinetic Museum, ClockTime33, Birthday Magic, and 2048 Premium Live.",
   "scripts": {
     "test:backend": "node --test tests/backend/*.test.mjs"
   },

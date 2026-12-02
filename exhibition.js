@@ -82,9 +82,9 @@
 
   const I18N = {
     en: {
-      page_title: 'Daily_Websites — Frontend Art & Kinetic Museum',
+      page_title: 'AULVEX — Frontend Art & Kinetic Museum',
       skip_link: 'Skip to main Exhibition Hall',
-      brand_sub: 'AUG · FRONTEND ART MUSEUM',
+      brand_sub: 'AI · KINETIC ART MUSEUM',
       nav_hall: 'Exhibition Hall',
       nav_daynight: 'Day Night',
       nav_birthday: 'Happy Birthday',
@@ -173,24 +173,24 @@
       remove_btn: 'Remove',
       empty_hall: 'No matching exhibits found in this gallery wing.',
       // Credits page keys
-      credits_title_doc: 'Credits & AUG Identity — Daily_Websites',
+      credits_title_doc: 'Credits & AULVEX Identity — Kinetic Museum',
       credits_kicker: 'CREATOR & IDENTITY · FINAL GALLERY',
-      credits_heading: 'Henry — Architect of <em>Daily_Websites</em>',
+      credits_heading: 'Henry — Architect of <em>AULVEX</em>',
       credits_bio:
-        'Creator of the Daily_Websites collection and Frontend Art & Kinetic Museum. Every project blends architectural discipline, tactile interaction, and resilient web craftsmanship under the AUG emblem.',
+        'Creator of AULVEX and the Frontend Art & Kinetic Museum. Every project blends AI-era engineering discipline, tactile interaction, and resilient web craftsmanship.',
       credits_github_btn: 'Visit GitHub (@NguyenHao1312)',
       credits_play_btn: 'Open 2048 Premium',
-      triad_eyebrow: 'PERSONAL EMBLEM PHILOSOPHY',
-      triad_heading: 'The <em>AUG</em> Triad — Compassion, Breakthrough & Chaos',
-      triad_a_title: 'Athenia — Compassion & Tolerance',
+      triad_eyebrow: 'BRAND EMBLEM PHILOSOPHY',
+      triad_heading: 'The <em>AULVEX</em> Triad — Athenia, Ultima & Vex',
+      triad_a_title: 'Athenia — Compassion & Clarity',
       triad_a_desc:
-        'Warm champagne-gold protective arcs cradling the center. Represents empathy, calm clarity, accessible user care, and patient craftsmanship in every detail.',
+        'Warm champagne-gold clarity cradling the center. Represents empathy, calm precision, accessible user care, and patient craftsmanship in every detail.',
       triad_u_title: 'Ultima — Breakthrough & Growth',
       triad_u_desc:
-        'The ascending central spire and diagonal arrow breaking beyond the outer circle. Symbolizes continuous evolution, 60FPS technical mastery, and pushing boundaries.',
-      triad_g_title: 'Genema — Ruthlessness & Chaos',
+        'Ascending prism geometry breaking toward the summit. Symbolizes continuous evolution, 60–120FPS technical mastery, and pushing interactive boundaries.',
+      triad_g_title: 'Vex — Vector, Vertex & Precision',
       triad_g_desc:
-        'Razor-sharp fractured crimson and obsidian shards on the right flank. Embodies decisive execution, fearless contrast, and strict defense against tampering or mediocrity.',
+        'Aerospace platinum blades converging at the central diamond vertex. Embodies AI-native architectural precision, fearless contrast, and hardened security against tampering or mediocrity.',
       credits_table_eyebrow: 'EXHIBITION COLOPHON & CREDITS',
       credits_table_title: 'Works, Creator & Licensing',
       col_work: 'Component / Work',
@@ -1130,12 +1130,12 @@
       if (dict[key]) el.title = dict[key];
     });
 
-    setMixedHeading('.hero-title', 'Visual Architecture & Kinetic Craft for ', 'Daily_Websites', '');
-    setMixedHeading('#exhibition-hall .wing-title', 'Exhibited Works Inside ', 'Daily_Websites', '');
+    setMixedHeading('.hero-title', 'Visual Architecture & Kinetic Craft by ', 'AULVEX', '');
+    setMixedHeading('#exhibition-hall .wing-title', 'Exhibited Works Inside ', 'AULVEX', '');
     setMixedHeading('#motion-atelier .wing-title', 'Choreographed ', '60FPS', ' Motion & Architectural Scale');
     setMixedHeading('#curatorial-manifesto .wing-title', 'Museum Standards Ready for ', 'Netlify', '');
-    setMixedHeading('#credits-hero-title', 'Henry — Architect of ', 'Daily_Websites', '');
-    setMixedHeading('#triad-heading', 'The ', 'AUG', ' Triad — Compassion, Breakthrough & Chaos');
+    setMixedHeading('#credits-hero-title', 'Henry — Architect of ', 'AULVEX', '');
+    setMixedHeading('#triad-heading', 'The ', 'AULVEX', ' Triad — Athenia, Ultima & Vex');
 
     const motionLabel = document.getElementById('motion-toggle-label');
     const isPaused = document.documentElement.getAttribute('data-motion') === 'paused';
@@ -1228,7 +1228,7 @@
       page: 'index',
       target: '#hero',
       arrowTarget: '.hero-editorial',
-      title: 'Step 1/5 · Welcome to Daily_Websites Museum',
+      title: 'Step 1/5 · Welcome to AULVEX Kinetic Museum',
       body: 'Welcome to our Frontend Art & Kinetic Museum — an architectural showcase uniting visual craft, 60–120FPS motion, and interactive web projects.'
     },
     {

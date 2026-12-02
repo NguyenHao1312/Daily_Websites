@@ -17,7 +17,7 @@
 
   const GAME_I18N = {
     en: {
-      game_title_doc: '2048 Premium Live — Daily_Websites Museum',
+      game_title_doc: '2048 Premium Live — AULVEX Museum',
       g_skip: 'Skip to 2048 Board',
       g_eyebrow: 'INTERACTIVE PAVILION · 2048 PREMIUM LIVE',
       g_heading: '2048 Premium Studio',

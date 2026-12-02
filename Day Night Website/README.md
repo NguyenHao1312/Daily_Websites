@@ -3,7 +3,7 @@
 > An aesthetic, 100% static 60–120FPS ambient dashboard featuring dynamic 7-phase day/night sky cycles, seamless layered alpine mountain vistas, seasonal meadow/snowfield scenery (`js/landscape.js`), a tranquil left-side waterfall gorge, smooth motion-driven firefly background illumination, realistic Canvas shooting stars, Pomodoro timer, Lofi Radio visualizer, To-Do drawer, and EN/VI/TH localization.
 
 [![Netlify Deploy](https://img.shields.io/badge/Hosted_on-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://clock-time-1305.netlify.app/)
-[![Museum Hub](https://img.shields.io/badge/AUG_Museum-Exhibit_01-C99C5B?style=for-the-badge)](https://museum-frontend-1305.netlify.app/Day%20Night%20Website/index.html)
+[![Museum Hub](https://img.shields.io/badge/AULVEX_Museum-Exhibit_01-CFA76E?style=for-the-badge)](https://museum-frontend-1305.netlify.app/Day%20Night%20Website/index.html)
 [![Design System](https://img.shields.io/badge/Spec-DESIGN__SYSTEM.md-2B5B84?style=for-the-badge)](./DESIGN_SYSTEM.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](../LICENSE)
 
@@ -11,7 +11,7 @@
 
 ## Live Production URLs
 - **Standalone ClockTime33:** https://clock-time-1305.netlify.app/
-- **AUG Museum Exhibit 01:** https://museum-frontend-1305.netlify.app/Day%20Night%20Website/index.html
+- **AULVEX Museum Exhibit 01:** https://museum-frontend-1305.netlify.app/Day%20Night%20Website/index.html
 
 ---
 

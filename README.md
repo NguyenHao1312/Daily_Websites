@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="./assets/aug-logo.jpg" alt="AUG Personal Emblem — Athenia · Ultima · Genema" width="148" />
+  <img src="./assets/brand/aulvex-mark.svg" alt="AULVEX Brand Emblem — Athenia · Ultima · Vex" width="148" />
 </p>
 
-<h1 align="center">Daily Websites — AUG Frontend Art &amp; Kinetic Museum</h1>
+<h1 align="center">AULVEX — Frontend Art &amp; Kinetic Museum</h1>
 
-> A curated architectural showcase uniting **Frontend Art & Kinetic Museum (v5.2)**, **ClockTime33 Day Night Cycle (v4.4)**, **Birthday Magic Celebration (v4.3)**, and **2048 Premium Live** under unified design tokens, compositor-first 60–120FPS motion, hardened Netlify Functions + `@netlify/blobs`, and responsive High-DPI PC, Phone Portrait & Phone Landscape adaptation.
+> **AULVEX** (**A**thenia · **Ul**tima · **Vex** — *AI & Kinetic Technology*) is a curated architectural showcase uniting **Frontend Art & Kinetic Museum (v5.3)**, **ClockTime33 Day Night Cycle (v4.4)**, **Birthday Magic Celebration (v4.3)**, and **2048 Premium Live** under unified design tokens, compositor-first 60–120FPS motion, hardened Netlify Functions + `@netlify/blobs`, and responsive High-DPI PC, Phone Portrait & Phone Landscape adaptation.
 
 <p align="center">
-  <a href="https://museum-frontend-1305.netlify.app/"><img src="https://img.shields.io/badge/AUG_Museum-v5.2_Live-C99C5B?style=for-the-badge" alt="AUG Museum v5.2" /></a>
+  <a href="https://museum-frontend-1305.netlify.app/"><img src="https://img.shields.io/badge/AULVEX_Museum-v5.3_Live-CFA76E?style=for-the-badge" alt="AULVEX Museum v5.3" /></a>
   <a href="https://clock-time-1305.netlify.app/"><img src="https://img.shields.io/badge/ClockTime33-v4.4_Live-2B5B84?style=for-the-badge" alt="ClockTime33 v4.4" /></a>
   <a href="https://birthday-magic-1305.netlify.app/"><img src="https://img.shields.io/badge/Birthday_Magic-v4.3_Live-B84A6F?style=for-the-badge" alt="Birthday Magic v4.3" /></a>
   <a href="./netlify.toml"><img src="https://img.shields.io/badge/Deployed_with-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Netlify" /></a>
@@ -17,17 +17,17 @@
 
 ---
 
-## Creator & AUG Triad Identity
+## Creator & AULVEX Triad Identity
 
-Created and maintained by **Henry** ([`@NguyenHao1312`](https://github.com/NguyenHao1312)) around the **A · U · G** emblem:
+Created and maintained by **Henry** ([`@NguyenHao1312`](https://github.com/NguyenHao1312)) under the **AULVEX** brand (**A**thenia · **Ul**tima · **Vex**) — featuring the precision interlocked `A/V` vector kit ([`aulvex-mark.svg`](./assets/brand/aulvex-mark.svg) & [`aulvex-wordmark.svg`](./assets/brand/aulvex-wordmark.svg)):
 
 | Pillar | Concept | Core Meaning | Architectural Expression |
 |---|---|---|---|
-| **A** | **Athenia** | Compassion & Tolerance (*Lòng nhân hậu và bao dung*) | Champagne-gold framing (`#d4a85e` / `#c99c5b`), accessible contrast, and inclusive WCAG controls. |
-| **U** | **Ultima** | Breakthrough & Growth (*Sự đột phá và phát triển*) | Smooth 60–120FPS compositor motion, `dt`-normalized canvas physics, and multi-device Scale Frames. |
-| **G** | **Genema** | Discipline & Resilience (*Kỷ luật và bản lĩnh*) | Strict CSP/COOP/CORP security headers, DOM mutation tamper lockdown (`security-guard.js`), and offline resilience. |
+| **A** | **Athenia** | Compassion & Clarity (*Lòng nhân hậu & sự minh triết*) | Titanium champagne-gold framing (`#F6E8CC` / `#CFA76E`), accessible contrast, and inclusive WCAG controls. |
+| **U** | **Ultima** | Breakthrough & Growth (*Sự đột phá & phát triển*) | Ascending prism geometry, 60–120FPS compositor motion, `dt`-normalized canvas physics, and multi-device Scale Frames. |
+| **V** | **Vex** | Vector, Vertex & Precision (*Độ chuẩn xác kiến trúc & AI*) | Aerospace platinum blades (`#F3F6FB` / `#B6C0D2`) converging at the central diamond vertex, strict CSP/COOP/CORP headers, and tamper lockdown (`security-guard.js`). |
 
-**Philosophy:** *Simple — Framed — Useful*
+**Philosophy:** *Simple — Framed — Intelligent*
 
 ---
 
@@ -59,7 +59,7 @@ flowchart LR
 | 01 | [Day Night Cycle — ClockTime33](./Day%20Night%20Website/index.html) | [`./Day%20Night%20Website/index.html`](./Day%20Night%20Website/index.html) | [clock-time-1305.netlify.app](https://clock-time-1305.netlify.app/) | Translucent saturated glass HUD & segmented menus (`.menu-sep`), 7-phase Sun/Moon cycle, seamless 3-stop alpine mountains + `js/landscape.js` (Spring/Summer/Autumn meadow vs Winter snowfield, 5 wildflower species, serene left waterfall, smooth motion-driven firefly terrain illumination), realistic Canvas meteors, draggable Pomodoro (`05:00`) + LOFI FFT visualizer, High-DPI PC & Phone Portrait/Landscape sync (`ResponsiveLayoutGuard`) | Live (v4.4) |
 | 02 | [Happy Birthday — Birthday Magic](./Happy%20Birthday%20Website/index.html) | [`./Happy%20Birthday%20Website/index.html`](./Happy%20Birthday%20Website/index.html) | [birthday-magic-1305.netlify.app](https://birthday-magic-1305.netlify.app/) | 5 AI Music prompts & 5 playable WebAudio tracks, multilingual Gift Opening Voice (`speechSynthesis` + captions), Dual Cake Designer (Basic 75 options + Special Christmas 15 & Tet 15), `/api/cards` card+cake sync & Receiver Arrival Overlay/SFX, 6 languages | Live (v4.3) |
 | 03 | [2048 Premium Live](./game-2048.html) | [`./game-2048.html`](./game-2048.html) | [museum-frontend-1305.netlify.app/game-2048.html](https://museum-frontend-1305.netlify.app/game-2048.html) | 4×4 matrix with 4 themes, Undo stack, WebAudio SFX, hardened `/api/records` + `@netlify/blobs` leaderboard sync | Live (v3.2) |
-| 04 | [Creator & AUG Credits](./credits.html) | [`./credits.html`](./credits.html) | [museum-frontend-1305.netlify.app/credits.html](https://museum-frontend-1305.netlify.app/credits.html) | AUG emblem breakdown, author identity (`Henry` / `@NguyenHao1312`), triad principles, live Time/Tutorial nav, Colophon links | Live (v3.2) |
+| 04 | [Creator & AULVEX Credits](./credits.html) | [`./credits.html`](./credits.html) | [museum-frontend-1305.netlify.app/credits.html](https://museum-frontend-1305.netlify.app/credits.html) | AULVEX emblem breakdown, author identity (`Henry` / `@NguyenHao1312`), triad principles, live Time/Tutorial nav, Colophon links | Live (v5.3) |
 
 ---
 
@@ -69,7 +69,7 @@ flowchart LR
 - **Scale Frame Live Preview Vitrines:** Each pedestal toggles a sandboxed same-origin `<iframe>` with an interactive viewport switcher (`Desktop 1440×900`, `Tablet 820×1024`, `Phone 390×844`) dynamically scaled via `ResizeObserver` and cleaned up cleanly on re-render.
 - **Direct Mode Dossier & Synced Navigation:** Shared `.museum-nav` and `.footer-links` across `index.html`, `game-2048.html`, and `credits.html`; exhibition Dossier `<dialog>` launches direct deep links (`?theme=auto`, `?focus=1`, `?theme=dusk`, etc.).
 - **Motion Pause & True `rAF` Sleep:** Top-bar Pause Motion propagates `AUG_MOTION_SYNC` via `postMessage` into active iframes and persists under `daily_websites_museum_motion_v4`; canvas telemetry sleeps when `document.hidden === true` and reports live `${fps} FPS · ${avgMs}ms`.
-- **Hardened Static Security & Offline Cache:** [`netlify.toml`](./netlify.toml) enforces CSP, COOP/CORP, HSTS, and Netlify Function rate limits; [`security-guard.js`](./security-guard.js) locks down tampered DOM/inline handlers; [`sw.js`](./sw.js) uses cache `daily-websites-museum-v5.0`.
+- **Hardened Static Security & Offline Cache:** [`netlify.toml`](./netlify.toml) enforces CSP, COOP/CORP, HSTS, and Netlify Function rate limits; [`security-guard.js`](./security-guard.js) locks down tampered DOM/inline handlers; [`sw.js`](./sw.js) uses cache `daily-websites-museum-v5.3` and precaches `./assets/brand/aulvex-mark.svg`.
 
 ### Day Night Cycle — ClockTime33 (v4.4)
 - **3-Tier `.hud-frame` & High-DPI Shared Stage:** Unified editorial typography (`Newsreader`, `Be Vietnam Pro`, `JetBrains Mono`), translucent saturated glass surfaces, segmented `.menu-compartment` groups separated by `.menu-sep` hairlines, compact `DESIGN_SYSTEM.md` tokens, top bar (`#exhibitionHubLink` + `.hud-top-left` hidden cleanly in Focus Mode, weather plate, `#fpsStatusPill`, `#motionToggleBtn`, Focus/To-Do/Settings), poetry ribbon (`#topPoemBar`), central clock (`12H`/`24H`), and shared-stage bottom widget dock (`>= 960px` stops `#clockPanel` from overlapping `#topPoemBar` on `125%–175%` scaled PC displays), backed by runtime `ResponsiveLayoutGuard` (`data-density="ultra-compact"` fallback, `document.fonts.ready` + `visualViewport` resize listeners).
@@ -122,10 +122,12 @@ Daily_Websites/
 ├── game-2048.html / .js          # 2048 Premium Live pavilion
 ├── credits.html                  # Creator & AUG Triad Colophon
 ├── security-guard.js             # Client DOM/CSP tamper lockdown shield
-├── manifest.json / sw.js         # Museum PWA manifest & SW (v5.0)
+├── manifest.json / sw.js         # Museum PWA manifest & SW (v5.3)
 ├── netlify.toml                  # Root headers, CSP & /api/records redirect
-├── package.json                  # @netlify/blobs dependency
-├── assets/aug-logo.jpg           # AUG emblem
+├── package.json                  # aulvex-kinetic-museum & @netlify/blobs
+├── assets/brand/
+│   ├── aulvex-mark.svg           # Official AULVEX Titanium Champagne SVG emblem
+│   └── aulvex-wordmark.svg       # Horizontal AULVEX AI · Kinetic Technology banner
 ├── netlify/functions/records.mjs # Cross-user 2048 leaderboard serverless endpoint
 ├── Day Night Website/
 │   ├── index.html                # 3-tier HUD & alpine massif SVGs — ClockTime33 v4.4
@@ -198,6 +200,7 @@ Daily_Websites/
 | **Mốc 10: Architectural Framing, FPS & Scale Frames** | Unified v4.0/v5.0 Museum + Sub-sites + QA | Completed | `ResizeObserver` Desktop/Tablet/Phone vitrines, `AUG_MOTION_SYNC`, Pointer Events `translate3d`, native `<dialog>`, `minmax(0, 1fr)` mobile fix |
 | **Mốc 11: Full-Stack & Interactive Pro Upgrade** | Backend `/api/cards`, v4.3 Sub-sites, v5.2 Museum + E2E | Completed | 7-phase Sun/Moon & Pomodoro/LOFI/Seasons, 5 AI Music tracks & [`AI_MUSIC_PROMPTS.md`](./Happy%20Birthday%20Website/AI_MUSIC_PROMPTS.md), Dual Basic 75 + Special 30 Cake Designer, `?` cards & 5-step Tutorial, Phone Portrait/Landscape sync, full CDP & Blobs tests |
 | **Mốc 12: ClockTime33 v4.4 Realism, Glass HUD & High-DPI Sync** | Seamless alpine scenery, `js/landscape.js` & multi-device polish | Completed | Translucent saturated glass & `.menu-sep` menus (`DESIGN_SYSTEM.md`), double-feathered horizon/mist (0 seam), seasonal green meadow vs winter snowfield, 5 wildflower species, serene left waterfall, smooth motion-driven firefly terrain light, realistic Canvas meteors, High-DPI PC shared-stage (`#topPoemBar` clear), `320×568`–`1440×900` E2E (`R4`–`R6`) & spaced-dir Netlify build fix |
+| **Mốc 13: AULVEX Brand Identity & Precision Vector Mark** | Official `AULVEX` rebrand across Museum Hub, PWA, Credits & Docs | Completed | Streamlined 180°-symmetric `A/V` prism SVG mark (`assets/brand/aulvex-mark.svg`) & wordmark (`aulvex-wordmark.svg`) in Titanium Champagne + Aerospace Platinum, unified meta descriptions, updated `manifest.json`, `sw.js`, `package.json`, `credits.html`, and READMEs |
 
 ---
 

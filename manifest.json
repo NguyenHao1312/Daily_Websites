@@ -1,17 +1,17 @@
 {
-  "name": "Daily_Websites — AUG Frontend Art & Kinetic Museum",
-  "short_name": "AUG Museum",
-  "description": "Curated static Frontend Art & Kinetic Museum showcasing Daily_Websites interactive works, 2048 Premium Live with cross-user sync, and Creator Credits by Henry (@NguyenHao1312).",
+  "name": "AULVEX — Frontend Art & Kinetic Museum",
+  "short_name": "AULVEX",
+  "description": "AULVEX — AI & Kinetic Technology showcase uniting Frontend Art & Kinetic Museum, ClockTime33, Birthday Magic, and 2048 Premium Live with 60–120FPS Canvas/WebAudio craft and Netlify Blobs.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#121110",
-  "theme_color": "#c99c5b",
+  "background_color": "#0E1118",
+  "theme_color": "#CFA76E",
   "orientation": "any",
   "icons": [
     {
-      "src": "./assets/aug-logo.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "./assets/brand/aulvex-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]

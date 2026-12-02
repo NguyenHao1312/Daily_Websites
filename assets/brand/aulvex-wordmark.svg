@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 300" width="1040" height="300" role="img" aria-labelledby="aulvex-wordmark-title aulvex-wordmark-desc">
+  <title id="aulvex-wordmark-title">AULVEX — AI · Kinetic Technology</title>
+  <desc id="aulvex-wordmark-desc">Horizontal brand lockup featuring the streamlined AULVEX Titanium Champagne AV prism emblem on the left and spaced uppercase champagne-gold AULVEX typography on the right.</desc>
+  <defs>
+    <radialGradient id="banner-bg" cx="22%" cy="50%" r="74%">
+      <stop offset="0%" stop-color="#161B26"/>
+      <stop offset="52%" stop-color="#0E1118"/>
+      <stop offset="100%" stop-color="#080A0F"/>
+    </radialGradient>
+    <radialGradient id="emblem-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#CFA76E" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#CFA76E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim-banner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E8CC" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#CFA76E" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#8B6735" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="gold-outer" x1="18%" y1="0%" x2="82%" y2="100%">
+      <stop offset="0%" stop-color="#F6E8CC"/>
+      <stop offset="48%" stop-color="#CFA76E"/>
+      <stop offset="100%" stop-color="#8B6735"/>
+    </linearGradient>
+    <linearGradient id="gold-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A8824B"/>
+      <stop offset="100%" stop-color="#694C22"/>
+    </linearGradient>
+    <linearGradient id="plat-outer" x1="18%" y1="0%" x2="82%" y2="100%">
+      <stop offset="0%" stop-color="#F3F6FB"/>
+      <stop offset="52%" stop-color="#B6C0D2"/>
+      <stop offset="100%" stop-color="#6E788C"/>
+    </linearGradient>
+    <linearGradient id="plat-inner" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8590A5"/>
+      <stop offset="100%" stop-color="#495264"/>
+    </linearGradient>
+    <linearGradient id="rule-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#CFA76E" stop-opacity="0.88"/>
+      <stop offset="70%" stop-color="#CFA76E" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#CFA76E" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="cut-v-left-wm">
+      <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
+      <polygon points="114,352 238,104 256,104 256,164 162,352" fill="#000000" stroke="#000000" stroke-width="16" stroke-linejoin="miter"/>
+    </mask>
+    <mask id="cut-a-right-wm">
+      <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
+      <polygon points="256,408 274,408 398,160 350,160 256,348" fill="#000000" stroke="#000000" stroke-width="16" stroke-linejoin="miter"/>
+    </mask>
+  </defs>
+
+  <!-- Banner Canvas & Architectural Frame -->
+  <rect x="0" y="0" width="1040" height="300" rx="24" fill="url(#banner-bg)"/>
+  <rect x="14" y="14" width="1012" height="272" rx="16" fill="none" stroke="url(#rim-banner)" stroke-width="1.2"/>
+
+  <!-- Subtle Vertical Divider -->
+  <line x1="358" y1="54" x2="358" y2="246" stroke="#CFA76E" stroke-opacity="0.22" stroke-width="1.2"/>
+
+  <!-- Left Framed Emblem Badge -->
+  <circle cx="192" cy="150" r="112" fill="url(#emblem-halo)"/>
+  <g transform="translate(88, 46) scale(0.40625)">
+    <rect x="16" y="16" width="480" height="480" rx="116" fill="#0B0E14" stroke="url(#rim-banner)" stroke-width="3"/>
+
+    <g mask="url(#cut-a-right-wm)">
+      <polygon points="256,104 274,104 398,352 374,352 256,116" fill="url(#gold-outer)"/>
+      <polygon points="256,116 374,352 350,352 256,164" fill="url(#gold-inner)"/>
+    </g>
+
+    <g mask="url(#cut-v-left-wm)">
+      <polygon points="114,160 138,160 256,396 256,408 238,408" fill="url(#plat-outer)"/>
+      <polygon points="138,160 162,160 256,348 256,396" fill="url(#plat-inner)"/>
+      <polygon points="256,408 274,408 398,160 374,160 256,396" fill="url(#plat-outer)"/>
+      <polygon points="256,396 374,160 350,160 256,348" fill="url(#plat-inner)"/>
+    </g>
+
+    <g>
+      <polygon points="114,352 238,104 256,104 256,116 138,352" fill="url(#gold-outer)"/>
+      <polygon points="138,352 256,116 256,164 162,352" fill="url(#gold-inner)"/>
+    </g>
+
+    <g>
+      <polygon points="256,206 256,256 231,256" fill="#FFF9EC"/>
+      <polygon points="256,206 281,256 256,256" fill="#E5C285"/>
+      <polygon points="231,256 256,256 256,306" fill="#BE9353"/>
+      <polygon points="256,256 281,256 256,306" fill="#7D5B2B"/>
+    </g>
+  </g>
+
+  <!-- Right Wordmark Typography -->
+  <text x="414" y="152"
+        font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif"
+        font-size="82"
+        font-weight="700"
+        letter-spacing="20"
+        fill="url(#gold-outer)">AULVEX</text>
+
+  <line x1="416" y1="180" x2="910" y2="180" stroke="url(#rule-grad)" stroke-width="1.5"/>
+
+  <text x="418" y="218"
+        font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif"
+        font-size="21"
+        font-weight="500"
+        letter-spacing="8.5"
+        fill="#9CA6BA">AI  ·  KINETIC  TECHNOLOGY</text>
+</svg>
