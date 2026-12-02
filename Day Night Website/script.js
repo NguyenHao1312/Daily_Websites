@@ -24,15 +24,18 @@ const seasonTint = document.getElementById('seasonTint');
    ══════════════════════════════════════════ */
 const SETTINGS_KEY = 'daynight_settings';
 const MOTION_KEY = 'daily_websites_museum_motion_v4';
+const INTRO_SEEN_KEY = 'clocktime33_intro_seen_v1';
 
 const DEFAULTS = {
     timezone: 'Asia/Ho_Chi_Minh',
     is12h: false,
     showFireflies: true,
+    sandboxMode: false,
     tempUnit: 'C',
     focusMode: false,
-    theme: 'night',
+    theme: 'auto',
     seasonOverride: 'auto',
+    holidayOverride: 'auto',
     language: 'en',
     fpsMode: 'auto',
     glassMode: 'vibrant'
@@ -44,6 +47,11 @@ let autoCycleHour = 5.7;
 let displayedHour = null;
 let simulatedLatencyMs = 0;
 let debugMonthOverride = null;
+let debugDateOverride = null;
+let debugPhaseOverride = null;
+let debugHolidayOverride = null;
+let currentHolidayObj = null;
+let currentHolidayId = null;
 let latencyUnitScale = 1;
 let activeSeasonUnits = 0;
 
@@ -77,6 +85,12 @@ function loadLocalSettings() {
     } catch {
         settings = { ...DEFAULTS };
     }
+    settings.sandboxMode = Boolean(settings.sandboxMode);
+    if (!settings.sandboxMode) {
+        settings.theme = 'auto';
+        settings.seasonOverride = 'auto';
+        settings.holidayOverride = 'auto';
+    }
     try {
         motionPaused = localStorage.getItem(MOTION_KEY) === 'paused' ||
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,7 +107,14 @@ function applyUrlOverrides() {
     try {
         const params = new URLSearchParams(window.location.search);
         const qTheme = params.get('theme');
-        if (qTheme && THEMES.some(t => t.id === qTheme)) settings.theme = qTheme;
+        if (qTheme && THEMES.some(t => t.id === qTheme)) {
+            if (qTheme === 'auto') {
+                settings.theme = 'auto';
+            } else {
+                settings.sandboxMode = true;
+                settings.theme = qTheme;
+            }
+        }
         const qLang = params.get('lang');
         if (qLang === 'en' || qLang === 'vi' || qLang === 'th') settings.language = qLang;
         const qFocus = params.get('focus');
@@ -122,14 +143,59 @@ let currentSeason = '';
 let weatherLat = currentTimezoneObj.lat, weatherLon = currentTimezoneObj.lon;
 let cachedTempC = 28;
 
-/* ── POINTER TRACKING (Firefly attraction) ── */
+/* ── POINTER & TOUCH TRACKING (Gentle Firefly attraction + release decay) ── */
+const FIREFLY_MAX_SPEED = 0.42;
+const FIREFLY_PULL_STRENGTH = 0.0014;
+const FIREFLY_ATTRACTION_RADIUS = 210;
+const FIREFLY_ORBIT_STRENGTH = 0.35;
+
 let mouseX = -1, mouseY = -1, mouseActive = false;
-document.addEventListener('pointermove', e => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
+let pointerReleaseTimer = 0;
+
+function activatePointerAttraction(cx, cy, autoReleaseMs = 0) {
+    if (typeof cx === 'number' && typeof cy === 'number') {
+        mouseX = cx;
+        mouseY = cy;
+    }
     mouseActive = true;
+    clearTimeout(pointerReleaseTimer);
+    if (autoReleaseMs > 0) {
+        pointerReleaseTimer = setTimeout(() => {
+            mouseActive = false;
+        }, autoReleaseMs);
+    }
+}
+
+function schedulePointerRelease(delayMs = 220) {
+    clearTimeout(pointerReleaseTimer);
+    if (delayMs <= 0) {
+        mouseActive = false;
+        return;
+    }
+    pointerReleaseTimer = setTimeout(() => {
+        mouseActive = false;
+    }, delayMs);
+}
+
+document.addEventListener('pointermove', (e) => {
+    activatePointerAttraction(e.clientX, e.clientY, e.pointerType === 'touch' ? 900 : 2800);
 }, { passive: true });
-document.addEventListener('pointerleave', () => { mouseActive = false; });
+document.addEventListener('pointerdown', (e) => {
+    activatePointerAttraction(e.clientX, e.clientY, e.pointerType === 'touch' ? 900 : 0);
+}, { passive: true });
+document.addEventListener('touchstart', (e) => {
+    const touch = e.touches && e.touches[0];
+    if (touch) activatePointerAttraction(touch.clientX, touch.clientY, 900);
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+    const touch = e.touches && e.touches[0];
+    if (touch) activatePointerAttraction(touch.clientX, touch.clientY, 900);
+}, { passive: true });
+document.addEventListener('pointerup', () => schedulePointerRelease(220), { passive: true });
+document.addEventListener('pointercancel', () => schedulePointerRelease(160), { passive: true });
+document.addEventListener('touchend', () => schedulePointerRelease(220), { passive: true });
+document.addEventListener('touchcancel', () => schedulePointerRelease(160), { passive: true });
+document.addEventListener('pointerleave', () => schedulePointerRelease(0));
 
 /* ══════════════════════════════════════════
    CACHED CANVAS DIMENSIONS (Zero offsetWidth in RAF)
@@ -146,7 +212,33 @@ function getDpr() {
     return Math.min(window.devicePixelRatio || 1, 2);
 }
 
-/* ── SEASONAL PARTICLES ── */
+function getParticleDpr() {
+    return 1;
+}
+
+function getStarDpr() {
+    return 1;
+}
+
+/* ── SEASONAL & REAL-TIME / SANDBOX CALENDAR HELPERS ── */
+function getEffectiveDate() {
+    const d = new Date();
+    const utcTime = d.getTime() + (d.getTimezoneOffset() * 60000);
+    const targetDate = new Date(utcTime + (3600000 * currentOffset));
+    if (debugDateOverride) {
+        const plain = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(debugDateOverride).trim());
+        if (plain) {
+            targetDate.setFullYear(Number(plain[1]), Number(plain[2]) - 1, Number(plain[3]));
+        } else {
+            const parsed = new Date(debugDateOverride);
+            if (!Number.isNaN(parsed.getTime())) {
+                return parsed;
+            }
+        }
+    }
+    return targetDate;
+}
+
 function getSeason(month) {
     if (month >= 2 && month <= 4) return 'Spring';
     if (month >= 5 && month <= 7) return 'Summer';
@@ -155,21 +247,42 @@ function getSeason(month) {
 }
 
 function getEffectiveSeason(dateObj) {
-    if (settings.seasonOverride && settings.seasonOverride !== 'auto') {
+    if (settings.sandboxMode && settings.seasonOverride && settings.seasonOverride !== 'auto') {
         return settings.seasonOverride;
     }
     const m = debugMonthOverride !== null ? debugMonthOverride : dateObj.getMonth();
     return getSeason(m);
 }
 
+function getEffectiveHoliday(dateObj) {
+    if (!window.DayNightHolidays?.resolveActiveHoliday) return null;
+    if (debugHolidayOverride !== null) {
+        return window.DayNightHolidays.resolveActiveHoliday(dateObj, debugHolidayOverride);
+    }
+    const mode = settings.sandboxMode ? (settings.holidayOverride || 'auto') : 'auto';
+    return window.DayNightHolidays.resolveActiveHoliday(dateObj, mode);
+}
+
+function getEffectiveThemeId(visualHour) {
+    if (debugPhaseOverride) return debugPhaseOverride;
+    if (autoCycleActive && typeof visualHour === 'number') return getPhaseId(visualHour);
+    if (settings.sandboxMode && settings.theme && settings.theme !== 'auto') return settings.theme;
+    if (typeof visualHour === 'number' && !Number.isNaN(visualHour)) return getPhaseId(visualHour);
+    const d = getEffectiveDate();
+    return getPhaseId(d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600);
+}
+
 const seasonSpriteCache = {};
 
-function createLeafSpriteCanvas(size = 96) {
+function createLeafSpriteCanvas(targetSize = 64) {
+    const size = targetSize === 96 ? 64 : targetSize;
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
     ctx.translate(size * 0.5, size * 0.5);
+    const scale = size / 96;
+    if (scale !== 1) ctx.scale(scale, scale);
     return { canvas, ctx };
 }
 
@@ -578,24 +691,26 @@ function getSeasonSprites(season) {
 }
 
 let seasonParts = [];
+let seasonDpr = 1;
 
 function getTargetSeasonBaseCount(season) {
-    return season === 'Winter' ? 76 : 44;
+    return season === 'Winter' ? 64 : 38;
 }
 
 function initSeasonParticles(season) {
-    const dpr = getDpr();
+    seasonDpr = getParticleDpr();
     seasonW = sCvs2.offsetWidth || window.innerWidth;
     seasonH = sCvs2.offsetHeight || window.innerHeight;
-    sCvs2.width = Math.floor(seasonW * dpr);
-    sCvs2.height = Math.floor(seasonH * dpr);
-    sCtx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sCvs2.width = Math.floor(seasonW * seasonDpr);
+    sCvs2.height = Math.floor(seasonH * seasonDpr);
+    sCtx2.setTransform(seasonDpr, 0, 0, seasonDpr, 0, 0);
 
     seasonParts = [];
     const sprites = getSeasonSprites(season);
     const baseCount = getTargetSeasonBaseCount(season);
-    const modeScale = settings.fpsMode === 'eco' ? 0.5 : 1;
-    const count = Math.max(12, Math.round(baseCount * modeScale));
+    const mobileScale = seasonW <= 720 ? 0.72 : 1;
+    const modeScale = settings.fpsMode === 'eco' ? 0.35 : (settings.fpsMode === 'high' ? 1.0 : 0.65);
+    const count = Math.max(10, Math.round(baseCount * modeScale * mobileScale));
     for (let i = 0; i < count; i++) {
         const isCrystal = season === 'Winter' && i % 4 === 0;
         let spriteIdx;
@@ -661,21 +776,22 @@ function drawSeasonParticles(t, dayFade, dt) {
 
         const sprite = sprites[p.spriteIdx]?.canvas || sprites[0].canvas;
         const drawSize = isWinter ? (p.isCrystal ? p.size * 3.8 : p.size * 3.2) : (p.size * 5.2);
-        sCtx2.save();
-        sCtx2.translate(p.x, p.y);
-        sCtx2.rotate(p.angle);
+        const cosA = Math.cos(p.angle);
+        const sinA = Math.sin(p.angle);
+        let scX = seasonDpr;
+        let scY = seasonDpr;
         if (!isWinter || p.isCrystal) {
             const cosF = Math.cos(p.flutterPhase);
-            const scaleX = (cosF >= 0 ? 1 : -1) * Math.max(0.18, Math.abs(cosF));
-            const scaleY = 0.88 + 0.12 * Math.sin(p.flutterPhase * 2);
-            sCtx2.scale(scaleX, scaleY);
+            scX = seasonDpr * (cosF >= 0 ? 1 : -1) * Math.max(0.18, Math.abs(cosF));
+            scY = seasonDpr * (0.88 + 0.12 * Math.sin(p.flutterPhase * 2));
             sCtx2.globalAlpha = baseAlpha * p.alphaScale * (0.85 + 0.15 * Math.abs(cosF));
         } else {
             sCtx2.globalAlpha = baseAlpha * p.alphaScale;
         }
+        sCtx2.setTransform(cosA * scX, sinA * scX, -sinA * scY, cosA * scY, p.x * seasonDpr, p.y * seasonDpr);
         sCtx2.drawImage(sprite, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
-        sCtx2.restore();
     }
+    sCtx2.setTransform(seasonDpr, 0, 0, seasonDpr, 0, 0);
     sCtx2.globalAlpha = 1;
 }
 
@@ -787,18 +903,20 @@ let starSprite = null;
 let meteorHeadSprite = null;
 let meteors = [];
 let nextMeteorTs = 0;
+let lastStarsRenderTs = 0;
+let lastStarsHadContent = true;
 
 function buildStarSprite() {
     const sc = document.createElement('canvas');
-    sc.width = 24;
-    sc.height = 24;
+    sc.width = 16;
+    sc.height = 16;
     const gctx = sc.getContext('2d');
-    const g = gctx.createRadialGradient(12, 12, 0, 12, 12, 11);
+    const g = gctx.createRadialGradient(8, 8, 0, 8, 8, 7.5);
     g.addColorStop(0, 'rgba(255,255,255,0.95)');
     g.addColorStop(0.35, 'rgba(215,232,255,0.35)');
     g.addColorStop(1, 'rgba(215,232,255,0)');
     gctx.fillStyle = g;
-    gctx.fillRect(0, 0, 24, 24);
+    gctx.fillRect(0, 0, 16, 16);
     starSprite = sc;
 }
 
@@ -819,7 +937,7 @@ function buildMeteorHeadSprite() {
 }
 
 function initStars() {
-    const dpr = getDpr();
+    const dpr = getStarDpr();
     starsW = sCvs.offsetWidth || window.innerWidth;
     starsH = sCvs.offsetHeight || Math.floor(window.innerHeight * 0.70);
     sCvs.width = Math.floor(starsW * dpr);
@@ -827,10 +945,15 @@ function initStars() {
     sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!starSprite) buildStarSprite();
     if (!meteorHeadSprite) buildMeteorHeadSprite();
+    lastStarsRenderTs = 0;
+    lastStarsHadContent = true;
 
     stars = [];
-    const maxStars = settings.fpsMode === 'eco' ? 130 : 260;
-    const n = Math.min(maxStars, (starsW * starsH / 2800) | 0);
+    const mobileScale = starsW <= 720 ? 0.72 : 1;
+    const baseMaxStars = settings.fpsMode === 'eco' ? 60 : (settings.fpsMode === 'high' ? 210 : 120);
+    const maxStars = Math.max(36, Math.round(baseMaxStars * mobileScale));
+    const starScale = settings.fpsMode === 'eco' ? 4800 : (settings.fpsMode === 'high' ? 2500 : 3600);
+    const n = Math.min(maxStars, (starsW * starsH / starScale) | 0);
     for (let i = 0; i < n; i++) {
         stars.push({
             x: Math.random() * starsW,
@@ -1016,6 +1139,20 @@ function drawMeteors(t, dt, sOp) {
 }
 
 function drawStars(t, dt = 0, sOp = 1) {
+    if (sOp <= 0.01 && meteors.length === 0) {
+        if (lastStarsHadContent) {
+            sCtx.clearRect(0, 0, starsW, starsH);
+            lastStarsHadContent = false;
+        }
+        lastStarsRenderTs = t;
+        return;
+    }
+    const starInterval = settings.fpsMode === 'eco' ? 160 : (settings.fpsMode === 'high' ? 85 : 120);
+    if (dt > 0 && meteors.length === 0 && lastStarsRenderTs > 0 && (t - lastStarsRenderTs) < starInterval) {
+        return;
+    }
+    lastStarsRenderTs = t;
+    lastStarsHadContent = true;
     sCtx.clearRect(0, 0, starsW, starsH);
     for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
@@ -1037,78 +1174,94 @@ function drawStars(t, dt = 0, sOp = 1) {
 /* ── Fireflies Particles Canvas (Offscreen Sprite + Delta-Time) ── */
 let parts = [];
 let fireflySprite = null;
+let lastPartsHadContent = true;
 
 function buildFireflySprite() {
     const sc = document.createElement('canvas');
-    sc.width = 64;
-    sc.height = 64;
+    sc.width = 48;
+    sc.height = 48;
     const sctx = sc.getContext('2d');
-    const g = sctx.createRadialGradient(32, 32, 0, 32, 32, 28);
+    const g = sctx.createRadialGradient(24, 24, 0, 24, 24, 21);
     g.addColorStop(0, 'rgba(255, 249, 214, 0.96)');
     g.addColorStop(0.28, 'rgba(217, 249, 157, 0.58)');
     g.addColorStop(0.62, 'rgba(163, 230, 53, 0.22)');
     g.addColorStop(1, 'rgba(163, 230, 53, 0)');
     sctx.fillStyle = g;
-    sctx.fillRect(0, 0, 64, 64);
+    sctx.fillRect(0, 0, 48, 48);
     sctx.beginPath();
-    sctx.arc(32, 32, 3.0, 0, Math.PI * 2);
+    sctx.arc(24, 24, 2.4, 0, Math.PI * 2);
     sctx.fillStyle = 'rgba(255, 252, 232, 0.98)';
     sctx.fill();
     fireflySprite = sc;
 }
 
 function initParts() {
-    const dpr = getDpr();
+    const dpr = getParticleDpr();
     partsW = pCvs.offsetWidth || window.innerWidth;
     partsH = pCvs.offsetHeight || window.innerHeight;
     pCvs.width = Math.floor(partsW * dpr);
     pCvs.height = Math.floor(partsH * dpr);
     pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!fireflySprite) buildFireflySprite();
+    lastPartsHadContent = true;
 
     parts = [];
-    const maxParts = settings.fpsMode === 'eco' ? 20 : (settings.fpsMode === 'high' ? 56 : 42);
+    const mobileScale = partsW <= 720 ? 0.75 : 1;
+    const baseMaxParts = settings.fpsMode === 'eco' ? 12 : (settings.fpsMode === 'high' ? 38 : 22);
+    const maxParts = Math.max(8, Math.round(baseMaxParts * mobileScale));
     for (let i = 0; i < maxParts; i++) {
         parts.push({
             x: Math.random() * partsW,
             y: Math.random() * partsH,
             vx: 0, vy: 0,
-            bx: (Math.random() - 0.5) * 0.4,
-            by: (Math.random() - 0.5) * 0.3,
+            bx: (Math.random() - 0.5) * 0.18,
+            by: (Math.random() - 0.5) * 0.14,
             r: 1.2 + Math.random() * 1.8,
             ph: Math.random() * Math.PI * 2,
             orbit: Math.random() * Math.PI * 2,
-            orbitSpeed: 0.02 + Math.random() * 0.05
+            orbitSpeed: 0.008 + Math.random() * 0.018
         });
     }
 }
 
 function drawParts(t, sOp, dt) {
-    pCtx.clearRect(0, 0, partsW, partsH);
-    if (!settings.showFireflies) return;
     const isN = sOp > 0.3, bOp = isN ? Math.min(1, sOp) : 0.15;
-    if (!isN && sOp < 0.05) return;
+    if (!settings.showFireflies || (!isN && sOp < 0.05)) {
+        if (lastPartsHadContent) {
+            pCtx.clearRect(0, 0, partsW, partsH);
+            lastPartsHadContent = false;
+        }
+        return;
+    }
+    lastPartsHadContent = true;
+    pCtx.clearRect(0, 0, partsW, partsH);
 
     const maxDraw = Math.max(8, Math.min(parts.length, Math.round(parts.length * latencyUnitScale)));
     for (let i = 0; i < maxDraw; i++) {
         const p = parts[i];
         let tx = p.bx, ty = p.by;
-        if (isN && mouseActive && mouseX > 0) {
+        if (isN && mouseActive && mouseX >= 0 && mouseY >= 0) {
             const dx = mouseX - p.x, dy = mouseY - p.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 350) {
-                const pull = (1 - dist / 350) * 0.5;
-                tx += dx * 0.005 * pull;
-                ty += dy * 0.005 * pull;
-                if (dist < 120) {
+            if (dist < FIREFLY_ATTRACTION_RADIUS) {
+                const pull = (1 - dist / FIREFLY_ATTRACTION_RADIUS) * 0.45;
+                tx += dx * FIREFLY_PULL_STRENGTH * pull;
+                ty += dy * FIREFLY_PULL_STRENGTH * pull;
+                if (dist < 95) {
                     p.orbit += p.orbitSpeed * dt;
-                    tx += Math.cos(p.orbit) * 1.5;
-                    ty += Math.sin(p.orbit) * 1.5;
+                    tx += Math.cos(p.orbit) * FIREFLY_ORBIT_STRENGTH;
+                    ty += Math.sin(p.orbit) * FIREFLY_ORBIT_STRENGTH;
                 }
             }
         }
-        p.vx += (tx - p.vx) * 0.05 * dt;
-        p.vy += (ty - p.vy) * 0.05 * dt;
+        p.vx += (tx - p.vx) * 0.032 * dt;
+        p.vy += (ty - p.vy) * 0.032 * dt;
+        const speed = Math.hypot(p.vx, p.vy);
+        if (speed > FIREFLY_MAX_SPEED) {
+            const cap = FIREFLY_MAX_SPEED / speed;
+            p.vx *= cap;
+            p.vy *= cap;
+        }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
@@ -1117,7 +1270,7 @@ function drawParts(t, sOp, dt) {
         if (p.y < -20) p.y = partsH + 20;
         if (p.y > partsH + 20) p.y = -20;
 
-        const gl = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 0.0018 + p.ph));
+        const gl = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 0.0014 + p.ph));
         p.gl = gl;
         const a = gl * bOp;
         if (isN && fireflySprite) {
@@ -1136,10 +1289,12 @@ function drawParts(t, sOp, dt) {
 }
 
 function maybeShoot(t, sOp) {
-    if (motionPaused || sOp < 0.25) return;
+    if (motionPaused || sOp < 0.25 || settings.fpsMode === 'eco') return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (t < nextMeteorTs) return;
-    nextMeteorTs = t + 3600 + Math.random() * 6400;
+    nextMeteorTs = settings.fpsMode === 'high'
+        ? (t + 2400 + Math.random() * 3600)
+        : (t + 4500 + Math.random() * 6000);
     spawnMeteor(t);
 }
 
@@ -1293,7 +1448,12 @@ const I18N = {
         lblTimezoneDesc: 'Keep your clock close to home.',
         lblPerfGroup: 'PERFORMANCE & OFFLINE',
         lblFpsModeTitle: 'Frame Rate Target',
-        lblFpsModeDesc: 'Stabilizes 60–120FPS canvas rendering without frame drops.',
+        lblFpsModeDesc: 'Switches particle density, light halos & power saving across Auto / Ultra / Eco.',
+        fpsModeCaptions: {
+            auto: 'Auto 60–120 · Crisp scenes, tuned foliage & smooth PC/phone frame pacing',
+            high: 'Ultra · Rich stars/fireflies, tree sway & ambient lighting (more GPU)',
+            eco: 'Eco Saver · Baked canopies, zero blur overhead & smooth 30fps cadence'
+        },
         lblSettingsFooter: 'Your preferences are saved, quietly.',
         exitFocusText: 'Exit focus',
         pomoTitle: 'Pomodoro',
@@ -1323,6 +1483,22 @@ const I18N = {
         },
         lblSeasonTitle: 'Seasonal Atmosphere',
         lblSeasonDesc: 'Auto follows months (3–5 Spring, 6–8 Summer, 9–11 Autumn, 12–2 Winter).',
+        lblSandboxTitle: 'Sandbox Mode',
+        lblSandboxDesc: 'Off follows real-time clock, season & holidays; turn on to preview manually.',
+        sandboxHintLocked: 'Real-time mode active · Enable Sandbox to adjust Sky, Season & Holiday manually',
+        sandboxHintActive: 'Sandbox active · Manual Sky, Season & Holiday overrides unlocked',
+        lblHolidayTitle: 'Holiday Accessories',
+        lblHolidayDesc: 'Activates for 7 days on festival dates; preview manually in Sandbox Mode.',
+        holidayLabels: {
+            auto: 'Auto (Real Calendar · 7 Days)',
+            none: 'None (Clean Scene)',
+            newyear: "New Year's Day",
+            tet: 'Lunar New Year (Tết)',
+            valentine: "Valentine's Day",
+            midautumn: 'Mid-Autumn Festival',
+            halloween: 'Halloween',
+            noel: 'Christmas (Noel)'
+        },
         cycleBtnIdle: 'Cycle 7 Phases',
         cycleBtnActive: 'Cycling 7 Phases…',
         lblGlassModeTitle: 'Frosted Glass Intensity',
@@ -1337,6 +1513,19 @@ const I18N = {
         scMotion: 'Motion',
         scPomo: 'Pomodoro',
         scLofi: 'Lofi',
+        introGuideBtn: 'Guide',
+        introEyebrow: 'CLOCKTIME33 · QUICK OVERVIEW',
+        introTitle: 'Your Quiet Space',
+        introSubtitle: 'Real-time sky, 4-season living landscape, holiday events & calm focus tools — synced locally on PC and mobile.',
+        introFeat1Title: '7-Phase Sky, 4 Seasons & Holidays',
+        introFeat1Desc: 'Dawn to late-night sky, animated Spring–Winter foliage, left waterfall & 7-day events (Tết, Noel, Halloween, Valentine...).',
+        introFeat2Title: 'Calm Workspace & Sound',
+        introFeat2Desc: 'Pomodoro timer, Lofi Radio + offline synth, To-Do checklist, Poetry ribbon & clean Focus mode.',
+        introFeat3Title: 'Sandbox & Gentle Fireflies',
+        introFeat3Desc: 'Follows live local time & seasons by default; toggle Sandbox in Settings to preview any phase, season, or festival.',
+        introFeat4Title: '3 Quality Modes & Offline PWA',
+        introFeat4Desc: 'Choose Eco Saver, Auto 60–120, or Ultra in Settings; works offline with automatic local storage.',
+        introDismissHint: 'Tap anywhere or press Esc to start',
         settingsResetBtn: 'Reset',
         toastWeatherRefreshed: 'Weather telemetry refreshed',
         toastSettingsReset: 'Preferences restored to defaults',
@@ -1380,7 +1569,12 @@ const I18N = {
         lblTimezoneDesc: 'Giữ đồng hồ chuẩn xác theo vị trí của bạn.',
         lblPerfGroup: 'HIỆU NĂNG & HOẠT ĐỘNG OFFLINE',
         lblFpsModeTitle: 'Mục tiêu khung hình (FPS)',
-        lblFpsModeDesc: 'Ổn định đồ họa 60–120FPS mượt mà, không tụt khung hình.',
+        lblFpsModeDesc: 'Thay đổi mật độ hạt, quầng sáng lễ hội & tiết kiệm tài nguyên giữa 3 mức.',
+        fpsModeCaptions: {
+            auto: 'Auto 60–120 · Mượt cho PC & điện thoại, cân bằng cây lá và ánh sáng',
+            high: 'Ultra · Đầy đủ hạt mùa, đom đóm, gió rung tán cây & quầng sáng (tốn GPU hơn)',
+            eco: 'Eco Saver · Tán cây tĩnh siêu nhẹ, tắt blur mờ & nhịp 30fps mượt tiết kiệm pin'
+        },
         lblSettingsFooter: 'Tùy chọn của bạn được lưu tự động, êm đềm.',
         exitFocusText: 'Thoát tập trung',
         pomoTitle: 'Pomodoro',
@@ -1410,6 +1604,22 @@ const I18N = {
         },
         lblSeasonTitle: 'Hiệu ứng bốn mùa',
         lblSeasonDesc: 'Tự động theo tháng (3–5 Xuân, 6–8 Hạ, 9–11 Thu, 12–2 Đông).',
+        lblSandboxTitle: 'Chế độ Sandbox',
+        lblSandboxDesc: 'Tắt để chạy theo thời gian thực; bật để tự chỉnh Ngày/Đêm, Mùa & Lễ hội.',
+        sandboxHintLocked: 'Đang chạy thời gian thực · Bật Sandbox để chỉnh thủ công',
+        sandboxHintActive: 'Sandbox đang bật · Đã mở khóa Ngày/Đêm, Mùa & Lễ hội',
+        lblHolidayTitle: 'Phụ kiện Sự kiện & Lễ hội',
+        lblHolidayDesc: 'Tự kích hoạt 7 ngày đúng dịp lễ; có thể xem trước khi bật Sandbox.',
+        holidayLabels: {
+            auto: 'Tự động (Lịch thực · 7 ngày)',
+            none: 'Không hiển thị lễ hội',
+            newyear: 'Tết Dương Lịch',
+            tet: 'Tết Nguyên Đán',
+            valentine: 'Lễ Tình Nhân (Valentine)',
+            midautumn: 'Tết Trung Thu',
+            halloween: 'Lễ hội Halloween',
+            noel: 'Giáng Sinh (Noel)'
+        },
         cycleBtnIdle: 'Chạy 7 pha',
         cycleBtnActive: 'Đang chuyển 7 pha…',
         lblGlassModeTitle: 'Độ mờ kính bão hoà',
@@ -1424,6 +1634,19 @@ const I18N = {
         scMotion: 'Chuyển động',
         scPomo: 'Pomodoro',
         scLofi: 'Đài Lofi',
+        introGuideBtn: 'Giới thiệu',
+        introEyebrow: 'CLOCKTIME33 · GIỚI THIỆU NHANH',
+        introTitle: 'Không gian yên tĩnh của bạn',
+        introSubtitle: 'Bầu trời theo thời gian thực, cảnh sắc 4 mùa, lễ hội 7 ngày và bộ công cụ tập trung gọn nhẹ cho cả PC lẫn điện thoại.',
+        introFeat1Title: 'Bầu trời 7 pha, 4 mùa & Lễ hội',
+        introFeat1Desc: 'Chuyển sắc bình minh đến khuya, cây cối đổi lá Xuân–Đông, thác suối bên trái và phụ kiện lễ hội (Tết, Noel, Halloween, Valentine...).',
+        introFeat2Title: 'Góc tập trung & Âm thanh',
+        introFeat2Desc: 'Đồng hồ Pomodoro, Lofi Radio có bộ tổng hợp offline, danh sách To-Do, dải Thơ và chế độ Tập trung tối giản.',
+        introFeat3Title: 'Sandbox & Đom đóm dịu nhẹ',
+        introFeat3Desc: 'Mặc định chạy theo giờ thật & lịch thực; bật Sandbox trong Cài đặt để thử nhanh mọi khung giờ, mùa và lễ hội.',
+        introFeat4Title: '3 mức hiệu năng & Offline PWA',
+        introFeat4Desc: 'Chuyển linh hoạt giữa Eco Saver, Auto 60–120 và Ultra trong Cài đặt; lưu cấu hình cục bộ và chạy không cần mạng.',
+        introDismissHint: 'Chạm bất kỳ đâu hoặc nhấn Esc để bắt đầu',
         settingsResetBtn: 'Đặt lại',
         toastWeatherRefreshed: 'Đã cập nhật thời tiết mới nhất',
         toastSettingsReset: 'Đã khôi phục cài đặt mặc định',
@@ -1467,7 +1690,12 @@ const I18N = {
         lblTimezoneDesc: 'ตั้งนาฬิกาให้ตรงกับที่ที่คุณอยู่',
         lblPerfGroup: 'ประสิทธิภาพและโหมดออฟไลน์',
         lblFpsModeTitle: 'เป้าหมายเฟรมเรต (FPS)',
-        lblFpsModeDesc: 'รักษาความลื่นไหล 60–120FPS โดยไม่ให้เฟรมดรอป',
+        lblFpsModeDesc: 'ปรับความหนาแน่นเอฟเฟกต์ แสงเทศกาล และการประหยัดพลังงาน 3 ระดับ',
+        fpsModeCaptions: {
+            auto: 'Auto 60–120 · ลื่นไหลทั้ง PC และมือถือ สมดุลเอฟเฟกต์และแสงบรรยากาศ',
+            high: 'Ultra · เอฟเฟกต์เต็มรูปแบบ พุ่มไม้พลิ้วไหว และแสงฮาโล (ใช้ GPU มากขึ้น)',
+            eco: 'Eco Saver · ลดเงาเบลอ ใช้พื้นหลังเบาพิเศษ ประหยัดแบตระดับ 30fps ลื่นไหล'
+        },
         lblSettingsFooter: 'การตั้งค่าของคุณถูกบันทึกไว้อย่างเงียบสงบ',
         exitFocusText: 'ออกจากโหมดโฟกัส',
         pomoTitle: 'โพโมโดโร',
@@ -1497,6 +1725,22 @@ const I18N = {
         },
         lblSeasonTitle: 'บรรยากาศตามฤดูกาล',
         lblSeasonDesc: 'อิงตามเดือนอัตโนมัติ (3–5 ใบไม้ผลิ, 6–8 ฤดูร้อน, 9–11 ใบไม้ร่วง, 12–2 ฤดูหนาว)',
+        lblSandboxTitle: 'โหมดแซนด์บ็อกซ์',
+        lblSandboxDesc: 'ปิดเพื่อใช้เวลาจริงและปฏิทินอัตโนมัติ เปิดเพื่อปรับช่วงเวลา ฤดูกาล และเทศกาลเอง',
+        sandboxHintLocked: 'โหมดเวลาจริงทำงานอยู่ · เปิด Sandbox เพื่อปรับเอง',
+        sandboxHintActive: 'เปิด Sandbox แล้ว · ปลดล็อกการปรับช่วงเวลา ฤดู และเทศกาล',
+        lblHolidayTitle: 'ของตกแต่งเทศกาล',
+        lblHolidayDesc: 'แสดงอัตโนมัติ 7 วันเมื่อถึงวันสำคัญ หรือทดลองดูล่วงหน้าในโหมด Sandbox',
+        holidayLabels: {
+            auto: 'อัตโนมัติ (ปฏิทินจริง · 7 วัน)',
+            none: 'ไม่แสดงเทศกาล',
+            newyear: 'วันขึ้นปีใหม่',
+            tet: 'ตรุษจีน / Tết',
+            valentine: 'วันวาเลนไทน์',
+            midautumn: 'เทศกาลไหว้พระจันทร์',
+            halloween: 'ฮาโลวีน',
+            noel: 'คริสต์มาส (Noel)'
+        },
         cycleBtnIdle: 'วน 7 ช่วงเวลา',
         cycleBtnActive: 'กำลังวน 7 ช่วงเวลา…',
         lblGlassModeTitle: 'ความเข้มของกระจกฝ้า',
@@ -1511,6 +1755,19 @@ const I18N = {
         scMotion: 'แอนิเมชัน',
         scPomo: 'โพโมโดโร',
         scLofi: 'วิทยุโลไฟ',
+        introGuideBtn: 'แนะนำ',
+        introEyebrow: 'CLOCKTIME33 · ภาพรวมระบบ',
+        introTitle: 'พื้นที่เงียบสงบของคุณ',
+        introSubtitle: 'ท้องฟ้าตามเวลาจริง วิวธรรมชาติ 4 ฤดู เทศกาล 7 วัน และเครื่องมือโฟกัสครบครันสำหรับทั้ง PC และมือถือ',
+        introFeat1Title: 'ท้องฟ้า 7 ช่วงเวลา 4 ฤดู และเทศกาล',
+        introFeat1Desc: 'ไล่แสงตั้งแต่เช้าจรดดึก ต้นไม้เปลี่ยนสีตามฤดูกาล น้ำตก และของตกแต่งเทศกาล (ปีใหม่ ตรุษจีน ฮาโลวีน คริสต์มาส...)',
+        introFeat2Title: 'พื้นที่โฟกัสและเสียงบรรยากาศ',
+        introFeat2Desc: 'ตัวจับเวลา Pomodoro วิทยุ Lofi พร้อมเสียงสังเคราะห์ออฟไลน์ รายการ To-Do บทกวี และโหมดโฟกัสสะอาดตา',
+        introFeat3Title: 'โหมด Sandbox และหิ่งห้อยนุ่มนวล',
+        introFeat3Desc: 'ทำงานตามเวลาและฤดูกาลจริงเป็นค่าเริ่มต้น เปิด Sandbox ในตั้งค่าเพื่อทดลองช่วงเวลา ฤดู หรือเทศกาลได้ทันที',
+        introFeat4Title: 'ประสิทธิภาพ 3 ระดับและ Offline PWA',
+        introFeat4Desc: 'เลือก Eco Saver, Auto 60–120 หรือ Ultra ในตั้งค่า พร้อมบันทึกข้อมูลอัตโนมัติและใช้งานออฟไลน์ได้',
+        introDismissHint: 'แตะตรงไหนก็ได้หรือกด Esc เพื่อเริ่มต้น',
         settingsResetBtn: 'รีเซ็ต',
         toastWeatherRefreshed: 'อัปเดตข้อมูลสภาพอากาศแล้ว',
         toastSettingsReset: 'รีเซ็ตการตั้งค่าเป็นค่าเริ่มต้นแล้ว',
@@ -1553,17 +1810,65 @@ function applyLanguage(lang) {
 
     updateMotionButtonLabel();
     updateThemeUI();
+    syncSandboxLockUI();
+    syncFpsQualityUI();
     window.dispatchEvent(new CustomEvent('appLanguageChanged', { detail: { lang: safeLang, dict } }));
+}
+
+function syncFpsQualityUI() {
+    const mode = (settings.fpsMode === 'eco' || settings.fpsMode === 'high') ? settings.fpsMode : 'auto';
+    root.dataset.perf = mode;
+    const dict = I18N[settings.language || 'en'] || I18N.en;
+    const captionEl = document.getElementById('fpsModeCaption');
+    if (captionEl && dict.fpsModeCaptions?.[mode]) {
+        captionEl.textContent = dict.fpsModeCaptions[mode];
+    }
 }
 
 const phaseCurrentLabel = document.getElementById('phaseCurrentLabel');
 const phaseAutoCycleBtn = document.getElementById('phaseAutoCycleBtn');
 
+function syncSandboxLockUI() {
+    const unlocked = Boolean(settings.sandboxMode);
+    root.dataset.sandbox = unlocked ? 'on' : 'off';
+
+    const dict = I18N[settings.language || 'en'] || I18N.en;
+    const statusCaption = document.getElementById('sandboxStatusCaption');
+    if (statusCaption) {
+        statusCaption.textContent = unlocked
+            ? (dict.sandboxHintActive || 'Sandbox active · Manual overrides enabled')
+            : (dict.sandboxHintLocked || 'Real-time mode active · Manual controls locked');
+    }
+
+    const setSandboxMode = document.getElementById('setSandboxMode');
+    if (setSandboxMode) setSandboxMode.checked = unlocked;
+
+    const lockTargets = [
+        ...document.querySelectorAll('.phase-pill-btn'),
+        phaseAutoCycleBtn,
+        themeCardSelector,
+        document.getElementById('setSeasonOverride'),
+        document.getElementById('setHolidayOverride')
+    ];
+    for (const el of lockTargets) {
+        if (!el) continue;
+        el.disabled = !unlocked;
+        el.setAttribute('aria-disabled', String(!unlocked));
+        el.classList.toggle('is-sandbox-locked', !unlocked);
+    }
+
+    for (const wrapId of ['phaseCycleStrip', 'seasonOverrideRow', 'holidayOverrideRow']) {
+        const w = document.getElementById(wrapId);
+        if (w) w.classList.toggle('is-sandbox-locked', !unlocked);
+    }
+}
+
 function updateThemeUI() {
     const safeLang = settings.language || 'en';
     const dict = I18N[safeLang] || I18N.en;
-    const themeInfo = dict.themeDesc?.[settings.theme];
-    const defaultT = THEMES.find(t => t.id === settings.theme) || THEMES[0];
+    const effThemeId = settings.sandboxMode ? (settings.theme || 'auto') : 'auto';
+    const themeInfo = dict.themeDesc?.[effThemeId];
+    const defaultT = THEMES.find(t => t.id === effThemeId) || THEMES[THEMES.length - 1];
 
     if (themeCardName) themeCardName.textContent = themeInfo ? themeInfo.name : defaultT.name;
     if (themeCardDesc) themeCardDesc.textContent = themeInfo ? themeInfo.desc : defaultT.desc;
@@ -1572,7 +1877,7 @@ function updateThemeUI() {
     document.querySelectorAll('.phase-pill-btn').forEach(btn => {
         const pid = btn.getAttribute('data-phase');
         if (dict.phaseLabels?.[pid]) btn.textContent = dict.phaseLabels[pid];
-        const active = !autoCycleActive && settings.theme === pid;
+        const active = !autoCycleActive && effThemeId === pid;
         btn.classList.toggle('active', active);
     });
 
@@ -1596,18 +1901,23 @@ function updateThemeUI() {
     }
 }
 
-function setThemePhase(phaseId) {
+function setThemePhase(phaseId, opts = {}) {
     if (!THEMES.some(t => t.id === phaseId)) return;
+    if (!opts.fromDebug && !settings.sandboxMode) return;
+    if (!opts.fromDebug) debugPhaseOverride = null;
     autoCycleActive = false;
     settings.theme = phaseId;
     updateThemeUI();
     lastRenderedSecond = '';
     renderClockAndSky(1);
-    saveLocalSettings();
+    if (!opts.fromDebug) saveLocalSettings();
 }
 
-function toggleAutoCycle(forceState) {
-    autoCycleActive = typeof forceState === 'boolean' ? forceState : !autoCycleActive;
+function toggleAutoCycle(forceState, opts = {}) {
+    const nextState = typeof forceState === 'boolean' ? forceState : !autoCycleActive;
+    if (!opts.fromDebug && nextState && !settings.sandboxMode) return;
+    if (!opts.fromDebug) debugPhaseOverride = null;
+    autoCycleActive = nextState;
     if (autoCycleActive) {
         if (displayedHour !== null && !Number.isNaN(displayedHour)) {
             autoCycleHour = displayedHour;
@@ -1622,6 +1932,8 @@ function toggleAutoCycle(forceState) {
 }
 
 function cycleTheme() {
+    if (!settings.sandboxMode) return;
+    debugPhaseOverride = null;
     autoCycleActive = false;
     const idx = THEMES.findIndex(t => t.id === settings.theme);
     settings.theme = THEMES[(idx + 1) % THEMES.length].id;
@@ -1648,16 +1960,24 @@ function applySettingsToUI() {
     root.dataset.glass = glassMode;
     document.querySelectorAll('input[name="glassMode"]').forEach(r => { r.checked = r.value === glassMode; });
 
+    const setSandboxMode = document.getElementById('setSandboxMode');
+    if (setSandboxMode) setSandboxMode.checked = Boolean(settings.sandboxMode);
+
     const setFireflies = document.getElementById('setFireflies');
     if (setFireflies) setFireflies.checked = settings.showFireflies;
 
     const setSeasonOverride = document.getElementById('setSeasonOverride');
-    if (setSeasonOverride) setSeasonOverride.value = settings.seasonOverride || 'auto';
+    if (setSeasonOverride) setSeasonOverride.value = settings.sandboxMode ? (settings.seasonOverride || 'auto') : 'auto';
+
+    const setHolidayOverride = document.getElementById('setHolidayOverride');
+    if (setHolidayOverride) setHolidayOverride.value = settings.sandboxMode ? (settings.holidayOverride || 'auto') : 'auto';
 
     if (setTimezoneSelect) setTimezoneSelect.value = settings.timezone;
     applyTimezoneSelection(settings.timezone);
     applyLanguage(settings.language || 'en');
     updateThemeUI();
+    syncSandboxLockUI();
+    syncFpsQualityUI();
     updateTempDisplay(cachedTempC);
     lastRenderedSecond = '';
     renderClockAndSky(1);
@@ -1695,12 +2015,52 @@ function initSettingsListeners() {
 
     phaseAutoCycleBtn?.addEventListener('click', () => toggleAutoCycle());
 
+    const setSandboxMode = document.getElementById('setSandboxMode');
+    setSandboxMode?.addEventListener('change', () => {
+        settings.sandboxMode = Boolean(setSandboxMode.checked);
+        if (!settings.sandboxMode) {
+            autoCycleActive = false;
+            debugPhaseOverride = null;
+            debugHolidayOverride = null;
+            displayedHour = null;
+        }
+        currentSeason = '';
+        lastRenderedSecond = '';
+        applySettingsToUI();
+        if (currentSeason) initSeasonParticles(currentSeason);
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
+        saveLocalSettings();
+    });
+
     const setSeasonOverride = document.getElementById('setSeasonOverride');
     setSeasonOverride?.addEventListener('change', () => {
+        if (!settings.sandboxMode) {
+            setSeasonOverride.value = 'auto';
+            return;
+        }
         settings.seasonOverride = setSeasonOverride.value || 'auto';
         currentSeason = '';
         lastRenderedSecond = '';
-        renderClockAndSky(1);
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
+        saveLocalSettings();
+    });
+
+    const setHolidayOverride = document.getElementById('setHolidayOverride');
+    setHolidayOverride?.addEventListener('change', () => {
+        if (!settings.sandboxMode) {
+            setHolidayOverride.value = 'auto';
+            return;
+        }
+        settings.holidayOverride = setHolidayOverride.value || 'auto';
+        debugHolidayOverride = null;
+        lastRenderedSecond = '';
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
         saveLocalSettings();
     });
 
@@ -1715,9 +2075,20 @@ function initSettingsListeners() {
             if (r.checked) {
                 settings.fpsMode = r.value;
                 latencyUnitScale = 1;
+                ecoSlotADt = 0;
+                ecoSlotBDt = 0;
+                ecoParity = 0;
+                syncFpsQualityUI();
                 initStars();
                 initParts();
                 if (currentSeason) initSeasonParticles(currentSeason);
+                lastRenderedSecond = '';
+                const now = performance.now();
+                const { c, dayFade } = renderClockAndSky(1);
+                drawStars(now, 0, c.star);
+                drawParts(now, c.star, 0);
+                drawSeasonParticles(now, dayFade, 0);
+                window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
                 saveLocalSettings();
             }
         });
@@ -1750,7 +2121,7 @@ function initSettingsListeners() {
         saveLocalSettings();
         const { c, dayFade } = renderClockAndSky(1);
         drawParts(performance.now(), c.star, 0);
-        window.DayNightLandscape?.renderDynamic(performance.now(), 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused);
+        window.DayNightLandscape?.renderDynamic(performance.now(), 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
     });
 
     themeCardSelector?.addEventListener('click', cycleTheme);
@@ -1779,6 +2150,11 @@ function initSettingsListeners() {
     settingsBtn?.addEventListener('click', openSettings);
     settingsOverlay?.addEventListener('click', closeSettings);
     settingsClose?.addEventListener('click', closeSettings);
+
+    document.getElementById('introGuideBtn')?.addEventListener('click', () => {
+        closeSettings();
+        openIntro();
+    });
 
     tzPillBtn?.addEventListener('click', () => {
         openSettings();
@@ -1814,20 +2190,67 @@ function initSettingsListeners() {
     settingsResetBtn?.addEventListener('click', () => {
         settings = { ...DEFAULTS };
         autoCycleActive = false;
+        debugPhaseOverride = null;
+        debugMonthOverride = null;
+        debugDateOverride = null;
+        debugHolidayOverride = null;
+        displayedHour = null;
+        currentSeason = '';
         applySettingsToUI();
         initStars();
         initParts();
         if (currentSeason) initSeasonParticles(currentSeason);
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
         saveLocalSettings();
         const dict = I18N[settings.language || 'en'] || I18N.en;
         window.showHudToast?.(dict.toastSettingsReset || 'Preferences restored to defaults');
     });
 
     document.addEventListener('keydown', (e) => {
+        const introOverlay = document.getElementById('introOverlay');
+        if (introOverlay?.classList.contains('open') && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            dismissIntro(true);
+            return;
+        }
         if (e.key === 'Escape' && settingsDrawer?.classList.contains('open')) {
             closeSettings();
         }
     });
+}
+
+function openIntro() {
+    const introOverlay = document.getElementById('introOverlay');
+    if (!introOverlay) return;
+    introOverlay.classList.add('open');
+    introOverlay.setAttribute('aria-hidden', 'false');
+}
+
+function dismissIntro(persist = true) {
+    const introOverlay = document.getElementById('introOverlay');
+    if (introOverlay) {
+        introOverlay.classList.remove('open');
+        introOverlay.setAttribute('aria-hidden', 'true');
+    }
+    if (persist) {
+        try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch {}
+    }
+}
+
+function initIntroOverlay() {
+    const introOverlay = document.getElementById('introOverlay');
+    if (!introOverlay) return;
+    introOverlay.addEventListener('click', (e) => {
+        if (!introOverlay.classList.contains('open')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dismissIntro(true);
+    });
+    let seen = false;
+    try { seen = localStorage.getItem(INTRO_SEEN_KEY) === '1'; } catch {}
+    if (!seen) openIntro();
 }
 
 /* ══════════════════════════════════════════
@@ -2043,7 +2466,7 @@ const ResponsiveLayoutGuard = (() => {
     }
 
     function autoRemediate() {
-        root.removeAttribute('data-density');
+        if (root.hasAttribute('data-density')) root.removeAttribute('data-density');
         const first = checkLayout();
         if (first.ok) return first;
         root.dataset.density = 'ultra-compact';
@@ -2154,6 +2577,9 @@ let lastPhaseId = '';
 let fpsFrameCount = 0;
 let fpsLastSampleTs = 0;
 let prevTs = 0;
+let ecoSlotADt = 0;
+let ecoSlotBDt = 0;
+let ecoParity = 0;
 let currentFps = 60;
 let rafId = 0;
 const fpsValueDisplay = document.getElementById('fpsValueDisplay');
@@ -2235,7 +2661,7 @@ function applySkyVisuals(c, dayFade, season, visualHour) {
     s.setProperty('--mist-rgb', mistRgbStr);
     s.setProperty('--mist-op', mistOp.toFixed(2));
 
-    window.DayNightLandscape?.renderStatic(season, dayFade, visualHour);
+    window.DayNightLandscape?.renderStatic(season, dayFade, visualHour, currentHolidayId, settings.fpsMode);
 
     const phaseId = getPhaseId(visualHour);
     if (phaseId !== lastPhaseId) {
@@ -2252,9 +2678,7 @@ function applySkyVisuals(c, dayFade, season, visualHour) {
 }
 
 function renderClockAndSky(dt = 1) {
-    const d = new Date();
-    const utcTime = d.getTime() + (d.getTimezoneOffset() * 60000);
-    const targetDate = new Date(utcTime + (3600000 * currentOffset));
+    const targetDate = getEffectiveDate();
 
     const season = getEffectiveSeason(targetDate);
     if (currentSeason !== season) {
@@ -2262,17 +2686,24 @@ function renderClockAndSky(dt = 1) {
         initSeasonParticles(season);
     }
 
-    const currentT = THEMES.find(t => t.id === settings.theme) || THEMES[0];
+    const nextHolidayObj = getEffectiveHoliday(targetDate);
+    currentHolidayObj = nextHolidayObj;
+    currentHolidayId = nextHolidayObj ? nextHolidayObj.id : null;
+    if (currentHolidayId) root.dataset.holiday = currentHolidayId;
+    else root.removeAttribute('data-holiday');
+
+    const activeThemeKey = debugPhaseOverride || (settings.sandboxMode ? (settings.theme || 'auto') : 'auto');
+    const currentT = THEMES.find(t => t.id === activeThemeKey) || THEMES[THEMES.length - 1];
     const realHour = targetDate.getHours() + targetDate.getMinutes() / 60 + targetDate.getSeconds() / 3600;
     let targetHour;
 
-    if (autoCycleActive) {
+    if (autoCycleActive && !debugPhaseOverride) {
         autoCycleHour = (autoCycleHour + 0.011 * dt) % 24;
         displayedHour = autoCycleHour;
         targetHour = autoCycleHour;
     } else {
         targetHour = currentT.fixedH !== null ? currentT.fixedH : realHour;
-        if (displayedHour === null || Number.isNaN(displayedHour) || motionPaused) {
+        if (displayedHour === null || Number.isNaN(displayedHour) || motionPaused || debugPhaseOverride) {
             displayedHour = targetHour;
         } else {
             let diff = targetHour - displayedHour;
@@ -2284,14 +2715,14 @@ function renderClockAndSky(dt = 1) {
     }
 
     const visualHour = displayedHour;
-    const isTransitioning = autoCycleActive || Math.abs(targetHour - visualHour) > 0.02;
+    const isTransitioning = (autoCycleActive && !debugPhaseOverride) || Math.abs(targetHour - visualHour) > 0.02;
     const c = getC(visualHour);
     const dayFade = Math.max(0, Math.min(1, 1 - Math.abs(visualHour - 12) / 5.5));
 
     const hours24 = targetDate.getHours();
     const mm = String(targetDate.getMinutes()).padStart(2, '0');
     const ss = String(targetDate.getSeconds()).padStart(2, '0');
-    const clockKey = `${hours24}:${mm}:${ss}:${settings.is12h}:${settings.theme}:${settings.language}:${currentSeason}`;
+    const clockKey = `${hours24}:${mm}:${ss}:${settings.is12h}:${activeThemeKey}:${settings.language}:${currentSeason}:${currentHolidayId || 'none'}:${settings.sandboxMode ? 1 : 0}`;
 
     if (isTransitioning) {
         applySkyVisuals(c, dayFade, currentSeason, visualHour);
@@ -2301,6 +2732,31 @@ function renderClockAndSky(dt = 1) {
         lastRenderedSecond = clockKey;
         if (!isTransitioning) {
             applySkyVisuals(c, dayFade, currentSeason, visualHour);
+        }
+
+        const curDict = I18N[settings.language] || I18N.en;
+        const holidayBadge = document.getElementById('holidayStatusBadge');
+        if (holidayBadge) {
+            if (currentHolidayId) {
+                holidayBadge.textContent = curDict.holidayLabels?.[currentHolidayId] || currentHolidayObj?.name || currentHolidayId;
+                holidayBadge.hidden = false;
+            } else {
+                holidayBadge.textContent = '';
+                holidayBadge.hidden = true;
+            }
+        }
+        const holidayCaption = document.getElementById('holidayActiveCaption');
+        if (holidayCaption) {
+            const hLabel = currentHolidayId
+                ? (curDict.holidayLabels?.[currentHolidayId] || currentHolidayObj?.name || currentHolidayId)
+                : (curDict.holidayLabels?.[settings.sandboxMode ? (settings.holidayOverride || 'auto') : 'auto'] || 'Auto');
+            holidayCaption.textContent = currentHolidayId ? hLabel : `${hLabel}`;
+        }
+        const seasonCaption = document.getElementById('seasonActiveCaption');
+        if (seasonCaption) {
+            seasonCaption.textContent = settings.sandboxMode && settings.seasonOverride !== 'auto'
+                ? `${season} (Sandbox)`
+                : `${season} (Auto)`;
         }
 
         if (settings.is12h) {
@@ -2320,7 +2776,6 @@ function renderClockAndSky(dt = 1) {
         const dateOptions = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
         if (clockDate) clockDate.textContent = targetDate.toLocaleDateString(dateLocales[settings.language] || 'en-US', dateOptions);
 
-        const curDict = I18N[settings.language] || I18N.en;
         if (greetEl) greetEl.textContent = curDict.greetings?.[c.greet] || c.greet;
     }
 
@@ -2333,7 +2788,7 @@ function renderStaticFrame() {
     drawStars(now, 0, c.star);
     drawParts(now, c.star, 0);
     drawSeasonParticles(now, dayFade, 0);
-    window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused);
+    window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
     if (fpsValueDisplay) fpsValueDisplay.textContent = 'PAUSED';
 }
 
@@ -2372,12 +2827,28 @@ function update(ts) {
 
     const { c, dayFade } = renderClockAndSky(dt);
 
-    if (settings.fpsMode !== 'eco' || (fpsFrameCount % 2 === 0)) {
+    if (settings.fpsMode === 'eco') {
+        ecoSlotADt = Math.min(2.5, ecoSlotADt + dt);
+        ecoSlotBDt = Math.min(2.5, ecoSlotBDt + dt);
+        ecoParity = 1 - ecoParity;
+        if (ecoParity === 0) {
+            const dtA = ecoSlotADt;
+            ecoSlotADt = 0;
+            maybeShoot(ts, c.star);
+            drawStars(ts, dtA, c.star);
+            drawParts(ts, c.star, dtA);
+        } else {
+            const dtB = ecoSlotBDt;
+            ecoSlotBDt = 0;
+            drawSeasonParticles(ts, dayFade, dtB);
+            window.DayNightLandscape?.renderDynamic(ts, dtB, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
+        }
+    } else {
         maybeShoot(ts, c.star);
         drawStars(ts, dt, c.star);
         drawParts(ts, c.star, dt);
         drawSeasonParticles(ts, dayFade, dt);
-        window.DayNightLandscape?.renderDynamic(ts, dt, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused);
+        window.DayNightLandscape?.renderDynamic(ts, dt, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
     }
 
     rafId = requestAnimationFrame(update);
@@ -2386,6 +2857,9 @@ function update(ts) {
 function startLoop() {
     if (!rafId && !document.hidden && !motionPaused) {
         prevTs = 0;
+        ecoSlotADt = 0;
+        ecoSlotBDt = 0;
+        ecoParity = 0;
         fpsLastSampleTs = 0;
         fpsFrameCount = 0;
         rafId = requestAnimationFrame(update);
@@ -2436,6 +2910,7 @@ function init() {
     initPoemBar();
     initInteractiveGlassSheen();
     initKeyboardShortcuts();
+    initIntroOverlay();
     initOfflineAndNetworkTelemetry();
 
     initStars();
@@ -2444,7 +2919,7 @@ function init() {
     setMotionPaused(motionPaused, false);
     requestAnimationFrame(() => ResponsiveLayoutGuard.autoRemediate());
     document.fonts?.ready?.then(() => ResponsiveLayoutGuard.autoRemediate()).catch(() => {});
-    setTimeout(() => ResponsiveLayoutGuard.autoRemediate(), 380);
+    setTimeout(() => ResponsiveLayoutGuard.autoRemediate(), 160);
 
     const host = window.location.hostname.toLowerCase();
     const isStandaloneNetlify = /\.netlify\.app$/i.test(host) && host !== 'museum-frontend-1305.netlify.app';
@@ -2503,27 +2978,93 @@ function init() {
 
 window.__dayNightDebug = {
     getPhaseOrder: () => [...PHASE_ORDER],
-    setPhase: (phaseId) => setThemePhase(phaseId),
-    startAutoCycle: () => toggleAutoCycle(true),
-    stopAutoCycle: () => toggleAutoCycle(false),
-    setMonth: (monthZeroBased) => {
-        debugMonthOverride = monthZeroBased === null ? null : ((Number(monthZeroBased) % 12) + 12) % 12;
-        settings.seasonOverride = 'auto';
-        const sel = document.getElementById('setSeasonOverride');
-        if (sel) sel.value = 'auto';
+    setSandboxMode: (enabled) => {
+        settings.sandboxMode = Boolean(enabled);
+        if (!settings.sandboxMode) {
+            autoCycleActive = false;
+            debugPhaseOverride = null;
+            debugHolidayOverride = null;
+            displayedHour = null;
+        }
         currentSeason = '';
         lastRenderedSecond = '';
-        const { dayFade } = renderClockAndSky(1);
-        drawSeasonParticles(performance.now(), dayFade, 0);
+        applySettingsToUI();
+        if (currentSeason) initSeasonParticles(currentSeason);
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
+        saveLocalSettings();
+    },
+    setPhase: (phaseId) => {
+        if (!phaseId) {
+            debugPhaseOverride = null;
+            autoCycleActive = false;
+            displayedHour = null;
+        } else if (THEMES.some(t => t.id === phaseId)) {
+            debugPhaseOverride = phaseId;
+            autoCycleActive = false;
+            if (settings.sandboxMode) settings.theme = phaseId;
+            updateThemeUI();
+        }
+        lastRenderedSecond = '';
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
+    },
+    startAutoCycle: () => toggleAutoCycle(true, { fromDebug: true }),
+    stopAutoCycle: () => toggleAutoCycle(false, { fromDebug: true }),
+    setDate: (isoOrNull) => {
+        debugDateOverride = isoOrNull || null;
+        debugMonthOverride = null;
+        currentSeason = '';
+        lastRenderedSecond = '';
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        drawSeasonParticles(now, dayFade, 0);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
+    },
+    setHoliday: (idOrAuto) => {
+        debugHolidayOverride = (!idOrAuto || idOrAuto === 'auto') ? null : idOrAuto;
+        if (settings.sandboxMode) {
+            settings.holidayOverride = idOrAuto || 'auto';
+            const sel = document.getElementById('setHolidayOverride');
+            if (sel) sel.value = settings.holidayOverride;
+        }
+        lastRenderedSecond = '';
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
+    },
+    setMonth: (monthZeroBased) => {
+        debugMonthOverride = monthZeroBased === null ? null : ((Number(monthZeroBased) % 12) + 12) % 12;
+        if (settings.sandboxMode) {
+            settings.seasonOverride = 'auto';
+            const sel = document.getElementById('setSeasonOverride');
+            if (sel) sel.value = 'auto';
+        }
+        currentSeason = '';
+        lastRenderedSecond = '';
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        drawSeasonParticles(now, dayFade, 0);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
     },
     setFpsMode: (mode) => {
         settings.fpsMode = mode;
         latencyUnitScale = 1;
+        ecoSlotADt = 0;
+        ecoSlotBDt = 0;
+        ecoParity = 0;
+        syncFpsQualityUI();
+        document.querySelectorAll('input[name="fpsMode"]').forEach(r => { r.checked = r.value === (settings.fpsMode || 'auto'); });
         initStars();
         initParts();
         if (currentSeason) initSeasonParticles(currentSeason);
-        const { dayFade } = renderClockAndSky(1);
-        drawSeasonParticles(performance.now(), dayFade, 0);
+        lastRenderedSecond = '';
+        const now = performance.now();
+        const { c, dayFade } = renderClockAndSky(1);
+        drawSeasonParticles(now, dayFade, 0);
+        window.DayNightLandscape?.renderDynamic(now, 0, dayFade, c.star, currentSeason, parts, settings.showFireflies, motionPaused, currentHolidayId, settings.fpsMode);
     },
     setSimulatedLatencyMs: (ms) => {
         simulatedLatencyMs = Number(ms) || 0;
@@ -2536,17 +3077,33 @@ window.__dayNightDebug = {
         drawSeasonParticles(performance.now(), dayFade, 0);
     },
     spawnShootingStar: () => Boolean(spawnMeteor(performance.now())),
+    openIntro: () => { openIntro(); return true; },
+    dismissIntro: (persist = true) => { dismissIntro(persist); return true; },
     getTelemetry: () => ({
         phase: root.dataset.phase || '',
+        introVisible: Boolean(document.getElementById('introOverlay')?.classList.contains('open')),
         theme: settings.theme,
+        effectiveTheme: getEffectiveThemeId(displayedHour),
         autoCycleActive,
         displayedHour,
         season: currentSeason,
+        effectiveSeason: currentSeason,
+        sandboxMode: Boolean(settings.sandboxMode),
+        activeHoliday: currentHolidayId || null,
+        holidayOverride: settings.sandboxMode ? (settings.holidayOverride || 'auto') : 'auto',
         fpsMode: settings.fpsMode,
         latencyUnitScale,
         seasonPartsAllocated: seasonParts.length,
         activeSeasonUnits,
         fireflyPartsAllocated: parts.length,
+        fireflyMetrics: {
+            count: parts.length,
+            maxSpeed: FIREFLY_MAX_SPEED,
+            pullStrength: FIREFLY_PULL_STRENGTH,
+            attractionRadius: FIREFLY_ATTRACTION_RADIUS,
+            orbitStrength: FIREFLY_ORBIT_STRENGTH,
+            mouseActive
+        },
         activeMeteors: meteors.length,
         landscape: window.DayNightLandscape?.getTelemetry() || null
     })

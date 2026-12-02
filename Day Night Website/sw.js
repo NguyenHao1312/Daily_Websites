@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
     './style.css',
     './css/widgets.css',
     './script.js',
+    './js/holidays.js',
     './js/landscape.js',
     './js/focus.js',
     './js/draggable.js',

@@ -415,6 +415,7 @@
                 <div class="clock-header">
                     <span class="greeting-bullet" aria-hidden="true">•</span>
                     <span class="clock-greeting" id="greeting">GOOD EVENING</span>
+                    <span class="holiday-chip" id="holidayStatusBadge" hidden></span>
                 </div>
 
                 <div class="clock-time tabular-nums" id="clockTime">
@@ -766,6 +767,20 @@
                     <span class="settings-group-rule" aria-hidden="true"></span>
                 </div>
 
+                <div class="settings-row-col" id="sandboxModeRow">
+                    <div class="settings-row">
+                        <div class="row-info">
+                            <span class="row-title" id="lblSandboxTitle">Sandbox Mode</span>
+                            <span class="row-desc" id="lblSandboxDesc">Off follows real-time clock, season &amp; holidays; turn on to preview manually.</span>
+                        </div>
+                        <label class="toggle-switch sandbox-toggle-label">
+                            <input type="checkbox" id="setSandboxMode">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="tz-sub-caption" id="sandboxStatusCaption">Real-time mode active · Manual controls locked</div>
+                </div>
+
                 <div class="settings-row">
                     <div class="row-info">
                         <span class="row-title" id="lblFireflies">Fireflies</span>
@@ -788,7 +803,7 @@
                     <span class="theme-card-badge" id="themeCardBadge">Night</span>
                 </button>
 
-                <div class="settings-row-col">
+                <div class="settings-row-col" id="seasonOverrideRow">
                     <div class="row-info">
                         <span class="row-title" id="lblSeasonTitle">Seasonal Atmosphere</span>
                         <span class="row-desc" id="lblSeasonDesc">Auto follows months (3–5 Spring, 6–8 Summer, 9–11 Autumn, 12–2 Winter).</span>
@@ -804,6 +819,27 @@
                         <svg class="select-chevron ui-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2L8 10l3.8-3.8"/></svg>
                     </div>
                     <div class="tz-sub-caption" id="seasonActiveCaption">Current: Auto</div>
+                </div>
+
+                <div class="settings-row-col" id="holidayOverrideRow">
+                    <div class="row-info">
+                        <span class="row-title" id="lblHolidayTitle">Holiday Accessories</span>
+                        <span class="row-desc" id="lblHolidayDesc">Activates for 7 days on festival dates; preview manually in Sandbox Mode.</span>
+                    </div>
+                    <div class="custom-select-wrap">
+                        <select id="setHolidayOverride" class="settings-select-field" aria-label="Holiday event preview">
+                            <option value="auto">Auto (Real Calendar · 7 Days)</option>
+                            <option value="none">None (Clean Scene)</option>
+                            <option value="newyear">New Year's Day (Jan 1–7)</option>
+                            <option value="tet">Lunar New Year / Tết</option>
+                            <option value="valentine">Valentine's Day (Feb 14–20)</option>
+                            <option value="midautumn">Mid-Autumn Festival</option>
+                            <option value="halloween">Halloween (Oct 31–Nov 6)</option>
+                            <option value="noel">Christmas / Noel (Dec 25–31)</option>
+                        </select>
+                        <svg class="select-chevron ui-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2L8 10l3.8-3.8"/></svg>
+                    </div>
+                    <div class="tz-sub-caption" id="holidayActiveCaption">Current: Auto</div>
                 </div>
             </div>
 
@@ -886,6 +922,7 @@
                             <span class="pill-radio-label">Eco Saver</span>
                         </label>
                     </div>
+                    <div class="tz-sub-caption" id="fpsModeCaption">Auto 60–120 · Balanced particles, full holiday garlands &amp; adaptive FPS guard</div>
                     <div class="tz-sub-caption" id="swOfflineStatus">Offline PWA Cache Ready • WebAudio Lofi Synth Fallback Active</div>
                 </div>
 
@@ -928,16 +965,75 @@
                 <span class="privacy-badge">LOCAL</span>
                 <span id="lblSettingsFooter">Your preferences are saved, quietly.</span>
             </div>
-            <button type="button" class="settings-reset-btn" id="settingsResetBtn" title="Restore default preferences">Reset</button>
+            <div class="drawer-footer-actions">
+                <button type="button" class="settings-guide-btn" id="introGuideBtn" title="Show quick feature overview">Guide</button>
+                <button type="button" class="settings-reset-btn" id="settingsResetBtn" title="Restore default preferences">Reset</button>
+            </div>
         </div>
     </div>
 
     <!-- Global Non-Blocking Status Toast -->
     <div class="hud-toast" id="hudToast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+    <!-- First-Visit / Quick Feature Overview Overlay (Tap Anywhere to Dismiss) -->
+    <div class="intro-overlay" id="introOverlay" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-hidden="true">
+        <div class="intro-card" id="introCard">
+            <div class="intro-header">
+                <span class="intro-eyebrow" id="introEyebrow">CLOCKTIME33 · QUICK OVERVIEW</span>
+                <h2 class="intro-title" id="introTitle">Your Quiet Space</h2>
+                <p class="intro-subtitle" id="introSubtitle">Real-time sky, 4-season living landscape, holiday events &amp; calm focus tools — synced locally on PC and mobile.</p>
+            </div>
+
+            <div class="intro-grid">
+                <div class="intro-item">
+                    <span class="intro-item-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+                    </span>
+                    <div class="intro-item-body">
+                        <div class="intro-item-title" id="introFeat1Title">7-Phase Sky, 4 Seasons &amp; Holidays</div>
+                        <div class="intro-item-desc" id="introFeat1Desc">Dawn to late-night sky, animated Spring–Winter foliage, left waterfall &amp; 7-day events (Tết, Noel, Halloween, Valentine...).</div>
+                    </div>
+                </div>
+
+                <div class="intro-item">
+                    <span class="intro-item-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8.5" r="5"/><path d="M8 5.8v2.8l1.9 1.1M6.3 2h3.4"/></svg>
+                    </span>
+                    <div class="intro-item-body">
+                        <div class="intro-item-title" id="introFeat2Title">Calm Workspace &amp; Sound</div>
+                        <div class="intro-item-desc" id="introFeat2Desc">Pomodoro timer, Lofi Radio + offline synth, To-Do checklist, Poetry ribbon &amp; clean Focus mode.</div>
+                    </div>
+                </div>
+
+                <div class="intro-item">
+                    <span class="intro-item-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5h7M12.5 5h1M2.5 11h2M7.5 11h6"/><circle cx="11" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/></svg>
+                    </span>
+                    <div class="intro-item-body">
+                        <div class="intro-item-title" id="introFeat3Title">Sandbox &amp; Gentle Fireflies</div>
+                        <div class="intro-item-desc" id="introFeat3Desc">Follows live local time &amp; seasons by default; toggle Sandbox in Settings to preview any phase, season, or festival.</div>
+                    </div>
+                </div>
+
+                <div class="intro-item">
+                    <span class="intro-item-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 11l3-3 2.3 2.1 5.7-5.6"/><path d="M10.5 4.5h3v3"/></svg>
+                    </span>
+                    <div class="intro-item-body">
+                        <div class="intro-item-title" id="introFeat4Title">3 Quality Modes &amp; Offline PWA</div>
+                        <div class="intro-item-desc" id="introFeat4Desc">Choose Eco Saver, Auto 60–120, or Ultra in Settings; works offline with automatic local storage.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="intro-hint" id="introDismissHint">Tap anywhere or press Esc to start</div>
+        </div>
+    </div>
+
 </div>
 
 <!-- Scripts (modular) -->
+<script src="js/holidays.js"></script>
 <script src="js/landscape.js"></script>
 <script src="script.js"></script>
 <script src="js/focus.js"></script>

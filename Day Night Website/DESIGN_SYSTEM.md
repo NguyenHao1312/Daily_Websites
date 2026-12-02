@@ -6,7 +6,7 @@
 
 ## 1. Token Definitions
 
-All design tokens are defined as CSS Custom Properties in `Day Night Website/style.css` under `:root`, with phase-adaptive overrides (`html[data-phase="..."]`) and glass intensity overrides (`html[data-glass="subtle"]`).
+All design tokens are defined as CSS Custom Properties in `Day Night Website/style.css` under `:root`, with phase-adaptive overrides (`html[data-phase="..."]`), glass intensity overrides (`html[data-glass="subtle"]`), performance-tier overrides (`html[data-perf="eco|high"]`), and mobile non-Ultra blur opt-out (`@media (max-width: 720px)`).
 
 - **Typography**:
   - `--font-display`: `'Newsreader', Georgia, serif` (titles, dates, poetry)
@@ -24,13 +24,13 @@ All design tokens are defined as CSS Custom Properties in `Day Night Website/sty
     --neon-cyan: #38bdf8;
     --token-accent: #d4a85e;
 
-    --glass-bg: rgba(14, 15, 34, 0.44);
-    --glass-bg-strong: rgba(12, 13, 30, 0.64);
-    --glass-bg-drawer: rgba(11, 12, 26, 0.86);
+    --glass-bg: rgba(14, 15, 34, 0.48);
+    --glass-bg-strong: rgba(12, 13, 30, 0.66);
+    --glass-bg-drawer: rgba(11, 12, 26, 0.88);
     --glass-btn-bg: rgba(255, 255, 255, 0.065);
     --glass-btn-bg-hover: rgba(56, 189, 248, 0.18);
     --glass-btn-bg-active: rgba(56, 189, 248, 0.28);
-    --glass-blur: blur(4px) saturate(155%);
+    --glass-blur: blur(2px) saturate(135%);
     --glass-blur-btn: none;
     --glass-border: rgba(255, 255, 255, 0.15);
     --glass-border-strong: rgba(255, 255, 255, 0.25);
@@ -48,7 +48,7 @@ All design tokens are defined as CSS Custom Properties in `Day Night Website/sty
 ```
 
 - **Token Transformation**: No build-time preprocessor is used; `Day Night Website/script.js` interpolates sky/mountain RGB tokens in real time across the 7 phases (`dawn`, `day`, `noon`, `afternoon`, `dusk`, `night`, `latenight`) and sets them directly on `document.documentElement.style` and `dataset.phase`.
-- **Compositor Rule**: `backdrop-filter` is applied strictly to primary container shells (`.top-btn-group`, `#clockPanel`, `#pomodoroWidget`, `#lofiWidget`, `.drawer-panel`) and never nested on child buttons to avoid multi-pass backdrop readbacks over animated canvases (`60–120FPS` budget).
+- **Compositor Rule**: `backdrop-filter` is applied strictly to primary container shells (`.top-btn-group`, `#clockPanel`, `#pomodoroWidget`, `#lofiWidget`, `.drawer-panel`) and never nested on child buttons to avoid multi-pass backdrop readbacks over animated canvases; `--glass-blur` uses a lightweight `blur(2px)` on desktop `Auto`, upgrades to `blur(5px)` on `Ultra`, and is disabled (`none`) in `Eco Saver` (`html[data-perf="eco"]`) and on non-Ultra mobile viewports (`@media (max-width: 720px) html:not([data-perf="high"])`).
 
 ---
 
@@ -65,14 +65,16 @@ All components live in `Day Night Website/index.html` and are styled in `Day Nig
 2. **Poetry Ribbon (`.top-poem-bar` / `#topPoemBar`)**:
    - Clickable `.poem-cycle-trigger` + `.poem-sep` + `#poemCounter` + `#poemNextBtn` + `#poemDismissBtn`.
 3. **Center Clock Stage (`#clockPanel`)**:
-   - Architectural glass card with `.glass-sheen` radial pointer spotlight, `.corner-mark`, container-query responsive `.clock-time` (`clamp(..., 11cqi, ...)`), `.clock-bottom-bar` (`#formatSegmented` + `.clock-bar-divider` + `#tzPillBtn`), and `.phase-cycle-strip` (8 phase pills grouped via `data-group="day|night|auto"`).
+   - Architectural glass card with `.glass-sheen` radial pointer spotlight, `.corner-mark`, `.holiday-chip` (`#holidayStatusBadge`, hidden outside active 7-day windows or when hidden), container-query responsive `.clock-time` (`clamp(..., 11cqi, ...)`), `.clock-bottom-bar` (`#formatSegmented` + `.clock-bar-divider` + `#tzPillBtn`), and `.phase-cycle-strip` (8 phase pills grouped via `data-group="day|night|auto"`).
 4. **Companion Draggable Dock (`.hud-bottom-dock`)**:
-   - **Pomodoro (`#pomodoroWidget`)**: Mode toggle (`Work`/`Break`), direct numeric digit inputs (`#pomoMinInput`:`#pomoSecInput`), GPU `scaleX` progress bar (`#pomoProgressFill`), daily session badge (`#pomoSessionBadge`), quick presets, steppers, and compact minimized header pill.
+   - **Pomodoro (`#pomodoroWidget`)**: Mode toggle (`Work`/`Break`), direct numeric digit inputs (`#pomoMinInput`:`#pomoSecInput`), GPU `scaleX` progress bar (`#pomoProgressFill`), daily session badge (`#pomoSessionBadge`), quick presets, steppers, and compact minimized header pill. Mobile drag guard (`window.innerWidth <= 720` in `js/draggable.js` `pointerdown`) keeps widgets docked on portrait/compact touch screens.
    - **Lofi Radio (`#lofiWidget`)**: Signal state pill (`#lofiSignalBadge`: `IDLE`/`MP3`/`SYNTH`), 3-bar CSS equalizer, 18-bar GPU `scaleY` rhythm visualizer, Prev/Play/Next, mute toggle (`#lofiMuteBtn`) + volume slider, channel select, and compact minimized header pill.
 5. **Frosted Right Drawers (`#todoPanel`, `#settingsDrawer`)**:
    - `#todoPanel`: Quick-add pill, progress bar, horizontal category filter menu (`#todoFilterBar`), `UP NEXT` & `COMPLETED` sections separated by dashed divider + `#todoClearDone`.
-   - `#settingsDrawer`: Sectioned `.settings-group` cards with `.settings-group-header` icon + title + `.settings-group-rule`, EN/VI/TH switcher, Fireflies toggle, Theme card, Season selector, Temp/Format/Timezone controls, FPS Guard, Frosted Glass Intensity (`glassMode`), Keyboard Shortcuts grid, and `#settingsResetBtn`.
+   - `#settingsDrawer`: Sectioned `.settings-group` cards with `.settings-group-header` icon + title + `.settings-group-rule`, EN/VI/TH switcher, **Sandbox Mode** toggle (`#setSandboxMode` inside `.sandbox-toggle-label`, **OFF by default** so Day/Night, season, and holidays follow real time while manual controls carry `.is-sandbox-locked` + `disabled`/`aria-disabled`), Fireflies toggle, Theme card, Season selector (`#seasonOverrideRow` / `#setSeasonOverride`), Holiday selector (`#holidayOverrideRow` / `#setHolidayOverride`), Temp/Format/Timezone controls, FPS Guard, Frosted Glass Intensity (`glassMode`), Keyboard Shortcuts grid, footer `#introGuideBtn`, and `#settingsResetBtn`.
+   - **Mobile Touch Ergonomics (`css/widgets.css`)**: `@media (pointer: coarse)` enforces `44×44px` minimum hit targets for Settings drawer controls (`#settingsDrawer .drawer-close`, `#introGuideBtn`, `#settingsResetBtn`, `#settingsDrawer .custom-select-wrap`, `#setSeasonOverride`, `#setHolidayOverride`, `.sandbox-toggle-label`), while `@media (pointer: coarse) and (min-height: 741px)` enforces `44×44px` touch targets on primary HUD & widget actions (`#focusBtn`, `#todoBtn`, `#settingsBtn`, `#motionToggleBtn`, `#pomoPlay`, `#lofiToggle`) on `phonePortrait` (`390×844`) without overflowing compact (`375×667`, `320×568`) or landscape viewports.
 6. **Non-Blocking Toast (`#hudToast`)**: `window.showHudToast(message)` fixed bottom-center pill.
+7. **Quick Feature Overview Overlay (`#introOverlay`)**: Auto-opens on first visit (`clocktime33_intro_seen_v1 !== '1'`), localized across EN/VI/TH, summarizing 7-phase/4-season/7-day holiday sky, Focus workspace widgets, Sandbox/fireflies, and 3 quality modes + offline PWA. Clicking or tapping anywhere (`#introOverlay` or `.intro-card`), or pressing `Esc`/`Enter`/`Space`, dismisses it immediately and persists the seen flag; users can re-open it anytime via `#introGuideBtn` in `#settingsDrawer` footer.
 
 ---
 
@@ -87,10 +89,18 @@ All components live in `Day Night Website/index.html` and are styled in `Day Nig
 
 ## 4. Asset Management
 
-- **Botanical & Snow Seasonal Particles**: Drawn procedurally onto offscreen 96×96 canvases (`seasonSpriteCache` in `Day Night Website/script.js`) for zero-CORS, 60–120FPS rendering on `#seasonCanvas`.
-- **Layered Alpine & Seasonal Landscape (`js/landscape.js`)**:
+- **Botanical & Snow Seasonal Particles**: Drawn procedurally onto lightweight offscreen `64×64` canvases (`seasonSpriteCache` via scaled `createLeafSpriteCanvas`, plus `16×16` star sprites and `48×48` firefly sprites in `Day Night Website/script.js`), rendered with `1.0×` backing scale (`getParticleDpr()` / `getStarDpr()`) to avoid both HiDPI bloat and bilinear upscaling, and positioned via single `setTransform(...)` calls (zero per-particle `save()`/`restore()`) on `#seasonCanvas`.
+- **Layered Alpine, Seasonal Trees, Bushes & Holiday Landscape (`js/landscape.js`, `js/holidays.js`)**:
   - `.horizon-glow` and `.valley-mist` use double-feathered vertical gradients (`alpha = 0` at both `0%` and `100%`) plus `#starsCanvas` vertical mask fade to eliminate mid-mountain cut seams, paired with `180ms–220ms linear` sky-mountain transition lock and portrait `.land-layer` relief (`width: 164%; left: -32%` at `max-width: 540px` portrait).
-  - `#landscapeBaseCanvas` (`landscape-base`) and `#landscapeFxCanvas` (`landscape-fx`) read exact `getBoundingClientRect()` bounds in `resize()` to lock CSS-vs-backing scale 1:1 across all viewports (`320×568`–`1440×900`), while `#mountainLightCanvas` (`0.35×`, ~30Hz) renders nighttime firefly pixel spotlights over pre-baked offscreen terrain sprites.
+  - `#landscapeBaseCanvas` (`landscape-base`) and full-width `#landscapeFxCanvas` (`landscape-fx`) read exact `getBoundingClientRect()` bounds in `resize()` to lock CSS-vs-backing scale 1:1 across all viewports (`320×568`–`1440×900`), while `#mountainLightCanvas` (`0.35×` cropped terrain band, disabled on `Eco`) renders nighttime firefly spotlights over pre-baked offscreen terrain sprites cleanly decoupled from heavy `#landscapeFxCanvas` full-repaint frames.
+  - **4-Season Trees & Waterfall-Safe Bushes (`js/landscape.js`)**: Animated offscreen-cached canopies (`rebuildTreeCanopyCache` on `Auto`/`Ultra`; baked once onto `#landscapeBaseCanvas` when `staticCanopies: true` on `Eco`) with distinct Spring sakura blossoms/buds, Summer sunlit leaves, Autumn orange/amber foliage & shedding leaves, and Winter bare boughs/snow caps, plus 8 streamside bushes anchoring both banks of the left waterfall/brook; `getWaterfallExclusionBounds()` + `buildTreeLayout()` enforce `overlapsWaterfall === false` for every tree.
+  - **7-Day Holiday Engine, Hero Trees, Garlands & Reactive Meadows (`js/holidays.js`, `js/landscape.js`)**:
+    - Pure Gregorian + Meeus Vietnamese lunisolar calendar engine (`window.DayNightHolidays`) activating 7-day festival windows with overlap precedence (`newyear` Jan 1–7, `tet` Lunar 1/1, `valentine` Feb 14–20, `midautumn` Lunar 8/15, `halloween` Oct 31–Nov 6, `noel` Dec 25–31).
+    - Right-side hero centerpiece trees exclusively for `noel` (giant 8-tier Christmas spruce with 5/8/11 gift boxes, `heroTree.kind === 'pine'`) and `halloween` (gnarled dead tree with glowing trunk hollow eyes, cobwebs, perched raven, scattered candies & jack-o'-lanterns, `heroTree.kind === 'dead'`); `tet` and all other holidays intentionally omit an extra hero tree (`heroTree === null`).
+    - All placed trees receive per-tree holiday ornaments/candies/blossoms/red envelopes (`drawTreeStaticHolidayDetails`) plus sway-synced overlays (`drawTreeHolidayOverlay`). Static connecting wires and detailed hanging charms are baked onto `#landscapeBaseCanvas` (`drawStaticTreeConnectionCords`), while `#landscapeFxCanvas` draws only lightweight twinkling bulbs (`drawTreeConnectionGarlands`, `>= 2` spans), and `getSeasonMeadowPalette()` shifts the meadow & ground accents across all 6 events.
+  - **3-Tier Resource & Visual Quality Profiles (`eco` / `auto` / `high` in `script.js` & `js/landscape.js`)**:
+    - Synced to `root.dataset.perf` and `#fpsModeCaption` across EN/VI/TH: **Eco Saver** (`eco`: `staticCanopies: true`, `lightEnabled: false`, `bulbGlow: false`, `moteCount = 4`, no auto meteors, `fxMinIntervalMs = 66`, staggered A/B canvas frame pacing via `ecoSlotADt`/`ecoSlotBDt`, pauses ambient CSS celestial pulses via `html[data-perf="eco"]`, zero CSS `backdrop-filter`), **Auto 60–120** (`auto`: balanced counts with `0.72×–0.75×` phone scaling, `moteCount = 10`, `lightMaxSpots = 12`, `fxMinIntervalMs = 24`, adaptive FPS guard), and **Ultra** (`high`: maximum foliage/firefly/star richness, `moteCount = 20`, full `bulbGlow` halos, `lightMaxSpots = 22`, unthrottled `fxMinIntervalMs = 0`, `blur(5px)` glass, higher meteor cadence).
+  - **Gentle Firefly Physics (`script.js`)**: Slower drift and reduced pointer/touch pull (`FIREFLY_MAX_SPEED = 0.42`, `FIREFLY_PULL_STRENGTH = 0.0014`, `FIREFLY_ATTRACTION_RADIUS = 210`, `FIREFLY_ORBIT_STRENGTH = 0.35`) with unified pointer/touch tracking and `220ms` release decay.
 - **Celestial Artwork**:
   - Sun (`#sunWrap`): Multi-stop CSS radial gradients + SVG fractalNoise granulation filter (no `conic-gradient`).
   - Moon (`#moonWrap`): Inline `<svg viewBox="0 0 200 200">` with multi-stop radial gradients, limb/terminator shading, lunar maria, and ≥10 crater primitives.
@@ -126,16 +136,17 @@ Day Night Website/
 ├── style.css           # Design tokens, sky/celestial/alpine ridge layers, glass surfaces, layout grid & media queries
 ├── css/
 │   └── widgets.css     # Segmented menu bar, poetry ribbon, Pomodoro, Lofi, drawers, responsive overrides
-├── script.js           # Time/sky engine, canvas particles, I18N (EN/VI/TH), toast, shortcuts, LayoutGuard
+├── script.js           # Time/sky engine, Sandbox lock, canvas particles, I18N (EN/VI/TH), toast, shortcuts, LayoutGuard
 ├── js/
-│   ├── landscape.js    # Seasonal meadow/snowfield, left waterfall, flora, nighttime firefly pixel spotlight
+│   ├── holidays.js     # Gregorian + Meeus Vietnamese lunisolar 7-day holiday calendar & overlap priority engine
+│   ├── landscape.js    # 4-season animated trees, waterfall-safe placement, bank bushes, holiday accessories & night spotlight
 │   ├── focus.js        # Focus mode toggle & URL/localStorage persistence
-│   ├── draggable.js    # Pointer-events GPU translate3d drag with viewport clamping
+│   ├── draggable.js    # Pointer-events GPU translate3d drag with viewport clamping & <=720px mobile guard
 │   ├── pomodoro.js     # Timer engine, presets, session badge, progress bar, chime
 │   ├── todo.js         # Task CRUD, category filter menu, clear completed, localStorage
 │   ├── lofi.js         # Audio + AnalyserNode spectrum + offline synth + mute/signal badge
 │   └── quote.js        # Legacy quote helper
-├── sw.js               # Offline-first service worker (clocktime33-offline-v4.4)
+├── sw.js               # Offline-first service worker (clocktime33-offline-v4.4, caches ./js/holidays.js)
 ├── manifest.json       # PWA manifest
 ├── netlify.toml        # Static headers (SAMEORIGIN)
 └── DESIGN_SYSTEM.md    # This Figma MCP design system specification
@@ -144,4 +155,4 @@ Day Night Website/
 ### Rules for Figma MCP (`use_figma` / `figma-design-to-code`)
 1. Always map Figma variables to existing tokens in `style.css` (`--glass-bg`, `--glass-btn-bg`, `--neon-cyan`, `--token-accent`) instead of hard-coding hex values (`R-031`).
 2. Keep every new menu bar grouped in `.menu-compartment` separated by `.menu-sep` hairlines (`R-025`).
-3. Preserve all SVG icon classes and test IDs (`#clockPanel`, `#pomodoroWidget`, `#lofiWidget`, `#settingsDrawer`, `#todoPanel`, `#topPoemBar`, `#topBtnGroup`) and verify both Mobile Portrait (`375×667`, `390×844`) and Mobile Landscape (`667×375`, `844×390`) via `tests/e2e/suites/part2-day-night.test.mjs`.
+3. Preserve all SVG icon classes and test IDs (`#clockPanel`, `#pomodoroWidget`, `#lofiWidget`, `#settingsDrawer`, `#todoPanel`, `#topPoemBar`, `#topBtnGroup`, `#setSandboxMode`, `#setHolidayOverride`, `#holidayStatusBadge`, `#introOverlay`, `#introGuideBtn`) and verify desktop + mobile viewports via `tests/e2e/suites/part2-day-night.test.mjs`, `part5-perf-responsive.test.mjs`, and `clocktime33-e2e.test.mjs`.

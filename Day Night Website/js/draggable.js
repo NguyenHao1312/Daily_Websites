@@ -35,6 +35,7 @@
         }
 
         handle.addEventListener('pointerdown', (e) => {
+            if (window.innerWidth <= 720) return;
             if (e.target.closest('button, select, input, label, a, .no-drag')) return;
             if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
 

@@ -23,6 +23,14 @@ async function waitForWithArgs(page, fn, args = [], timeoutMs = 5000, pollMs = 6
   throw new Error(`waitForWithArgs timed out after ${timeoutMs}ms`);
 }
 
+async function dismissIntroIfOpen(page) {
+  const isOpen = await page.evaluate(() => Boolean(document.getElementById('introOverlay')?.classList.contains('open')));
+  if (isOpen) {
+    await page.click('#introOverlay');
+    await waitForWithArgs(page, () => !document.getElementById('introOverlay')?.classList.contains('open'), [], 2500);
+  }
+}
+
 async function readMinimizedWidgetMetrics(page) {
   return page.evaluate(() => {
     const pomo = document.getElementById('pomodoroWidget');
@@ -52,9 +60,25 @@ describe('Part 2 — Day Night Cycle E2E', () => {
 
       await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
       await page.waitFor(() => Boolean(window.__dayNightDebug), 6000);
+      await dismissIntroIfOpen(page);
       await assertPageHealthy(page, { sameOriginOnly: true }, 'day-night initial desktop');
 
-      // F5: 7-phase celestial transitions (dawn -> day -> noon -> afternoon -> dusk -> night -> latenight)
+      // F5: Enable Sandbox mode first so manual 7-phase UI pills and auto-cycle are unlocked
+      await page.click('#settingsBtn');
+      await page.waitFor(() => document.getElementById('settingsDrawer')?.classList.contains('open'), 2500);
+      await new Promise((r) => setTimeout(r, 380));
+      await page.evaluate(() => {
+        const cb = document.getElementById('setSandboxMode');
+        if (cb && !cb.checked) {
+          cb.checked = true;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      await page.click('#settingsClose');
+      await page.waitFor(() => !document.getElementById('settingsDrawer')?.classList.contains('open'), 2500);
+      await new Promise((r) => setTimeout(r, 320));
+
+      // 7-phase celestial transitions (dawn -> day -> noon -> afternoon -> dusk -> night -> latenight)
       const phases = ['dawn', 'day', 'noon', 'afternoon', 'dusk', 'night', 'latenight'];
       for (const p of phases) {
         await page.click(`.phase-pill-btn[data-phase="${p}"]`);
@@ -272,6 +296,7 @@ describe('Part 2 — Day Night Cycle E2E', () => {
       const page = await session.newPage({ viewport: 'desktop' });
       await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
       await page.waitFor(() => Boolean(window.__dayNightDebug), 6000);
+      await dismissIntroIfOpen(page);
 
       // 1. Sun realism across dawn, noon, and dusk: visible, zero conic-gradient, >= 3 radial gradient stops
       const sunPhaseTargets = [
@@ -548,6 +573,7 @@ describe('Part 2 — Day Night Cycle E2E', () => {
       const page = await session.newPage({ viewport: 'desktop' });
       await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
       await page.waitFor(() => Boolean(window.__dayNightDebug), 6000);
+      await dismissIntroIfOpen(page);
       await assertPageHealthy(page, { sameOriginOnly: true }, 'day-night R3 responsive initial');
 
       for (const vp of VIEWPORT_KEYS) {
@@ -686,6 +712,7 @@ describe('Part 2 — Day Night Cycle E2E', () => {
       const page = await session.newPage({ viewport: 'desktop' });
       await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
       await page.waitFor(() => Boolean(window.__dayNightDebug && window.__dayNightLayoutGuard), 6000);
+      await dismissIntroIfOpen(page);
       await assertPageHealthy(page, { sameOriginOnly: true }, 'day-night R4 initial');
 
       // 1. Verify translucent glass backdropFilter & segmented menu dividers
@@ -1014,6 +1041,7 @@ describe('Part 2 — Day Night Cycle E2E', () => {
       const page = await session.newPage({ viewport: 'desktop' });
       await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
       await page.waitFor(() => Boolean(window.__dayNightDebug?.getTelemetry()?.landscape?.ready), 6000);
+      await dismissIntroIfOpen(page);
       await assertPageHealthy(page, { sameOriginOnly: true }, 'day-night R5 initial');
 
       // 1. Verify landscape canvases exist with non-zero dimensions
@@ -1192,6 +1220,7 @@ describe('Part 2 — Day Night Cycle E2E', () => {
       const page = await session.newPage({ viewport: 'desktop' });
       await page.goto(`${srv.baseUrl}/index.html`, { timeoutMs: 30_000 });
       await page.waitFor(() => Boolean(window.__dayNightDebug?.getTelemetry()?.landscape?.ready), 6000);
+      await dismissIntroIfOpen(page);
       await assertPageHealthy(page, { sameOriginOnly: true }, 'day-night R6 initial');
 
       // 1. Verify zero mid-mountain sky/mist cut seam across dusk, dawn, noon, and night

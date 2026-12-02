@@ -49,19 +49,19 @@
     --token-accent-hairline: rgba(212, 168, 94, 0.48);
     --clock-glow: rgba(56, 189, 248, 0.45);
     --clock-subglow: rgba(14, 165, 233, 0.22);
-    --card-bg: rgba(12, 13, 32, 0.48);
+    --card-bg: rgba(12, 13, 32, 0.50);
     --card-bg-elevated: rgba(18, 20, 46, 0.72);
     --card-border: rgba(244, 242, 238, 0.16);
     --card-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.52);
 
     /* Saturated Translucent Glass & Motion Tokens */
-    --glass-bg: rgba(14, 15, 34, 0.44);
-    --glass-bg-strong: rgba(12, 13, 30, 0.64);
-    --glass-bg-drawer: rgba(11, 12, 26, 0.86);
+    --glass-bg: rgba(14, 15, 34, 0.48);
+    --glass-bg-strong: rgba(12, 13, 30, 0.66);
+    --glass-bg-drawer: rgba(11, 12, 26, 0.88);
     --glass-btn-bg: rgba(255, 255, 255, 0.065);
     --glass-btn-bg-hover: rgba(56, 189, 248, 0.18);
     --glass-btn-bg-active: rgba(56, 189, 248, 0.28);
-    --glass-blur: blur(4px) saturate(155%);
+    --glass-blur: blur(2px) saturate(135%);
     --glass-blur-btn: none;
     --glass-border: rgba(255, 255, 255, 0.15);
     --glass-border-strong: rgba(255, 255, 255, 0.25);
@@ -97,11 +97,24 @@ html[data-phase="dusk"] {
 }
 
 html[data-glass="subtle"] {
-    --glass-blur: blur(4px) saturate(120%);
+    --glass-blur: blur(2px) saturate(120%);
     --glass-blur-btn: none;
     --glass-bg: rgba(12, 13, 30, 0.70);
     --card-bg: rgba(12, 13, 30, 0.74);
     --glass-bg-drawer: rgba(11, 12, 26, 0.94);
+}
+
+html[data-perf="eco"] {
+    --glass-blur: none;
+    --glass-blur-btn: none;
+    --glass-bg: rgba(12, 14, 32, 0.78);
+    --glass-bg-strong: rgba(11, 13, 30, 0.86);
+    --card-bg: rgba(12, 14, 32, 0.80);
+    --glass-bg-drawer: rgba(11, 12, 26, 0.96);
+}
+
+html[data-perf="high"] {
+    --glass-blur: blur(5px) saturate(160%);
 }
 
 *, *::before, *::after {
@@ -406,7 +419,11 @@ html[data-motion="paused"] .sun-corona,
 html[data-motion="paused"] .sun-outer,
 html[data-motion="paused"] .sun-flare,
 html[data-motion="paused"] .moon-halo,
-html[data-motion="paused"] .shooting-star {
+html[data-motion="paused"] .shooting-star,
+html[data-perf="eco"] .sun-corona,
+html[data-perf="eco"] .sun-outer,
+html[data-perf="eco"] .sun-flare,
+html[data-perf="eco"] .moon-halo {
     animation-play-state: paused !important;
 }
 
@@ -544,7 +561,7 @@ html[data-motion="paused"] .shooting-star {
 .landscape-fx {
     left: 0;
     bottom: 0;
-    width: min(100%, max(160px, 44%));
+    width: 100%;
     height: 46%;
     z-index: 17;
 }
@@ -828,6 +845,8 @@ html[data-embedded="true"] .museum-return-link {
 .clock-header {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 4px;
 }
@@ -842,6 +861,24 @@ html[data-embedded="true"] .museum-return-link {
     letter-spacing: 0.24em;
     color: var(--text-secondary);
     text-transform: uppercase;
+}
+.holiday-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(212, 168, 94, 0.45);
+    background: rgba(212, 168, 94, 0.16);
+    color: #fde68a;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.holiday-chip[hidden] {
+    display: none;
 }
 
 .clock-time {
@@ -1134,6 +1171,12 @@ html[data-embedded="true"] .museum-return-link {
 }
 
 @media (max-width: 720px) {
+    html:not([data-perf="high"]) {
+        --glass-blur: none;
+        --glass-blur-btn: none;
+        --glass-bg: rgba(12, 14, 34, 0.72);
+        --card-bg: rgba(12, 14, 34, 0.76);
+    }
     .hud-frame {
         padding: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
         gap: 5px;
